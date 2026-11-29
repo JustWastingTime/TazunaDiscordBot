@@ -17,6 +17,7 @@ import {
   updateApplicationStatus,
 } from './applicationStorage.js';
 import { isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
+import { withoutCurrentMembers } from './applicantMembership.js';
 
 // ─── Custom ID constants ───────────────────────────────────────────────────────
 export const APP_OPEN_MODAL_ID   = 'app_open_modal';
@@ -218,7 +219,7 @@ export async function refreshMainMessage(guildId) {
   if (!config?.channelId || !config?.messageId) return;
 
   const clubs = await resolveRegisteredClubs(guildId);
-  const resolvedApps = listResolvedApplications(guildId);
+  const resolvedApps = withoutCurrentMembers(guildId, listResolvedApplications(guildId));
   const payload = buildMainEmbed(config.guildName, clubs, resolvedApps);
   try {
     await editChannelMessage(config.channelId, config.messageId, payload);
@@ -256,7 +257,7 @@ export async function handleSetApplicationChannelCommand(req) {
         return;
       }
 
-      const resolvedApps = listResolvedApplications(guildId);
+      const resolvedApps = withoutCurrentMembers(guildId, listResolvedApplications(guildId));
       const payload = buildMainEmbed(guildName, clubs, resolvedApps);
 
       let message;
