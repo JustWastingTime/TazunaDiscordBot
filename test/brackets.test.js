@@ -109,6 +109,56 @@ describe('picks and scoring', () => {
   });
 });
 
+describe('wallet history', () => {
+  const bracket = () => ({
+    id: 'cup',
+    name: 'Cup',
+    teams: TEAMS.map((name, i) => ({ id: `t${i + 1}`, name })),
+    matches: brackets.buildDoubleElimination(TEAMS.map((_, i) => `t${i + 1}`)),
+    results: { m1: 't1', m2: 't3' },
+    entries: { a: { picks: { m1: 't1', m2: 't3' }, paid: { m1: 50, m2: 25 } }, b: { picks: { m1: 't2' }, paid: {} } },
+  });
+
+  test('backfills one row per paid player without moving any carrots, and only once', () => {
+    const users = { a: { gambaCoins: 500, betHistory: [{ kind: 'single', eventId: 'race-1', payout: 10, amount: 5 }] }, b: { gambaCoins: 300, betHistory: [] } };
+    assert.equal(brackets.syncBracketHistory(bracket(), users, '2026-11-28T00:00:00.000Z'), 1);
+    assert.equal(users.a.gambaCoins, 500);
+    assert.equal(users.b.gambaCoins, 300);
+    assert.equal(users.a.betHistory.length, 2);
+    assert.deepEqual(
+      { ...users.a.betHistory[1] },
+      {
+        kind: 'bracket', bracketId: 'cup', eventId: 'bracket:cup', eventName: 'Cup', entryNumber: null,
+        entryName: '2 correct picks', legs: null, amount: 0, oddsAtBet: null, result: 'win', payout: 75,
+        settledAt: '2026-11-28T00:00:00.000Z',
+      },
+    );
+    assert.equal(users.b.betHistory.length, 0, 'nothing paid, no row');
+    assert.equal(brackets.syncBracketHistory(bracket(), users), 0, 'running it again changes nothing');
+    assert.equal(users.a.betHistory.length, 2);
+  });
+
+  test('a new payout updates the same row instead of adding another', () => {
+    const users = { a: { gambaCoins: 0, betHistory: [] } };
+    const first = bracket();
+    brackets.syncBracketHistory(first, users, '2026-11-28T00:00:00.000Z');
+    const later = { ...first, entries: { ...first.entries, a: { ...first.entries.a, paid: { m1: 50, m2: 25, m5: 100 } } } };
+    assert.equal(brackets.syncBracketHistory(later, users, '2026-11-29T00:00:00.000Z'), 1);
+    assert.equal(users.a.betHistory.length, 1);
+    assert.equal(users.a.betHistory[0].payout, 175);
+    assert.equal(users.a.betHistory[0].settledAt, '2026-11-29T00:00:00.000Z');
+  });
+
+  test('the Discord profile lists a bracket payout on one line', async () => {
+    const { buildGambleProfileFields } = await import('../scripts/eventGambling.js');
+    const users = { a: { gambaCoins: 0, betHistory: [] } };
+    brackets.syncBracketHistory(bracket(), users);
+    const [, results] = buildGambleProfileFields({ betHistory: users.a.betHistory });
+    assert.match(results.value, /Cup \(bracket pick'em\) — 2 correct picks — \+75/);
+    assert.doesNotMatch(results.value, /#null/);
+  });
+});
+
 describe('/api/brackets', () => {
   let id;
 
@@ -165,12 +215,24 @@ describe('/api/brackets', () => {
     assert.equal(first.body.bracket.status, 'locked');
     assert.equal(first.body.standings[0].points, 1);
     assert.equal(first.body.standings[0].carrots, 50);
-    assert.equal((await call('GET', '/api/gamba/me', member)).body.carrots, before + 50);
+    const paidMe = (await call('GET', '/api/gamba/me', member)).body;
+    assert.equal(paidMe.carrots, before + 50);
+    const row = paidMe.history.find((item) => item.eventId === `bracket:${id}`);
+    assert.ok(row, 'the payout shows in wallet history');
+    assert.equal(row.kind, 'bracket');
+    assert.equal(row.eventName, 'Winter Cup');
+    assert.equal(row.entryName, '1 correct pick');
+    assert.equal(row.amount, 0);
+    assert.equal(row.payout, 50);
+    assert.equal(row.result, 'win');
+    assert.equal(paidMe.wins, 0, 'a free bracket is not a bet win');
 
     const fixed = await call('POST', `/api/brackets/${id}/results`, owner, { matchId: 'm1', teamId: 't2' });
     assert.equal(fixed.body.standings[0].points, 0);
     assert.equal(fixed.body.standings[0].carrots, 0);
-    assert.equal((await call('GET', '/api/gamba/me', member)).body.carrots, before);
+    const fixedMe = (await call('GET', '/api/gamba/me', member)).body;
+    assert.equal(fixedMe.carrots, before);
+    assert.equal(fixedMe.history.some((item) => item.eventId === `bracket:${id}`), false, 'row goes when the payout is taken back');
 
     const locked = await call('PUT', `/api/brackets/${id}/picks`, member, { picks: { m1: 't2' } });
     assert.equal(locked.status, 400);

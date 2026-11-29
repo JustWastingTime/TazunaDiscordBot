@@ -619,10 +619,10 @@ export function groupTicketsByEvent(tickets) {
 export function groupHistoryByEvent(history) {
   const groups = new Map();
   for (const entry of history || []) {
-    if (entry.kind === 'parlay') {
-      const key = `parlay:${entry.parlayId || entry.settledAt}`;
+    if (entry.kind === 'parlay' || entry.kind === 'bracket') {
+      const key = entry.kind === 'bracket' ? entry.eventId : `parlay:${entry.parlayId || entry.settledAt}`;
       groups.set(key, {
-        kind: 'parlay',
+        kind: entry.kind,
         eventName: entry.eventName,
         entryNumber: null,
         entryName: entry.entryName,
@@ -679,6 +679,9 @@ export function buildGambleProfileFields({ openTickets = [], betHistory = [], op
             entry.result === 'win'
               ? `+${formatCoins(entry.payout)}`
               : `-${formatCoins(entry.amount)}`;
+          if (entry.kind === 'bracket') {
+            return `🏆 ${entry.eventName} (bracket pick'em) — ${entry.entryName} — ${pay}`;
+          }
           if (entry.kind === 'parlay') {
             return `${icon} ${entry.eventName} — ${entry.entryName} — ${pay}`;
           }

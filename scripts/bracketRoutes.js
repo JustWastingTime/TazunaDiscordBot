@@ -26,6 +26,7 @@ import {
   setBracketLock,
   setMatchResult,
   standings,
+  syncBracketHistory,
 } from './gambaBrackets.js';
 
 const writes = new Map();
@@ -121,15 +122,27 @@ function detailFor(bracket, session) {
   };
 }
 
-/** Pay or take back carrots so every entry matches the current results. */
+/**
+ * Pay or take back carrots so every entry matches the current results, and
+ * keep each player's wallet history row for this bracket in step.
+ */
 async function settle(bracket) {
   return withWalletLock(() => {
     const users = loadAllUsersForSettlement();
     const { bracket: next, moves } = reconcileCarrots(bracket, users);
-    if (!moves.length) return bracket;
+    const synced = syncBracketHistory(next, users);
+    if (!moves.length && !synced) return bracket;
     saveAllUsersFromSettlement(users);
-    return saveBracketEntries(next);
+    return moves.length ? saveBracketEntries(next) : bracket;
   });
+}
+
+/**
+ * Brackets paid before wallet history rows existed get them on startup. This
+ * only writes history: carrots already paid are not paid again.
+ */
+export async function syncAllBracketHistory() {
+  for (const bracket of listBrackets()) await settle(bracket);
 }
 
 export function mountBrackets(app) {
@@ -261,4 +274,5 @@ export function mountBrackets(app) {
   });
 
   app.use('/api/brackets', router);
+  syncAllBracketHistory().catch((error) => console.error('Bracket history sync failed:', error));
 }

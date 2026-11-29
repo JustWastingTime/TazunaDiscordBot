@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { DATA_DIR } from './dataDir.js';
 import { httpError } from './adminAuth.js';
+import { BET_HISTORY_LIMIT } from './eventGambling.js';
 
 const BRACKETS_PATH = path.join(DATA_DIR, 'gamba-brackets.json');
 export const BRACKET_SIZES = [4, 8, 16];
@@ -511,6 +512,58 @@ export function reconcileCarrots(bracket, usersById) {
 
 export function carrotsWon(entry) {
   return Object.values(entry?.paid || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+}
+
+/**
+ * Keep one wallet history row per player per bracket, showing the carrots that
+ * bracket has paid them so far. Rows are added, updated or removed to match
+ * what was actually paid, so running this again never pays anything; it only
+ * writes history. `usersById` is changed in place. Returns how many players'
+ * history changed.
+ */
+export function syncBracketHistory(bracket, usersById, now = new Date().toISOString()) {
+  const key = `bracket:${bracket.id}`;
+  let changed = 0;
+  for (const [discordId, entry] of Object.entries(bracket.entries || {})) {
+    const user = usersById[discordId];
+    if (!user) continue;
+    const history = Array.isArray(user.betHistory) ? user.betHistory : [];
+    const index = history.findIndex((row) => row?.eventId === key);
+    const existing = index >= 0 ? history[index] : null;
+    const total = carrotsWon(entry);
+    if (!total) {
+      if (existing) {
+        user.betHistory = history.filter((_, i) => i !== index);
+        changed += 1;
+      }
+      continue;
+    }
+    const { correct } = scorePicks(bracket, entry.picks || {});
+    const label = `${correct} correct ${correct === 1 ? 'pick' : 'picks'}`;
+    if (existing && existing.payout === total && existing.entryName === label && existing.eventName === bracket.name) continue;
+    const row = {
+      kind: 'bracket',
+      bracketId: bracket.id,
+      eventId: key,
+      eventName: bracket.name,
+      entryNumber: null,
+      entryName: label,
+      legs: null,
+      amount: 0,
+      oddsAtBet: null,
+      result: 'win',
+      payout: total,
+      // A new payout moves the row to the top; a relabel keeps its place and time.
+      settledAt: existing && existing.payout === total ? existing.settledAt : now,
+    };
+    if (existing && existing.payout === total) {
+      user.betHistory = history.map((item, i) => (i === index ? row : item));
+    } else {
+      user.betHistory = [...history.filter((_, i) => i !== index), row].slice(-BET_HISTORY_LIMIT);
+    }
+    changed += 1;
+  }
+  return changed;
 }
 
 /** Save a bracket that reconcileCarrots changed (only the entries move). */
