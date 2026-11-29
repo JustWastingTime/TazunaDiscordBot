@@ -862,15 +862,23 @@ export function mountDashboard(app) {
   ]);
   const dist = distCandidates.find((dir) => fs.existsSync(path.join(dir, 'index.html')));
   if (dist) {
+    // /gamba and /admin get their own copy of index.html (gamba.html,
+    // admin.html) so link previews describe that section, not the clubs.
+    // Older dashboard builds lack them, so fall back to index.html.
+    const pageFor = (reqPath) => {
+      const section = ['gamba', 'admin'].find((name) => reqPath === `/${name}` || reqPath.startsWith(`/${name}/`));
+      const file = section ? path.join(dist, `${section}.html`) : null;
+      return file && fs.existsSync(file) ? file : path.join(dist, 'index.html');
+    };
     app.use(express.static(dist));
-    app.get(['/g/:tenant', '/staff', '/tourney', '/apply', '/admin', '/admin/*', '/gamba', '/gamba/*'], (_req, res) => {
-      res.sendFile(path.join(dist, 'index.html'));
+    app.get(['/g/:tenant', '/staff', '/tourney', '/apply', '/admin', '/admin/*', '/gamba', '/gamba/*'], (req, res) => {
+      res.sendFile(pageFor(req.path));
     });
     app.use((req, res, next) => {
       if (req.method !== 'GET') return next();
       if (req.path.startsWith('/api') || req.path.startsWith('/assets') || req.path === '/interactions') return next();
       if (req.path.startsWith('/g/') || req.path === '/admin' || req.path.startsWith('/admin/') || req.path === '/gamba' || req.path.startsWith('/gamba/')) {
-        return res.sendFile(path.join(dist, 'index.html'));
+        return res.sendFile(pageFor(req.path));
       }
       // Root-level network slug, e.g. /bunny. Reserved words always win, so
       // /staff, /apply and /tourney can never be claimed as a slug.
