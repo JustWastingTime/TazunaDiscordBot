@@ -13,6 +13,7 @@ import {
   newApplicationId,
   patchApplication,
 } from './applicationStorage.js';
+import { isCurrentMemberOf, withoutCurrentMembers } from './applicantMembership.js';
 import { isPremiumGuild, listRegisteredGuildIds, updateGuildClubSettings, getAllLeaderboardChannels } from './clubDatabase.js';
 import {
   addBlacklist,
@@ -218,9 +219,9 @@ async function resolveProfileOrFallback(umaId, existing = null) {
 
 function publicApplicants(guildId) {
   if (!resolveFeatures(guildId).applicants) return [];
-  return listGuildApplications(guildId)
-    .filter((app) => app.publishPublicly !== false && ['pending', 'approved', 'waitlisted'].includes(app.status))
-    .map(applicationToDashboard);
+  const open = listGuildApplications(guildId)
+    .filter((app) => app.publishPublicly !== false && ['pending', 'approved', 'waitlisted'].includes(app.status));
+  return withoutCurrentMembers(guildId, open).map(applicationToDashboard);
 }
 
 /** After a staff applicant change, update the cached overview in place (no uma.moe rebuild). */
@@ -581,7 +582,7 @@ export function mountDashboard(app) {
       if (!ctx) return;
       const clubs = listGuildDashboardClubs(ctx.guildId);
       const byName = new Map(clubs.map((club) => [club.name.toLowerCase(), club.circleId]));
-      const applicants = listGuildApplications(ctx.guildId).map((app) => {
+      const applicants = withoutCurrentMembers(ctx.guildId, listGuildApplications(ctx.guildId)).map((app) => {
         const row = applicationToDashboard(app);
         if (!row.targetClubId || !clubs.some((club) => club.circleId === row.targetClubId)) {
           row.targetClubId = byName.get(String(app.club || '').toLowerCase()) || row.targetClubId;
@@ -603,6 +604,9 @@ export function mountDashboard(app) {
       const clubs = listGuildDashboardClubs(ctx.guildId);
       const club = clubs.find((item) => item.circleId === targetClubId);
       if (!club) return res.status(400).json({ error: 'Target club does not exist.' });
+      if (isCurrentMemberOf(ctx.guildId, umaId, targetClubId)) {
+        return res.status(409).json({ error: `${umaId} is already a member of ${club.name}.` });
+      }
       const existing = findGuildApplicationByUmaId(ctx.guildId, umaId);
       const profile = await resolveProfileOrFallback(umaId, existing);
       const id = existing?.id || newApplicationId();
