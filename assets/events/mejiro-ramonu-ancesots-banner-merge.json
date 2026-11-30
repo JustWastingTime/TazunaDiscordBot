@@ -1,0 +1,15 @@
+{
+  "id": "mejiro-ramonu-ancesots-banner-merge",
+  "name": "Mejiro Ramonu + Ancesots Banner Merge",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-11-30T21:06:00.000Z",
+  "endsAt": "2026-12-01T06:00:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "Yes", "ageSex": "", "jockey": "", "odds": 2 },
+    { "number": 2, "name": "No", "ageSex": "", "jockey": "", "odds": 2 }
+  ]
+}
