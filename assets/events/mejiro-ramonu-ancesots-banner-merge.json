@@ -4,7 +4,7 @@
   "type": "horse_race",
   "status": "open",
   "startsAt": "2026-11-30T21:06:00.000Z",
-  "endsAt": "2026-12-01T06:00:00.000Z",
+  "endsAt": "2026-11-30T22:00:00.000Z",
   "availability": "all",
   "listing": "board",
   "guildIds": [],
