@@ -53,6 +53,10 @@
             "Stamina to Spare",
             "Slick Surge"
         ],
+        "evo_skills": [
+            "Gluttonous Ruler",
+            "Accelerating to My Dreams!"
+        ],
         "races": [
             "kisaragi sho february 1 year 2",
             "japanese derby may 2 year 2",
@@ -131,6 +135,10 @@
             "Stamina to Spare",
             "Slick Surge"
         ],
+        "evo_skills": [
+            "Sunshine 'n' Spirit!",
+            "Ruler of Summer"
+        ],
         "aliases": ["special week summer", "spechan", "spe", "summer spe", "hopping vitamin heart", "john pretty derby", "lil spica", "agemasen"],
         "url": "https://gametora.com/umamusume/characters/100102-special-week",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1001_100102.png",
@@ -201,6 +209,10 @@
             "Stamina to Spare",
             "Slick Surge"
         ],
+        "evo_skills": [
+            "Overwhelming Advance",
+            "Gutsiest in Japan"
+        ],
         "aliases": ["special week commander", "spechan", "spe", "commander spe", "ruler of japan", "john pretty derby", "lil spica", "agemasen", "supreme racist of japan", "supreme racer of japan"],
         "url": "https://gametora.com/umamusume/characters/100103-special-week",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1001_100103.png",
@@ -266,6 +278,10 @@
             "Left-Handed",
             "Runaway",
             "Early Lead"
+        ],
+        "evo_skills": [
+            "Fully Focused",
+            "Otherworldly Front-Runner"
         ],
         "races": [
             "yayoi sho march 1 year 2",
@@ -344,6 +360,10 @@
             "Prepared to Pass",
             "Hydrate",
             "Head-On"
+        ],
+        "evo_skills": [
+            "Talented Technique",
+            "Teio Step"
         ],
         "races": [
             "wakagoma stakes january 2 year 2",
@@ -425,6 +445,10 @@
             "Corner Acceleration",
             "Head-On"
         ],
+        "evo_skills": [
+            "Racing Prodigy",
+            "To the Ends of the Earth"
+        ],
         "aliases": ["tokai teio anime", "beyond the horizon"],
         "url": "https://gametora.com/umamusume/characters/100302-tokai-teio",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1003_100302.png",
@@ -493,6 +517,10 @@
         "event_skills": [
             "Huge Lead",
             "Deep Breaths"
+        ],
+        "evo_skills": [
+            "Let's Floor It, Baby!",
+            "Revved Up Red-Hot"
         ],
         "races": [
             "asahi hai futurity stakes december 1 year 1",
@@ -568,6 +596,10 @@
             "Huge Lead",
             "Fast-Paced"
         ],
+        "evo_skills": [
+            "You Can't Handle Me ☆",
+            "Queen of the Stage"
+        ],
         "aliases": ["maruzenksy summer", "maru", "supercar", "blasting off summer night", "smaru", "summer maru"],
         "url": "https://gametora.com/umamusume/characters/100402-maruzensky",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1004_100402.png",
@@ -634,6 +666,10 @@
             "Prepared to Pass",
             "Unyielding Spirit",
             "Preferred Position"
+        ],
+        "evo_skills": [
+            "Dazzling Star",
+            "Entertainer"
         ],
         "races": [
             "asahi hai futurity stakes december 1 year 1",
@@ -721,6 +757,10 @@
             "Unyielding Spirit",
             "Preferred Position"
         ],
+        "evo_skills": [
+            "Stunning Trick",
+            "Glittering Star (Evolved)"
+        ],
         "aliases": ["fuji kiseki ballroom", "succes etoile"],
         "url": "https://gametora.com/umamusume/characters/100502-fuji-kiseki",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1005_100502.png",
@@ -793,6 +833,10 @@
         "event_skills": [
             "Nakayama Racecourse",
             "Hydrate"
+        ],
+        "evo_skills": [
+            "Kasamatsu's Bottomless Pit",
+            "Cornered by the Beast"
         ],
         "races": [
             "nhk mile cup may 1 year 2",
@@ -874,6 +918,10 @@
             "Hydrate",
             "Winter Runner"
         ],
+        "evo_skills": [
+            "Full Belly, Full Energy",
+            "Holiday Miracle"
+        ],
         "aliases": ["oguri cap xmas christmas", "ashen miracle", "xoguri"],
         "url": "https://gametora.com/umamusume/characters/100602-oguri-cap",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1006_100602.png",
@@ -947,6 +995,10 @@
             "Hanshin Racecourse",
             "Non-Standard Distance",
             "Gatekept"
+        ],
+        "evo_skills": [
+            "Her Lordship Seeth All",
+            "It's All Goin' Downhill from Here!"
         ],
         "races": [
             "hopeful stakes december 1 year 1",
@@ -1023,6 +1075,10 @@
             "Non-Standard Distance",
             "Summer Runner",
             "Gatekept"
+        ],
+        "evo_skills": [
+            "Golshi's Out-of-Body Experience",
+            "Have Some Squid, Kid!"
         ],
         "aliases": ["gold ship summer", "golshi", "run ruin launcher", "gorushi"],
         "url": "https://gametora.com/umamusume/characters/100702-gold-ship",
@@ -1435,6 +1491,10 @@
             "All I've Got",
             "Head-On"
         ],
+        "evo_skills": [
+            "Shootin' Straight Ahead!",
+            "Frontier Spirit"
+        ],
         "races": [
             "shinzan kinen january 1 year 2",
             "nhk mile cup may 1 year 2",
@@ -1511,6 +1571,10 @@
             "All I've Got",
             "Head-On"
         ],
+        "evo_skills": [
+            "Takin' Y'all on a Wild Ride!",
+            "May the Best Uma Win!"
+        ],
         "aliases": ["taiki shuttle camping", "bubblegum memories"],
         "url": "https://gametora.com/umamusume/characters/101002-taiki-shuttle",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1010_101002.png",
@@ -1577,6 +1641,10 @@
             "1,500,000 CC",
             "Be Still",
             "Up-Tempo"
+        ],
+        "evo_skills": [
+            "Yamato Nadeshiko",
+            "Indomitable Spirit"
         ],
         "races": [
             "asahi hai futurity stakes december 1 year 1",
@@ -1654,6 +1722,10 @@
             "Sharp Gaze",
             "Up-Tempo"
         ],
+        "evo_skills": [
+            "Comforting Heal",
+            "The Magic of Courage"
+        ],
         "aliases": ["grass wonder fantasy", "saint jade healer", "healer grass"],
         "url": "https://gametora.com/umamusume/characters/101102-grass-wonder",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1011_101102.png",
@@ -1718,6 +1790,10 @@
         "event_skills": [
             "Homestretch Haste",
             "Steadfast"
+        ],
+        "evo_skills": [
+            "Cry of Victory",
+            "Pororoca Roar"
         ],
         "races": [
             "hanshin juvenile fillies december 1 year 1",
@@ -2008,6 +2084,10 @@
             "Soft Step",
             "Wet Conditions"
         ],
+        "evo_skills": [
+            "Eyes of the Condor",
+            "Performing Perfecto!"
+        ],
         "races": [
             "kyodo news hai february 1 year 2",
             "nhk mile cup may 1 year 2",
@@ -2083,6 +2163,10 @@
             "Calm in a Crowd",
             "Go with the Flow"
         ],
+        "evo_skills": [
+            "Heroic Flurry",
+            "Rising Condor"
+        ],
         "aliases": ["el condor pasa fantasy", "kukulkan warrior"],
         "url": "https://gametora.com/umamusume/characters/101402-el-condor-pasa",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1014_101402.png",
@@ -2146,6 +2230,10 @@
         ],
         "event_skills": [
             "Non-Standard Distance"
+        ],
+        "evo_skills": [
+            "Entrance of the Centurial Overlord!",
+            "The Leading Actor"
         ],
         "races": [
             "satsuki sho april 1 year 2",
@@ -2220,6 +2308,10 @@
             "Non-Standard Distance",
             "Prepared to Pass",
             "Tether"
+        ],
+        "evo_skills": [
+            "Maestro of the Waltz",
+            "Never a Beat Late!"
         ],
         "aliases": ["tm opera o new year", "new year same radiance", "t m opera o", "opechan", "oppy", "nyopera o"],
         "url": "https://gametora.com/umamusume/characters/101502-tm-opera-o",
@@ -2450,6 +2542,10 @@
         "event_skills": [
             "Rainy Days"
         ],
+        "evo_skills": [
+            "Eyes of an Emperor",
+            "Unquestioned Might"
+        ],
         "races": [
             "saudi arabia royal cup october 1 year 1",
             "satsuki sho april 1 year 2",
@@ -2533,6 +2629,10 @@
             "Prepared to Pass",
             "Pace Chaser Corners"
         ],
+        "evo_skills": [
+            "Unwavering Expression",
+            "Autumn Grace"
+        ],
         "aliases": ["symboli rudolf festival", "archer by moonlight"],
         "url": "https://gametora.com/umamusume/characters/101702-symboli-rudolf",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1017_101702.png",
@@ -2604,6 +2704,10 @@
         ],
         "event_skills": [
             "Homestretch Haste"
+        ],
+        "evo_skills": [
+            "As the Empress Wills",
+            "Untouchable Beauty"
         ],
         "races": [
             "hanshin juvenile fillies december 1 year 1",
@@ -2679,6 +2783,10 @@
             "Homestretch Haste",
             "Go with the Flow",
             "Up-Tempo"
+        ],
+        "evo_skills": [
+            "Dignified Empress",
+            "Moonlight Sommelier"
         ],
         "aliases": ["air groove wedding", "quercus civilis"],
         "url": "https://gametora.com/umamusume/characters/101802-air-groove",
@@ -2928,6 +3036,10 @@
             "Hesitant Late Surgers",
             "Fast-Paced"
         ],
+        "evo_skills": [
+            "Quick Reel",
+            "Breakaway Scheme"
+        ],
         "races": [
             "satsuki sho april 1 year 2",
             "japanese derby may 2 year 2",
@@ -3008,6 +3120,10 @@
             "Hesitant Late Surgers",
             "Right-Handed",
             "Fast-Paced"
+        ],
+        "evo_skills": [
+            "Run If You Can ♪",
+            "Record Runner"
         ],
         "aliases": ["seiun sky ballroom", "soirée des chatons", "soiree des chatons"],
         "url": "https://gametora.com/umamusume/characters/102002-seiun-sky",
@@ -3251,6 +3367,10 @@
             "Updrafters",
             "Preferred Position"
         ],
+        "evo_skills": [
+            "Royal Star",
+            "Heavenly Descent"
+        ],
         "races": [
             "oka sho april 1 year 2",
             "japanese oaks may 2 year 2",
@@ -3360,6 +3480,10 @@
             "Preferred Position",
             "Head-On"
         ],
+        "evo_skills": [
+            "Emboldening Memories",
+            "Spear of Morrígan"
+        ],
         "aliases": ["fine motion wedding", "titania", "fm wedding"],
         "url": "https://gametora.com/umamusume/characters/102202-fine-motion",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1022_102202.png",
@@ -3450,6 +3574,10 @@
             "Straightaway Acceleration",
             "Prepared to Pass"
         ],
+        "evo_skills": [
+            "All According to Plan",
+            "Strategic Cooldown"
+        ],
         "races": [
             "asahi hai futurity stakes december 1 year 1",
             "satsuki sho april 1 year 2",
@@ -3535,6 +3663,10 @@
             "Straightaway Acceleration",
             "Prepared to Pass"
         ],
+        "evo_skills": [
+            "Very Important Positioning",
+            "Speedy Santa"
+        ],
         "aliases": ["biwa hayahide xmas christmas", "rouge caroler", "xbiwa"],
         "url": "https://gametora.com/umamusume/characters/102302-biwa-hayahide",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1023_102302.png",
@@ -3610,6 +3742,10 @@
             "Head-On",
             "Slick Surge",
             "Straightaway Spurt"
+        ],
+        "evo_skills": [
+            "You copy?",
+            "I copy!"
         ],
         "races": [
             "kikuka sho october 2 year 2",
@@ -3689,6 +3825,10 @@
             "Slick Surge",
             "Straightaway Spurt"
         ],
+        "evo_skills": [
+            "Soft White Whisper",
+            "Barrel Roll!"
+        ],
         "aliases": ["mayano top gun wedding", "sunlight bouquet"],
         "url": "https://gametora.com/umamusume/characters/102402-mayano-top-gun",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1024_102402.png",
@@ -3754,6 +3894,10 @@
             "Slick Surge",
             "Long Straightaways",
             "Long Corners"
+        ],
+        "evo_skills": [
+            "Coffee Break",
+            "Don't Leave Me..."
         ],
         "races": [
             "yayoi sho march 1 year 2",
@@ -3830,6 +3974,10 @@
             "Wet Conditions",
             "Final Push",
             "Straightaway Acceleration"
+        ],
+        "evo_skills": [
+            "Overclock",
+            "Overcome Any Strife"
         ],
         "races": [
             "asahi hai futurity stakes december 1 year 1",
@@ -3911,6 +4059,10 @@
             "Speed Eater",
             "Final Push",
             "Straightaway Acceleration"
+        ],
+        "evo_skills": [
+            "Malfunction Mitigation",
+            "Perfect Boost"
         ],
         "aliases": ["mihono bourbon vaentines", "code icing", "gundam valentines"],
         "url": "https://gametora.com/umamusume/characters/102602-mihono-bourbon",
@@ -4130,6 +4282,10 @@
             "Stamina to Spare",
             "Countermeasure"
         ],
+        "evo_skills": [
+            "Full Tank!",
+            "Always Hungry for More!"
+        ],
         "races": [
             "sprinters stakes september 2 year 2",
             "swan stakes october 2 year 2",
@@ -4295,6 +4451,10 @@
             "Firm Conditions",
             "Kyoto Racecourse"
         ],
+        "evo_skills": [
+            "Heroic Determination",
+            "Dark Assassin"
+        ],
         "races": [
             "spring stakes march 2 year 2",
             "japanese derby may 2 year 2",
@@ -4369,6 +4529,10 @@
             "Deep Breaths",
             "Frenzied Pace Chasers",
             "Kyoto Racecourse"
+        ],
+        "evo_skills": [
+            "I Can Do This!",
+            "Trick and Treat"
         ],
         "aliases": ["rice shower halloween", "vampire makeover"],
         "url": "https://gametora.com/umamusume/characters/103002-rice-shower",
@@ -4590,6 +4754,10 @@
             "Corner Adept",
             "Tactical Tweak"
         ],
+        "evo_skills": [
+            "Latent One",
+            "Efficient Rest Methodology"
+        ],
         "races": [
             "yayoi sho march 1 year 2",
             "satsuki sho april 1 year 2",
@@ -4674,6 +4842,10 @@
             "End Closer Straightaways",
             "End Closer Corners"
         ],
+        "evo_skills": [
+            "Quiet Promise",
+            "Self-Destructive Comet"
+        ],
         "races": [
             "hopeful stakes december 2 year 1",
             "satsuki sho april 1 year 2",
@@ -4757,6 +4929,10 @@
             "All I've Got",
             "Fighting Spirit"
         ],
+        "evo_skills": [
+            "Firefighter's Ascent",
+            "Expert on the Dirt"
+        ],
         "races": [
             "japan dirt derby july 1 year 2",
             "tokyo daishoten december 2 year 2",
@@ -4834,7 +5010,8 @@
         ],
         "evo_skills": [
             "Standout Step",
-            "Fleet Foot of Idaten"
+            "Fleet Foot of Idaten",
+            "Fan Dance"
         ],
         "aliases": ["inari one festival", "edomurasaki"],
         "url": "https://gametora.com/umamusume/characters/103402-inari-one",
@@ -5064,6 +5241,10 @@
             "Fighting Spirit",
             "99 Problems"
         ],
+        "evo_skills": [
+            "Uplift",
+            "Lose Myself"
+        ],
         "races": [
             "hopeful stakes december 1 year 1",
             "satsuki sho april 1 year 2",
@@ -5150,6 +5331,10 @@
             "Standard Distance",
             "Fighter",
             "Tokyo Racecourse"
+        ],
+        "evo_skills": [
+            "Blinding Magia",
+            "On My Honor"
         ],
         "races": [
             "keisei hai january 1 year 2",
@@ -5245,6 +5430,10 @@
             "Fighter",
             "Tokyo Racecourse"
         ],
+        "evo_skills": [
+            "Recipe for Victory",
+            "Dark Flash"
+        ],
         "aliases": ["eishin flash valentines", "precise chocolatier"],
         "url": "https://gametora.com/umamusume/characters/103702-eishin-flash",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1037_103702.png",
@@ -5326,6 +5515,10 @@
             "Frenzied Late Surgers",
             "Sprinting Gear"
         ],
+        "evo_skills": [
+            "#CuteChaos♪",
+            "#GotYouDownBad♪"
+        ],
         "races": [
             "fillies' revue march 1 year 2",
             "aoi stakes may 2 year 2",
@@ -5405,6 +5598,10 @@
             "Disorient",
             "Sprinting Gear"
         ],
+        "evo_skills": [
+            "#ThinkOfMe",
+            "#BeautifulSprint"
+        ],
         "aliases": ["curren chan wedding", "ma cherie of the new moon"],
         "url": "https://gametora.com/umamusume/characters/103802-curren-chan",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1038_103802.png",
@@ -5474,6 +5671,10 @@
             "Prepared to Pass",
             "Homestretch Haste",
             "Outer Swell"
+        ],
+        "evo_skills": [
+            "Unstoppable Princess",
+            "Rising Road Rage"
         ],
         "races": [
             "japanese oaks may 2 year 2",
@@ -5548,6 +5749,10 @@
         "event_skills": [
             "Unyielding Spirit"
         ],
+        "evo_skills": [
+            "Pristine Foresight",
+            "Star of the Runway"
+        ],
         "races": [
             "hanshin juvenile fillies december 1 year 1",
             "satsuki sho april 1 year 2",
@@ -5618,6 +5823,10 @@
             "1,500,000 CC",
             "Slick Surge"
         ],
+        "evo_skills": [
+            "Golden Formation",
+            "Geared to Strike"
+        ],
         "aliases": ["gold city festival", "autumn cosmos"],
         "url": "https://gametora.com/umamusume/characters/104002-gold-city",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1040_104002.png",
@@ -5676,6 +5885,10 @@
         "event_skills": [
             "Nakayama Racecourse",
             "Moxie"
+        ],
+        "evo_skills": [
+            "Bakushin SPRINT!",
+            "Bakushin LEAD!"
         ],
         "races": [
             "keio hai junior stakes november 1 year 1",
@@ -5832,6 +6045,10 @@
             "You're Not the Boss of Me!",
             "Restraint"
         ],
+        "evo_skills": [
+            "After-School Magical Girl",
+            "Magic Charm"
+        ],
         "races": [
             "hanshin juvenile fillies december 1 year 1",
             "oka sho april 1 year 2",
@@ -5916,6 +6133,10 @@
             "Corner Recovery",
             "Hydrate",
             "Prepared to Pass"
+        ],
+        "evo_skills": [
+            "Sweet Trance",
+            "Motherly Maestro"
         ],
         "races": [
             "sumire stakes february 2 year 2",
@@ -6008,6 +6229,10 @@
             "Studious",
             "Steadfast",
             "Prepared to Pass"
+        ],
+        "evo_skills": [
+            "Expert Caretaker",
+            "Mummy's Sweet Whispers"
         ],
         "aliases": ["super creek halloween", "chiffon wrapped mummy", "chiffonwrapped mummy"],
         "url": "https://gametora.com/umamusume/characters/104502-super-creek",
@@ -6364,6 +6589,10 @@
             "Straightaway Acceleration",
             "Fighter"
         ],
+        "evo_skills": [
+            "Lezzgo!",
+            "Trendsetter"
+        ],
         "races": [
             "hopeful stakes december 1 year 1",
             "satsuki sho april 1 year 2",
@@ -6684,6 +6913,10 @@
             "Steadfast",
             "Head-On"
         ],
+        "evo_skills": [
+            "Petals in the Breeze",
+            "Blooming Resolve"
+        ],
         "races": [
             "hanshin juvenile fillies december 1 year 1",
             "oka sho april 1 year 2",
@@ -6766,6 +6999,10 @@
         "event_skills": [
             "Long Shot"
         ],
+        "evo_skills": [
+            "I'll Keep Trying!",
+            "I Won't Lose!"
+        ],
         "races": [
             "negishi stakes january 2 year 3",
             "february stakes february 2 year 3",
@@ -6837,6 +7074,10 @@
             "Fighter",
             "Pace Strategy",
             "Long Shot"
+        ],
+        "evo_skills": [
+            "Look, Look!",
+            "I'll Do My Very Best!"
         ],
         "races": [
             "negishi stakes january 2 year 3",
@@ -6911,6 +7152,10 @@
             "Sprint Straightaways",
             "Homestretch Haste"
         ],
+        "evo_skills": [
+            "Peak Discipline",
+            "Ready for a Red-Hot Tech!"
+        ],
         "races": [
             "swan stakes october 2 year 2",
             "takamatsunomiya kinen march 2 year 3",
@@ -6983,6 +7228,10 @@
         "event_skills": [
             "Hesitant Front Runners",
             "Slick Surge"
+        ],
+        "evo_skills": [
+            "Lucky Sign!",
+            "Lucky Number Seven"
         ],
         "races": [
             "yayoi sho march 1 year 2",
@@ -7057,6 +7306,10 @@
             "Hesitant Front Runners",
             "Lucky Seven",
             "Slick Surge"
+        ],
+        "evo_skills": [
+            "Crazy Extra Mega Lucky!",
+            "Bring On the Luck!"
         ],
         "races": [
             "yayoi sho march 1 year 2",
@@ -7299,6 +7552,10 @@
             "Unyielding Spirit",
             "All I've Got"
         ],
+        "evo_skills": [
+            "Cold Look",
+            "Queen of Yodo"
+        ],
         "races": [
             "hanshin juvenile fillies december 1 year 1",
             "oka sho april 1 year 2",
@@ -7385,6 +7642,10 @@
             "Unyielding Spirit",
             "All I've Got"
         ],
+        "evo_skills": [
+            "I Want to Explore More!",
+            "First Step from the Brink"
+        ],
         "aliases": ["mejiro dober camping", "sapphire sojourn"],
         "url": "https://gametora.com/umamusume/characters/105902-mejiro-dober",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1059_105902.png",
@@ -7457,6 +7718,10 @@
         "event_skills": [
             "Studious",
             "Homestretch Haste"
+        ],
+        "evo_skills": [
+            "Cynical Charm",
+            "Be the Lead!"
         ],
         "races": [
             "kokura kinen august 1 year 2",
@@ -7558,6 +7823,10 @@
             "Fearless",
             "Homestretch Haste"
         ],
+        "evo_skills": [
+            "Just Gotta Do What I Can",
+            "Keep the Cheers Comin'"
+        ],
         "aliases": [
             "nice nature cheerleader",
             "oisuu",
@@ -7648,6 +7917,10 @@
             "Outer Swell",
             "Studious"
         ],
+        "evo_skills": [
+            "Shocking Sweep",
+            "Kingly View"
+        ],
         "races": [
             "hopeful stakes december 1 year 1",
             "satsuki sho april 1 year 2",
@@ -7728,6 +8001,10 @@
             "Pumped",
             "Unyielding Spirit"
         ],
+        "evo_skills": [
+            "Ascend Glory",
+            "Sakura Blossoms in the Breeze"
+        ],
         "aliases": ["king halo cheerleader", "cheerleader in noble white"],
         "url": "https://gametora.com/umamusume/characters/106102-king-halo",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1061_106102.png",
@@ -7799,6 +8076,10 @@
             "Inside Scoop",
             "Updrafters",
             "All I've Got"
+        ],
+        "evo_skills": [
+            "Goin' My Way!",
+            "Ei, Ei, Mun!"
         ],
         "races": [
             "satsuki sho april 1 year 2",
@@ -7887,6 +8168,10 @@
             "Front Runner Savvy",
             "Sympathy",
             "Runaway"
+        ],
+        "evo_skills": [
+            "WILD, Amirite?",
+            "Breakaway on Lock"
         ],
         "races": [
             "hakodate kinen july 1 year 2",
@@ -8376,6 +8661,10 @@
             "Head-On",
             "Feature Act"
         ],
+        "evo_skills": [
+            "Good Year for Sakura!",
+            "The Sakura Bloom Regally Today"
+        ],
         "races": [
             "asahi hai futurity stakes december 1 year 1",
             "satsuki sho april 1 year 2",
@@ -8471,6 +8760,10 @@
             "Ramp Up",
             "Corner Recovery"
         ],
+        "evo_skills": [
+            "Eternal Light",
+            "Give This Moment Everything"
+        ],
         "races": [
             "aoba sho april 2 year 2",
             "japanese derby may 2 year 2",
@@ -8551,6 +8844,10 @@
             "Ramp Up",
             "Homestretch Haste"
         ],
+        "evo_skills": [
+            "Growing Flame",
+            "Yaeno's Fighting Spirit"
+        ],
         "races": [
             "mainichi hai march 2 year 2",
             "satsuki sho april 1 year 2",
@@ -8630,6 +8927,10 @@
             "Long Corners",
             "Passing Pro",
             "Smoke Screen"
+        ],
+        "evo_skills": [
+            "Ladylike Resolve",
+            "Immovable as a Mountain"
         ],
         "races": [
             "hopeful stakes december 1 year 1",
@@ -8890,6 +9191,10 @@
             "Solid Steps",
             "Top Pick",
             "Forward, March!"
+        ],
+        "evo_skills": [
+            "Lucky Rickey!",
+            "Longmai Pulse"
         ],
         "races": [
             "champions cup december 1 year 2",
