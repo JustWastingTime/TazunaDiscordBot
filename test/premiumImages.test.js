@@ -1,0 +1,185 @@
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { startTestServer } from './helpers.js';
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+
+let t;
+let img;
+let report;
+let service;
+before(async () => {
+  t = await startTestServer();
+  img = await import('../scripts/leaderboardImage.js');
+  report = await import('../scripts/monthlyReport.js');
+  service = await import('../scripts/clubService.js');
+});
+after(async () => { await t.close(); });
+
+const member = (id, name, fans, today = 0, days = 6) => ({ viewer_id: id, trainer_name: name, fans, today, days });
+const stats = (m) => ({ monthlyGain: m.fans, averageDays: m.days, todayGain: m.today });
+// 2026-06-07 14:00 JST: day slot 6 of the June club month.
+const JUNE_7 = new Date('2026-06-07T05:00:00Z');
+
+describe('image leaderboard rows', () => {
+  test('sorts by monthly fans and marks pace against the target so far', () => {
+    const rows = img.buildLeaderboardRows(
+      [member('1', 'Slow', 1_000_000), member('2', 'Fast', 9_000_000, 500_000), member('3', 'Mid', 5_000_000)],
+      { stats, dailyTarget: 833_333, now: JUNE_7 },
+    );
+    assert.deepEqual(rows.map((r) => r.name), ['Fast', 'Mid', 'Slow']);
+    assert.deepEqual(rows.map((r) => r.rank), [1, 2, 3]);
+    // Expected after 6 days: 4,999,998.
+    assert.equal(rows[0].onPace, true);
+    assert.equal(rows[1].onPace, true);
+    assert.equal(rows[2].onPace, false);
+    assert.equal(rows[2].behindBy, 3_999_998);
+    assert.equal(rows[0].avg, 1_500_000);
+  });
+
+  test('without a target there is no pace column data', () => {
+    const rows = img.buildLeaderboardRows([member('1', 'A', 10)], { stats, now: JUNE_7 });
+    assert.equal(rows[0].onPace, null);
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, now: JUNE_7 });
+    assert.ok(!svg.includes('>Pace<'));
+    assert.match(svg, /No fan target set/);
+  });
+
+  test('escapes names and renders a PNG', () => {
+    const rows = img.buildLeaderboardRows([member('1', '<b>&evil', 10), member('2', 'ウマガキ', 5)], { stats, dailyTarget: 1, now: JUNE_7 });
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'A & B' }, rows, dailyTarget: 1, now: JUNE_7 });
+    assert.ok(svg.includes('&lt;b&gt;&amp;evil'));
+    assert.ok(svg.includes('A &amp; B'));
+    const png = img.renderLeaderboardPng({ circle: { name: 'Club' }, rows, dailyTarget: 1, now: JUNE_7 }, { scale: 1 });
+    assert.ok(png.subarray(0, 4).equals(PNG_MAGIC));
+  });
+});
+
+describe('rank movement', () => {
+  const rowsFor = (order) => order.map((viewerId, i) => ({ viewerId, rank: i + 1 }));
+
+  test('compares with the last order seen on the previous day', () => {
+    const circle = 'move-1';
+    assert.equal(img.trackRankMovement(circle, rowsFor(['a', 'b', 'c']), '2026-06|5').size, 0);
+    // Later the same day: still no baseline from a previous day.
+    assert.equal(img.trackRankMovement(circle, rowsFor(['b', 'a', 'c']), '2026-06|5').size, 0);
+    // Next day: compared with the day's final order (b, a, c).
+    const moved = img.trackRankMovement(circle, rowsFor(['c', 'b', 'a']), '2026-06|6');
+    assert.equal(moved.get('c'), 2);
+    assert.equal(moved.get('b'), -1);
+    assert.equal(moved.get('a'), -1);
+  });
+
+  test('starts clean in a new club month', () => {
+    const circle = 'move-2';
+    img.trackRankMovement(circle, rowsFor(['a', 'b']), '2026-06|29');
+    assert.equal(img.trackRankMovement(circle, rowsFor(['b', 'a']), '2026-07|1').size, 0);
+  });
+
+  test('the 1st JST still belongs to the month that is ending', () => {
+    assert.equal(img.clubDayKey(new Date('2026-12-01T05:00:00Z')), '2026-11|30');
+    assert.equal(img.clubDayKey(new Date('2026-12-02T05:00:00Z')), '2026-12|1');
+  });
+});
+
+describe('leaderboard message payload', () => {
+  test('premium boards send the image and drop the embed', () => {
+    const pkg = { embed: { title: 'x' }, image: { buffer: Buffer.from('png'), filename: 'leaderboard.png', mime: 'image/png' } };
+    const payload = service.leaderboardMessagePayload(pkg);
+    assert.deepEqual(payload.embeds, []);
+    assert.deepEqual(payload.attachments, [{ id: 0, filename: 'leaderboard.png' }]);
+    assert.equal(payload.files.length, 1);
+  });
+
+  test('free boards send the embed and clear any old image', () => {
+    const payload = service.leaderboardMessagePayload({ embed: { title: 'x' }, image: null });
+    assert.deepEqual(payload.embeds, [{ title: 'x' }]);
+    assert.deepEqual(payload.attachments, []);
+    assert.equal(payload.files, undefined);
+  });
+});
+
+describe('monthly report', () => {
+  test('posting window is the 1st, 18:00-22:00 UTC+7', () => {
+    assert.equal(report.isReportWindow(new Date('2026-12-01T11:00:00Z')), true);
+    assert.equal(report.isReportWindow(new Date('2026-12-01T14:59:00Z')), true);
+    assert.equal(report.isReportWindow(new Date('2026-12-01T10:59:00Z')), false);
+    assert.equal(report.isReportWindow(new Date('2026-12-01T15:00:00Z')), false);
+    assert.equal(report.isReportWindow(new Date('2026-12-02T11:00:00Z')), false);
+    assert.deepEqual(report.reportPeriod(new Date('2026-12-01T11:00:00Z')), { key: '2026-11', label: 'November 2026' });
+  });
+
+  const DEC_1 = new Date('2026-12-01T11:05:00Z');
+  const club = (members) => ({
+    circle: { name: 'Liberation', live_rank: 1243, last_month_rank: 1310 },
+    members,
+    // dailyFans are running totals; the last 8 slots cover the final 7 days.
+    stats: (m) => ({ monthlyGain: m.fans, dailyFans: [...Array(8).fill(1e8 + m.fans - m.week), 1e8 + m.fans] }),
+    dailyTarget: 1_000_000, // 30 days in November -> 30M target
+  });
+  const m = (id, name, fans, week = 0) => ({ viewer_id: id, trainer_name: name, fans, week });
+
+  test('summarises top, missed target and roster changes', () => {
+    const r = report.buildMonthlyReport({
+      ...club([m('1', 'A', 40e6, 1e6), m('2', 'B', 20e6, 5e6), m('3', 'C', 31e6)]),
+      previousRoster: { 1: 'A', 9: 'Gone' },
+      now: DEC_1,
+    });
+    assert.equal(r.quota, 30e6);
+    assert.deepEqual(r.top.map((x) => x.name), ['A', 'C', 'B']);
+    assert.equal(r.hitQuota, 2);
+    assert.deepEqual(r.missed.map((x) => [x.name, x.short]), [['B', 10e6]]);
+    assert.deepEqual(r.strongestWeek.map((x) => x.name), ['B', 'A']);
+    assert.deepEqual(r.joined, ['A', 'C', 'B'].filter((n) => n !== 'A'));
+    assert.deepEqual(r.left, ['Gone']);
+    const png = report.renderMonthlyReportPng(r, 'November 2026', { scale: 1 });
+    assert.ok(png.subarray(0, 4).equals(PNG_MAGIC));
+  });
+
+  test('premium boards get the image once, free boards a teaser, and failures retry', async () => {
+    const sent = [];
+    let failLoad = true;
+    const deps = {
+      listBoards: () => [
+        { guildId: 'g-premium', circleId: 'c1', channelId: 'ch1' },
+        { guildId: 'g-free', circleId: 'c2', channelId: 'ch2' },
+        { guildId: 'g-flaky', circleId: 'c3', channelId: 'ch3' },
+      ],
+      isPremium: (guildId) => guildId !== 'g-free',
+      loadClub: async (_guildId, circleId) => {
+        if (circleId === 'c3' && failLoad) throw new Error('uma.moe down');
+        return club([m('1', 'A', 40e6)]);
+      },
+      sendMessage: async (channelId, payload) => { sent.push({ channelId, payload }); },
+      sleep: async () => {},
+    };
+
+    assert.deepEqual(await report.runMonthlyReportTick(new Date('2026-12-01T10:00:00Z'), deps), { sent: 0 });
+
+    assert.deepEqual(await report.runMonthlyReportTick(DEC_1, deps), { sent: 2 });
+    const premiumPost = sent.find((s) => s.channelId === 'ch1').payload;
+    assert.equal(premiumPost.files[0].filename, report.REPORT_FILENAME);
+    assert.match(premiumPost.content, /November 2026 report/);
+    const teaser = sent.find((s) => s.channelId === 'ch2').payload;
+    assert.equal(teaser.files, undefined);
+    assert.match(teaser.content, /\/premium/);
+
+    failLoad = false;
+    assert.deepEqual(await report.runMonthlyReportTick(new Date('2026-12-01T11:10:00Z'), deps), { sent: 1 });
+    assert.ok(sent.some((s) => s.channelId === 'ch3'));
+    assert.deepEqual(await report.runMonthlyReportTick(new Date('2026-12-01T11:15:00Z'), deps), { sent: 0 });
+  });
+
+  test('teasers can be switched off', async () => {
+    const sent = [];
+    await report.runMonthlyReportTick(new Date('2027-01-01T11:00:00Z'), {
+      listBoards: () => [{ guildId: 'g-free-2', circleId: 'c9', channelId: 'ch9' }],
+      isPremium: () => false,
+      loadClub: async () => club([m('1', 'A', 1)]),
+      sendMessage: async (channelId, payload) => { sent.push(payload); },
+      teaserEnabled: false,
+      sleep: async () => {},
+    });
+    assert.equal(sent.length, 0);
+  });
+});

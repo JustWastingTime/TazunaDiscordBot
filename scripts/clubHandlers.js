@@ -34,6 +34,7 @@ import {
   findClubsByName,
   findTrainerCandidates,
   buildLeaderboardPackage,
+  leaderboardMessagePayload,
   isAllClubsLeaderboardQuery,
   isTop100Circle,
   pickBestProfileMatch,
@@ -41,7 +42,7 @@ import {
   resolveProfileFromPick,
 } from './clubService.js';
 import { hashLeaderboardContent } from './clubLeaderboardCron.js';
-import { DiscordRequest } from './utils.js';
+import { sendChannelMessage } from './quizDiscord.js';
 import { isBotOwner, isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { dashboardPublicUrl } from './dashboardRoutes.js';
 import { saveSite } from './dashboardStore.js';
@@ -596,8 +597,9 @@ export async function handleLeaderboard(req) {
           }
 
           if (matches.length === 1) {
-            const embed = await resolveLeaderboardFromCircleId(matches[0].circleId, { guildId });
-            await sendFollowup({ embeds: [embed] });
+            const pkg = await buildLeaderboardPackage(matches[0].circleId, { guildId });
+            const { content: _unused, ...payload } = leaderboardMessagePayload(pkg);
+            await sendFollowup(payload);
             return;
           }
 
@@ -619,8 +621,9 @@ export async function handleLeaderboard(req) {
           return;
         }
 
-        const embed = await resolveLeaderboardFromCircleId(link.circleId, { guildId });
-        await sendFollowup({ embeds: [embed] });
+        const pkg = await buildLeaderboardPackage(link.circleId, { guildId });
+        const { content: _unused, ...payload } = leaderboardMessagePayload(pkg);
+        await sendFollowup(payload);
       } catch (err) {
         console.error('leaderboard failed:', err);
         await sendFollowup({ content: `❌ Failed: ${err.message}` });
@@ -665,11 +668,7 @@ export async function handleSetLeaderboardChannel(req) {
     run: async (sendFollowup) => {
       try {
         const pkg = await buildLeaderboardPackage(circleId, { guildId });
-        const response = await DiscordRequest(`channels/${channelId}/messages`, {
-          method: 'POST',
-          body: { embeds: [pkg.embed] },
-        });
-        const message = await response.json();
+        const message = await sendChannelMessage(channelId, leaderboardMessagePayload(pkg));
 
         upsertLeaderboardChannel({
           guildId,
@@ -677,7 +676,7 @@ export async function handleSetLeaderboardChannel(req) {
           channelId,
           messageId: message.id,
           circleLastUpdated: pkg.data?.circle?.last_updated ?? null,
-          embedHash: hashLeaderboardContent(pkg.embed),
+          embedHash: hashLeaderboardContent(pkg.embed, { image: Boolean(pkg.image) }),
         });
 
         const schedule = describeRefreshSchedule(guildId, pkg.data);
@@ -727,7 +726,7 @@ export async function handleSetPremium(req) {
   const dashLine = dash ? `\nClub dashboard: ${dash}` : '';
   return ephemeral(
     enabled
-      ? `✅ This server now has **premium**: 5-minute top-100 leaderboards, mine alarms, and the club dashboard.${dashLine}`
+      ? `✅ This server now has **premium**: image leaderboards (5-minute refresh for top-100), the monthly club report, mine alarms, signups and the club dashboard.${dashLine}`
       : '✅ Premium removed. Top-100 clubs on this server will update every 15 minutes. The web dashboard is disabled.',
   );
 }

@@ -61,6 +61,8 @@ touch DNS.
 # matches the installed Node ABI. Without `make` the install fails with
 # "gyp ERR! not ok ... not found: make".
 sudo apt update && sudo apt install -y curl git rsync build-essential
+# Japanese/Chinese/Korean glyphs for premium image leaderboards and monthly reports
+sudo apt install -y fonts-noto-cjk
 node -v          # must be >= 18; only install Node 20 if it is missing or older
 sudo npm i -g pm2
 ```

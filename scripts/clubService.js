@@ -1,6 +1,7 @@
 import { buildGambleProfileFields } from './eventGambling.js';
 import { getCurrentJstDayIndex, hasTodayAndYesterdayZeroDailyFans } from './dashboardPerformance.js';
-import { buildFestProfileData, syncGuildClubName, getCircleTargetSettings, getGuildClubSettings, getUserLinkByViewerId, setUmaTrainerName } from './clubDatabase.js';
+import { buildFestProfileData, syncGuildClubName, getCircleTargetSettings, getGuildClubSettings, getUserLinkByViewerId, isPremiumGuild, setUmaTrainerName } from './clubDatabase.js';
+import { LEADERBOARD_IMAGE_NAME, buildLeaderboardRows, clubDayKey, renderLeaderboardPng, trackRankMovement } from './leaderboardImage.js';
 
 const EMPTY_FAN_STATS = {
   dailyFans: [],
@@ -1342,11 +1343,78 @@ export async function buildLeaderboardPackage(circleId, options = {}) {
   const targetInfo = await resolveClubTargetInfo(guildId, circleId, data);
   const columnVisibility = guildId ? getGuildClubSettings(guildId, circleId) : null;
   const embed = buildLeaderboardEmbed(data, targetInfo, columnVisibility);
+  let image = null;
+  if (guildId && isPremiumGuild(guildId)) {
+    try {
+      image = renderClubLeaderboardImage(circleId, data, targetInfo);
+    } catch (err) {
+      // Never lose the board over a render problem: fall back to the text embed.
+      console.error(`Leaderboard image render failed for circle ${circleId}:`, err.message);
+    }
+  }
   return {
     data,
     embed,
+    image,
     isTop100: isTop100Circle(data.circle),
   };
+}
+
+/** Premium image board for one club. Also records today's order for the movement arrows. */
+export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new Date()) {
+  const members = data?.members || [];
+  const cutoff = getActiveCutoffMs(members);
+  const active = members.filter((m) => isMemberActive(m, cutoff));
+  const dailyTarget = targetInfo?.dailyTarget ?? null;
+  const rows = buildLeaderboardRows(active, {
+    stats: (m) => {
+      const fanStats = getMemberFanStats(m.daily_fans);
+      return {
+        monthlyGain: fanStats.contributionFans,
+        averageDays: fanStats.averageDays,
+        todayGain: getTodayFanGain(m.daily_fans, now),
+      };
+    },
+    dailyTarget,
+    now,
+  });
+  const movement = trackRankMovement(circleId, rows, clubDayKey(now));
+  const targetLabel = targetInfo?.kind === 'manual' ? 'manual' : (targetInfo?.tierRangeLabel ?? targetInfo?.tierLabel ?? null);
+  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, targetLabel, now });
+  return { buffer, filename: LEADERBOARD_IMAGE_NAME, mime: 'image/png' };
+}
+
+/** Inputs for the end-of-month report (see monthlyReport.js). */
+export async function loadClubReportInput(guildId, circleId) {
+  const data = await fetchCircleData(circleId, { maxAgeMs: 10 * 60 * 1000, priority: 'low' });
+  const members = data?.members || [];
+  const cutoff = getActiveCutoffMs(members);
+  const targetInfo = await resolveClubTargetInfo(guildId, circleId, data);
+  return {
+    circle: data?.circle || {},
+    members: members.filter((m) => isMemberActive(m, cutoff)),
+    stats: (m) => {
+      const fanStats = getMemberFanStats(m.daily_fans);
+      return { monthlyGain: fanStats.contributionFans, dailyFans: fanStats.dailyFans || [] };
+    },
+    dailyTarget: targetInfo?.dailyTarget ?? null,
+  };
+}
+
+/**
+ * Message body for a leaderboard: the image for premium servers, the text embed otherwise.
+ * `attachments` is always set so switching between the two replaces the old content cleanly.
+ */
+export function leaderboardMessagePayload(pkg) {
+  if (pkg.image) {
+    return {
+      content: '',
+      embeds: [],
+      attachments: [{ id: 0, filename: pkg.image.filename }],
+      files: [pkg.image],
+    };
+  }
+  return { content: '', embeds: [pkg.embed], attachments: [] };
 }
 
 export async function resolveLeaderboardFromCircleId(circleId, options = {}) {

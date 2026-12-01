@@ -55,7 +55,10 @@ import {
   runClubSettingsComponentAction,
   runClubSettingsModalSubmit,
 } from './clubSettingsUi.js';
-import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, isMemberActive } from './clubService.js';
+import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, isMemberActive, loadClubReportInput } from './clubService.js';
+import { startMonthlyReportCron } from './monthlyReport.js';
+import { getAllLeaderboardChannels, isPremiumGuild } from './clubDatabase.js';
+import { sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
   PREMIUM_INFO_ID,
@@ -2979,6 +2982,14 @@ export function startServer() {
     if (getUmaApiKey()) {
       console.log('UMA_API_KEY is configured.');
       startLeaderboardCron();
+      startMonthlyReportCron({
+        listBoards: getAllLeaderboardChannels,
+        isPremium: isPremiumGuild,
+        loadClub: loadClubReportInput,
+        sendMessage: sendChannelMessage,
+        // Free servers get a one-line teaser on the 1st. MONTHLY_REPORT_TEASER=off disables it.
+        teaserEnabled: process.env.MONTHLY_REPORT_TEASER !== 'off',
+      });
     } else {
       console.warn('UMA_API_KEY is missing — /register, /profile, and club leaderboards will fail until it is set.');
     }

@@ -13,6 +13,7 @@ import {
 } from './clubDatabase.js';
 import {
   buildLeaderboardPackage,
+  leaderboardMessagePayload,
   computeMemberDailyTarget,
   fetchCircleData,
   findRankThreshold,
@@ -21,7 +22,7 @@ import {
   getRankThresholds,
 } from './clubService.js';
 import { hashLeaderboardContent } from './clubLeaderboardCron.js';
-import { DiscordRequest } from './utils.js';
+import { editChannelMessage } from './quizDiscord.js';
 import { isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 
 async function canManageClubSettings(guildId, member, userId) {
@@ -267,13 +268,10 @@ async function refreshAutoLeaderboard(guildId, circleId) {
 
   try {
     const pkg = await buildLeaderboardPackage(circleId, { guildId });
-    await DiscordRequest(`channels/${entry.channelId}/messages/${entry.messageId}`, {
-      method: 'PATCH',
-      body: { embeds: [pkg.embed] },
-    });
+    await editChannelMessage(entry.channelId, entry.messageId, leaderboardMessagePayload(pkg));
     updateLeaderboardChannelState(guildId, circleId, {
       lastUpdatedAt: Date.now(),
-      lastEmbedHash: hashLeaderboardContent(pkg.embed),
+      lastEmbedHash: hashLeaderboardContent(pkg.embed, { image: Boolean(pkg.image) }),
       lastCircleUpdatedAt: pkg.data?.circle?.last_updated ?? null,
     });
   } catch (err) {

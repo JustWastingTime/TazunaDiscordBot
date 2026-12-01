@@ -1,12 +1,12 @@
 import crypto from 'crypto';
-import { DiscordRequest } from './utils.js';
+import { editChannelMessage } from './quizDiscord.js';
 import {
   getAllLeaderboardChannels,
   isPremiumGuild,
   updateLeaderboardChannelState,
   removeLeaderboardChannel,
 } from './clubDatabase.js';
-import { buildLeaderboardPackage, getUmaApiKey } from './clubService.js';
+import { buildLeaderboardPackage, getUmaApiKey, leaderboardMessagePayload } from './clubService.js';
 
 const PREMIUM_TOP100_INTERVAL_MS = 5 * 60 * 1000;
 const STANDARD_TOP100_INTERVAL_MS = 15 * 60 * 1000;
@@ -27,8 +27,10 @@ let tickInFlight = false;
 let tickStartedAt = 0;
 const TICK_STUCK_MS = 10 * 60 * 1000;
 
-export function hashLeaderboardContent(embed) {
+/** `image` marks a premium image board, so switching plans forces one edit. */
+export function hashLeaderboardContent(embed, { image = false } = {}) {
   const stable = {
+    image: Boolean(image),
     color: embed?.color,
     title: embed?.title,
     url: embed?.url,
@@ -118,7 +120,7 @@ async function getCachedLeaderboardPackage(circleId, guildId = null) {
   fetchFailures.delete(key);
   const cachedPkg = {
     ...pkg,
-    contentHash: hashLeaderboardContent(pkg.embed),
+    contentHash: hashLeaderboardContent(pkg.embed, { image: Boolean(pkg.image) }),
     fetchedAt: now,
   };
   circleCache.set(key, cachedPkg);
@@ -208,11 +210,8 @@ function collectDueChannels(channels, now, packagesByCircle) {
   return due;
 }
 
-async function editLeaderboardMessage(entry, embed) {
-  await DiscordRequest(`channels/${entry.channelId}/messages/${entry.messageId}`, {
-    method: 'PATCH',
-    body: { embeds: [embed] },
-  });
+async function editLeaderboardMessage(entry, pkg) {
+  await editChannelMessage(entry.channelId, entry.messageId, leaderboardMessagePayload(pkg));
 }
 
 async function processDueChannel(entry, pkg, now) {
@@ -227,7 +226,7 @@ async function processDueChannel(entry, pkg, now) {
   }
 
   try {
-    await editLeaderboardMessage(entry, pkg.embed);
+    await editLeaderboardMessage(entry, pkg);
     updateLeaderboardChannelState(entry.guildId, entry.circleId, {
       lastUpdatedAt: now,
       lastEmbedHash: pkg.contentHash,

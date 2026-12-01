@@ -36,7 +36,8 @@ const TRIALS_PATH = path.join(DATA_DIR, 'premium-trials.json');
 export const PREMIUM_COLOR = 0xF5B400;
 
 export const PREMIUM_PERKS = [
-  '⚡ **5-minute** top-100 club leaderboards (free: 15 minutes)',
+  '🖼️ **Image leaderboards** with pace and rank changes, refreshed every **5 minutes** for top-100 clubs (free: text table, 15 minutes)',
+  '📊 **Monthly club report** on the 1st: top contributors, who missed the target, roster changes',
   '⛏️ **Mine alarms**: shared mines board and personal mine timers',
   '📝 **Timed signups** for events and tournaments',
   '📊 **Club dashboard**: planner, applications, applicants and tournament picks',
