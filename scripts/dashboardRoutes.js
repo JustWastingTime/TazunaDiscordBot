@@ -452,6 +452,7 @@ export function mountDashboard(app) {
           clubNames: selected.map((item) => item.name),
           dailyAverage: record.dailyAverage,
           monthlyGain: record.monthlyGain,
+          dailyGains: record.dailyGains,
           currentClubName: record.currentClubName,
           notes,
         });
