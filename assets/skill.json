@@ -16061,7 +16061,7 @@
     {   "skill_name": "Ignition", "description": "Slightly surge ahead upon activating 13 skills this race. (Medium)",
         "effect": [
             {
-                "description": "Increases target speed by 0.15 for 2.4s.",
+                "description": "Increases current speed by 0.15 for 2.4s.",
                 "conditions": [
                     "Medium",
                     "Activated ≥13 skills"
