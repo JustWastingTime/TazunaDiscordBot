@@ -1420,7 +1420,16 @@
         "downgrade": "Sturm und Drang",
         "gametora_id": "103301211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Back for More Moe!",
@@ -1457,7 +1466,16 @@
         "downgrade": "Can't Keep Me Down",
         "gametora_id": "101902211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Run Like the Fic's Due Tomorrow!",
@@ -1493,7 +1511,14 @@
         "downgrade": "It's On!",
         "gametora_id": "101902111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Ultimate Uma Simp",
@@ -1529,7 +1554,14 @@
         "downgrade": "Superstan",
         "gametora_id": "101901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Latent One",
@@ -1562,7 +1594,15 @@
         "downgrade": "Dominator",
         "gametora_id": "103201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "As the Empress Wills",
@@ -1599,7 +1639,14 @@
         "downgrade": "Dazzling Disorientation",
         "gametora_id": "101801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Dignified Empress",
@@ -1636,7 +1683,15 @@
         "downgrade": "Big-Sisterly",
         "gametora_id": "101802111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Lose Myself",
@@ -1675,7 +1730,15 @@
         "downgrade": "Moonlit Flash",
         "gametora_id": "103601211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Uplift",
@@ -1712,7 +1775,16 @@
         "downgrade": "Elated",
         "gametora_id": "103601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Leave a Footprint in Your Memory",
@@ -1746,7 +1818,16 @@
         "downgrade": "In High Spirits",
         "gametora_id": "108701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Peak Discipline",
@@ -1784,7 +1865,16 @@
         "downgrade": "Rising Dragon",
         "gametora_id": "105301111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Ready for a Red-Hot Tech!",
@@ -1815,7 +1905,17 @@
         "downgrade": "Full of Vigor",
         "gametora_id": "105301211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Speedy Santa",
@@ -1848,7 +1948,16 @@
         "downgrade": "In Body and Mind",
         "gametora_id": "102302211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Lucky Rickey!",
@@ -1882,7 +1991,16 @@
         "downgrade": "Chance of Victory",
         "gametora_id": "109801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "DW I'm on It!",
@@ -1919,7 +2037,16 @@
         "downgrade": "Reckless Charge",
         "gametora_id": "106501211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "LOL I'm on FIRE!",
@@ -1959,7 +2086,16 @@
         "downgrade": "Changing Gears",
         "gametora_id": "106501111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Door to My Dream",
@@ -1994,7 +2130,16 @@
         "downgrade": "Can't Even Catch My Shadow",
         "gametora_id": "100902211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Perfectly Tuned",
@@ -2031,7 +2176,16 @@
         "downgrade": "Killer Tunes",
         "gametora_id": "100901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "On My Honor",
@@ -2067,7 +2221,16 @@
         "downgrade": "In Body and Mind",
         "gametora_id": "103701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Dark Flash",
@@ -2103,7 +2266,16 @@
         "downgrade": "Flash Forward",
         "gametora_id": "103702211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Recipe for Victory",
@@ -2136,7 +2308,15 @@
         "downgrade": "Dominator",
         "gametora_id": "103702111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Rising Condor",
@@ -2171,7 +2351,16 @@
         "downgrade": "Rising Dragon",
         "gametora_id": "101402211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Royal Star",
@@ -2208,7 +2397,16 @@
         "downgrade": "Speed Star",
         "gametora_id": "102201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Emboldening Memories",
@@ -2245,7 +2443,16 @@
         "downgrade": "Changing Gears",
         "gametora_id": "102202111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Glittering Star (Evolved)",
@@ -2283,7 +2490,16 @@
         "downgrade": "Speed Star",
         "gametora_id": "100502211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Dazzling Star",
@@ -2320,7 +2536,15 @@
         "downgrade": "Big-Sisterly",
         "gametora_id": "100501111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Golshi's Out-of-Body Experience",
@@ -2360,7 +2584,17 @@
         "downgrade": "Innate Experience",
         "gametora_id": "100702111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Have Some Squid, Kid!",
@@ -2397,7 +2631,16 @@
         "downgrade": "Elated",
         "gametora_id": "100702211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Yamato Nadeshiko",
@@ -2430,7 +2673,15 @@
         "downgrade": "Dominator",
         "gametora_id": "101101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Cry of Victory",
@@ -2467,7 +2718,17 @@
         "downgrade": "Unyielding",
         "gametora_id": "101201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Pororoca Roar",
@@ -2502,7 +2763,16 @@
         "downgrade": "Sturm und Drang",
         "gametora_id": "101201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Be a Good Ambassador!",
@@ -2536,7 +2806,15 @@
         "downgrade": "Trending in the Charts!",
         "gametora_id": "109901211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Fan Dance",
@@ -2573,7 +2851,17 @@
         "downgrade": "Innate Experience",
         "gametora_id": "103402111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Firefighter's Ascent",
@@ -2611,7 +2899,14 @@
         "downgrade": "Tail Nine",
         "gametora_id": "103401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Wind God's Wrath",
@@ -2645,7 +2940,16 @@
         "downgrade": "Wild Wind",
         "gametora_id": "103101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Slick Serving",
@@ -2681,7 +2985,15 @@
         "downgrade": "Crescent Gale",
         "gametora_id": "103102211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Rising Road Rage",
@@ -2716,7 +3028,16 @@
         "downgrade": "Rising Dragon",
         "gametora_id": "103901211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Ascend Glory",
@@ -2754,7 +3075,16 @@
         "downgrade": "Rising Dragon",
         "gametora_id": "106102111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Shocking Sweep",
@@ -2788,7 +3118,15 @@
         "downgrade": "Blinding Flash",
         "gametora_id": "106101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Leap Ahead to the Future",
@@ -2825,7 +3163,15 @@
         "downgrade": "Escape Artist",
         "gametora_id": "106802111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Bright Blast",
@@ -2861,7 +3207,16 @@
         "downgrade": "Blast Forward",
         "gametora_id": "106801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Let's Floor It, Baby!",
@@ -2898,7 +3253,16 @@
         "downgrade": "Changing Gears",
         "gametora_id": "100401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Revved Up Red-Hot",
@@ -2929,7 +3293,15 @@
         "downgrade": "Step on the Gas!",
         "gametora_id": "100401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "second_half",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Queen of the Stage",
@@ -2963,7 +3335,17 @@
         "downgrade": "Mile Maven",
         "gametora_id": "100402211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Bring On the Luck!",
@@ -3000,7 +3382,17 @@
         "downgrade": "Innate Experience",
         "gametora_id": "105602211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Crazy Extra Mega Lucky!",
@@ -3037,7 +3429,15 @@
         "downgrade": "Overwhelming Pressure",
         "gametora_id": "105602111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Lucky Sign!",
@@ -3070,7 +3470,15 @@
         "downgrade": "Illusionist",
         "gametora_id": "105601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Ei, Ei, Mun!",
@@ -3107,7 +3515,15 @@
         "downgrade": "Overwhelming Pressure",
         "gametora_id": "106201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Right on the Dot",
@@ -3144,7 +3560,16 @@
         "downgrade": "Speed Star",
         "gametora_id": "105801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Give This Moment Everything",
@@ -3179,7 +3604,18 @@
         "downgrade": "Come What May",
         "gametora_id": "107101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "select": "last",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "I Want to Explore More!",
@@ -3216,7 +3652,14 @@
         "downgrade": "Dauntless",
         "gametora_id": "105902111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "second_half",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Above the Cloudline",
@@ -3248,7 +3691,15 @@
         "downgrade": "Beeline Burst",
         "gametora_id": "101302211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "As Befits a Mejiro",
@@ -3284,7 +3735,16 @@
         "downgrade": "Vanguard Spirit",
         "gametora_id": "101301111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Classy Summer",
@@ -3321,7 +3781,16 @@
         "downgrade": "Headliner",
         "gametora_id": "101303111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Breakaway on Lock",
@@ -3359,7 +3828,16 @@
         "downgrade": "Vanguard Spirit",
         "gametora_id": "106401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "WILD, Amirite?",
@@ -3395,7 +3873,14 @@
         "downgrade": "See Ya Later!",
         "gametora_id": "106401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Bulk Up & Away!",
@@ -3433,7 +3918,16 @@
         "downgrade": "Rising Dragon",
         "gametora_id": "102701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Let Those Muscles SING!",
@@ -3467,7 +3961,16 @@
         "downgrade": "Killer Tunes",
         "gametora_id": "102701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Give You a Taste of Glory",
@@ -3499,7 +4002,15 @@
         "downgrade": "Master of Declines",
         "gametora_id": "102702211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Malfunction Mitigation",
@@ -3536,7 +4047,15 @@
         "downgrade": "Escape Artist",
         "gametora_id": "102602111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "It's All or Nothing",
@@ -3581,7 +4100,14 @@
         "downgrade": "Nothing Ventured",
         "gametora_id": "104901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "second_half",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Blazing Wolf",
@@ -3621,7 +4147,14 @@
         "downgrade": "Hot Pursuit",
         "gametora_id": "101602111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "second_half",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Decisive Strike",
@@ -3656,7 +4189,15 @@
         "downgrade": "Beeline Burst",
         "gametora_id": "101601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "In the Wolf's Maw",
@@ -3692,7 +4233,16 @@
         "downgrade": "In Body and Mind",
         "gametora_id": "101601211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "I'll Show You!",
@@ -3726,7 +4276,15 @@
         "downgrade": "Breakin' Ahead",
         "gametora_id": "105002111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Just Gotta Do What I Can",
@@ -3762,7 +4320,15 @@
         "downgrade": "Dominator",
         "gametora_id": "106002111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Be the Lead!",
@@ -3801,7 +4367,14 @@
         "downgrade": "All-Seeing Eyes",
         "gametora_id": "106001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Petals in the Breeze",
@@ -3830,7 +4403,15 @@
         "downgrade": "Beeline Burst",
         "gametora_id": "105101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Holiday Miracle",
@@ -3867,7 +4448,17 @@
         "downgrade": "Innate Experience",
         "gametora_id": "100602211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Bakushin LEAD!",
@@ -3908,7 +4499,15 @@
         "downgrade": "Staggering Lead",
         "gametora_id": "104101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Good Year for Sakura!",
@@ -3942,7 +4541,16 @@
         "downgrade": "Speed Star",
         "gametora_id": "106901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Pearlescent Danceoff",
@@ -3982,7 +4590,15 @@
         "downgrade": "Big-Sisterly",
         "gametora_id": "104201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap",
+                    "distance_types": ["sprint", "mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "The World Is My Oyster",
@@ -4018,7 +4634,16 @@
         "downgrade": "Shocking Flash",
         "gametora_id": "104201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint", "mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Record Runner",
@@ -4059,7 +4684,16 @@
         "downgrade": "Top Runner",
         "gametora_id": "102002211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early", "middle leg", "mid"],
+                    "clip_start": 75,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Run If You Can ♪",
@@ -4096,7 +4730,15 @@
         "downgrade": "Escape Artist",
         "gametora_id": "102002111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Breakaway Scheme",
@@ -4136,7 +4778,15 @@
         "downgrade": "Escape Artist",
         "gametora_id": "102001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Quick Reel",
@@ -4177,7 +4827,16 @@
         "downgrade": "Vanguard Spirit",
         "gametora_id": "102001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Just Run Like Crazy!",
@@ -4215,7 +4874,16 @@
         "downgrade": "Full Speed!",
         "gametora_id": "104301111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "trigger_behavior": "random",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Rising to Umadol Stardom!",
@@ -4252,7 +4920,15 @@
         "downgrade": "Trending in the Charts!",
         "gametora_id": "104602111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Umadol ♪ Chart Topper!",
@@ -4289,7 +4965,15 @@
         "downgrade": "Trending in the Charts!",
         "gametora_id": "104601211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Gutsiest in Japan",
@@ -4322,7 +5006,17 @@
         "downgrade": "Best In Japan",
         "gametora_id": "100103211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Overwhelming Advance",
@@ -4359,7 +5053,15 @@
         "downgrade": "Overwhelming Pressure",
         "gametora_id": "100103111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Accelerating to My Dreams!",
@@ -4395,7 +5097,16 @@
         "downgrade": "In Body and Mind",
         "gametora_id": "100101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Ruler of Summer",
@@ -4431,7 +5142,14 @@
         "downgrade": "It's On!",
         "gametora_id": "100102211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Sunshine 'n' Spirit!",
@@ -4465,7 +5183,15 @@
         "downgrade": "Fast & Furious",
         "gametora_id": "100102111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Expert Caretaker",
@@ -4503,7 +5229,15 @@
         "downgrade": "Professor of Curvature",
         "gametora_id": "104502111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Sweet Trance",
@@ -4540,7 +5274,14 @@
         "downgrade": "Dazzling Disorientation",
         "gametora_id": "104501111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Eyes of an Emperor",
@@ -4581,7 +5322,15 @@
         "downgrade": "Dominator",
         "gametora_id": "101701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Unquestioned Might",
@@ -4619,7 +5368,15 @@
         "downgrade": "Professor of Curvature",
         "gametora_id": "101701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Never a Beat Late!",
@@ -4656,7 +5413,16 @@
         "downgrade": "Headliner",
         "gametora_id": "101502211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Entrance of the Centurial Overlord!",
@@ -4693,7 +5459,16 @@
         "downgrade": "Speed Star",
         "gametora_id": "101501111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "The Leading Actor",
@@ -4727,7 +5502,16 @@
         "downgrade": "Killer Tunes",
         "gametora_id": "101501211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Takin' Y'all on a Wild Ride!",
@@ -4759,7 +5543,18 @@
         "downgrade": "Mile Maven",
         "gametora_id": "101002111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_start": 75,
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Frontier Spirit",
@@ -4797,7 +5592,18 @@
         "downgrade": "Mile Maven",
         "gametora_id": "101001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_start": 75,
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Shootin' Straight Ahead!",
@@ -4831,7 +5637,16 @@
         "downgrade": "Changing Gears",
         "gametora_id": "101001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "A Prayer for Our Predecessors",
@@ -4865,7 +5680,16 @@
         "downgrade": "Killer Tunes",
         "gametora_id": "102102111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "C'mon, Let's Do This!",
@@ -4898,7 +5722,14 @@
         "downgrade": "It's On!",
         "gametora_id": "102102211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Gone in a Flash",
@@ -4935,7 +5766,15 @@
         "downgrade": "Fast & Furious",
         "gametora_id": "102101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Paradise Tail",
@@ -4970,7 +5809,14 @@
         "downgrade": "Tail Nine",
         "gametora_id": "102101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Kick It into Top Gear!",
@@ -5005,7 +5851,16 @@
         "downgrade": "Top Gear",
         "gametora_id": "100802211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Winning Road",
@@ -5042,7 +5897,15 @@
         "downgrade": "Fast & Furious",
         "gametora_id": "103501211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "I Can Fly!",
@@ -5077,7 +5940,18 @@
         "downgrade": "Come What May",
         "gametora_id": "103502211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "select": "last",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Superpowered Engines!",
@@ -5110,7 +5984,15 @@
         "downgrade": "15,000,000 CC",
         "gametora_id": "103502111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "uphill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "A Dose of Ambition",
@@ -5147,7 +6029,15 @@
         "downgrade": "Big-Sisterly",
         "gametora_id": "110001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Divine on the Dirt",
@@ -5181,7 +6071,15 @@
         "downgrade": "Dancer in the Dirt",
         "gametora_id": "110001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Growing Flame",
@@ -5214,7 +6112,14 @@
         "downgrade": "It's On!",
         "gametora_id": "107201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Yaeno's Fighting Spirit",
@@ -5248,7 +6153,15 @@
         "downgrade": "Unyielding",
         "gametora_id": "107201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "final_corner_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "As Nature Wills",
@@ -5287,7 +6200,15 @@
         "downgrade": "Ambitious Breeze",
         "gametora_id": "107801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_start_ratio": 0.6,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Shearing Gust",
@@ -5324,7 +6245,16 @@
         "downgrade": "Changing Gears",
         "gametora_id": "107801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Shining Sword",
@@ -5357,7 +6287,16 @@
         "downgrade": "Refraction Arc",
         "gametora_id": "104701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium", "long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Soaring Steps",
@@ -5397,7 +6336,16 @@
         "downgrade": "Beautiful Form",
         "gametora_id": "105701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "corner_numbers": [3],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium", "long"]
+                }
+            ]
         }
     },
     {   "skill_name": "1000% Output!",
@@ -5439,7 +6387,16 @@
         "downgrade": "Givin' It 1000%",
         "gametora_id": "106601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO ACCELERATION ==================",
@@ -5475,7 +6432,15 @@
         "downgrade": "Corner Connoisseur",
         "gametora_id": "101802211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Raise the Pitch",
@@ -5511,7 +6476,15 @@
         "downgrade": "Taking the Lead",
         "gametora_id": "108701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "phase": "early",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "#BeautifulSprint",
@@ -5550,7 +6523,15 @@
         "downgrade": "Turbo Sprint",
         "gametora_id": "103802211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Heroic Flurry",
@@ -5587,7 +6568,15 @@
         "downgrade": "Furious Feat",
         "gametora_id": "101402111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Heavenly Descent",
@@ -5623,7 +6612,15 @@
         "downgrade": "Determined Descent",
         "gametora_id": "102201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Spear of Morrígan",
@@ -5660,7 +6657,15 @@
         "downgrade": "Neck and Neck",
         "gametora_id": "102202211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Star of the Runway",
@@ -5697,7 +6702,15 @@
         "downgrade": "On Your Left!",
         "gametora_id": "104001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Indomitable Spirit",
@@ -5734,7 +6747,15 @@
         "downgrade": "On Your Left!",
         "gametora_id": "101101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "I'll Do My Very Best!",
@@ -5768,7 +6789,14 @@
         "downgrade": "Hard Worker",
         "gametora_id": "105202211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Standout Step",
@@ -5805,7 +6833,16 @@
         "downgrade": "Encroaching Shadow",
         "gametora_id": "103402211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Unstoppable Princess",
@@ -5845,7 +6882,14 @@
         "downgrade": "No Stopping Me!",
         "gametora_id": "103901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Introducing the Victor!",
@@ -5881,7 +6925,15 @@
         "downgrade": "Taking the Lead",
         "gametora_id": "106802211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "phase": "early",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Get the Festival Going!",
@@ -5917,7 +6969,15 @@
         "downgrade": "Taking the Lead",
         "gametora_id": "106801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "phase": "early",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "I copy!",
@@ -5954,7 +7014,14 @@
         "downgrade": "No Stopping Me!",
         "gametora_id": "102401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "For My Rival!",
@@ -5985,7 +7052,15 @@
         "downgrade": "Neck and Neck",
         "gametora_id": "105802111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "First Step from the Brink",
@@ -6022,7 +7097,16 @@
         "downgrade": "From the Brink",
         "gametora_id": "105902211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Helping Grant Your Dream",
@@ -6058,7 +7142,15 @@
         "downgrade": "Determined Descent",
         "gametora_id": "102702111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Overclock",
@@ -6094,7 +7186,15 @@
         "downgrade": "Taking the Lead",
         "gametora_id": "102601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "phase": "early",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Ravenous Beast",
@@ -6136,7 +7236,15 @@
         "downgrade": "Beast Mode",
         "gametora_id": "101602211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Heart of a Hunter",
@@ -6173,7 +7281,16 @@
         "downgrade": "Encroaching Shadow",
         "gametora_id": "105001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Bolt from the Brink",
@@ -6207,7 +7324,16 @@
         "downgrade": "From the Brink",
         "gametora_id": "105002211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Keep the Cheers Comin'",
@@ -6244,7 +7370,14 @@
         "downgrade": "No Stopping Me!",
         "gametora_id": "106002211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Cynical Charm",
@@ -6284,7 +7417,15 @@
         "downgrade": "Mystifying Murmur",
         "gametora_id": "106001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Blooming Resolve",
@@ -6320,7 +7461,15 @@
         "downgrade": "Determined Descent",
         "gametora_id": "105101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Cornered by the Beast",
@@ -6355,7 +7504,15 @@
         "downgrade": "Corner Connoisseur",
         "gametora_id": "100601211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Heroic Determination",
@@ -6388,7 +7545,15 @@
         "downgrade": "Determined Descent",
         "gametora_id": "103001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Bakushin SPRINT!",
@@ -6421,7 +7586,15 @@
         "downgrade": "Turbo Sprint",
         "gametora_id": "104101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Beyond My Station",
@@ -6459,7 +7632,15 @@
         "downgrade": "Claw Forward",
         "gametora_id": "106702111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Otherworldly Front-Runner",
@@ -6493,7 +7674,16 @@
         "downgrade": "Unrestrained",
         "gametora_id": "100201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Always Center Stage!",
@@ -6533,7 +7723,15 @@
         "downgrade": "Be the Center!",
         "gametora_id": "104602211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "May the Best Uma Win!",
@@ -6570,7 +7768,15 @@
         "downgrade": "Neck and Neck",
         "gametora_id": "101002211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Talented Technique",
@@ -6642,7 +7848,15 @@
         "downgrade": "On Your Left!",
         "gametora_id": "104801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Cuttin' Through!",
@@ -6673,7 +7887,14 @@
         "downgrade": "No Stopping Me!",
         "gametora_id": "100802111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Feet of Fury",
@@ -6710,7 +7931,15 @@
         "downgrade": "Furious Feat",
         "gametora_id": "100801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "Never Ever Give Up",
@@ -6747,7 +7976,14 @@
         "downgrade": "Hard Worker",
         "gametora_id": "103501111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Like They Do in the City!",
@@ -6793,7 +8029,14 @@
         "downgrade": "No Stopping Me!",
         "gametora_id": "102901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Snow Gals Know Howta Sled!",
@@ -6826,7 +8069,15 @@
         "downgrade": "Determined Descent",
         "gametora_id": "102901211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Spring from the Earth",
@@ -6863,7 +8114,16 @@
         "downgrade": "Encroaching Shadow",
         "gametora_id": "105701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Turbo's Leadin' the Charge!",
@@ -6899,7 +8159,14 @@
         "downgrade": "Taking the Lead",
         "gametora_id": "106601211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO NAVIGATION ==================",
@@ -6942,7 +8209,15 @@
         "downgrade": "Lead the Charge!",
         "gametora_id": "101901211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Untouchable Beauty",
@@ -6977,7 +8252,14 @@
         "downgrade": "Lane Legerdemain",
         "gametora_id": "101801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Blinding Magia",
@@ -7012,7 +8294,14 @@
         "downgrade": "Lane Legerdemain",
         "gametora_id": "103701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Look, Look!",
@@ -7047,7 +8336,14 @@
         "downgrade": "Center Stage",
         "gametora_id": "105202111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Full Tank!",
@@ -7080,7 +8376,16 @@
         "downgrade": "Perfect Prep!",
         "gametora_id": "102801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Umadol★Onstage!",
@@ -7112,7 +8417,14 @@
         "downgrade": "Center Stage",
         "gametora_id": "104601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Teio Step",
@@ -7145,7 +8457,16 @@
         "downgrade": "Lightning Step",
         "gametora_id": "100301211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO FOCUS ==================",
@@ -7248,7 +8569,15 @@
         "downgrade": "Concentration",
         "gametora_id": "100201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "phase": "early",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO VISION ==================",
@@ -7282,7 +8611,15 @@
         "downgrade": "Clairvoyance",
         "gametora_id": "101401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Her Lordship Seeth All",
@@ -7351,7 +8688,15 @@
         "downgrade": "The Bigger Picture",
         "gametora_id": "106101211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO RECOVERY ==================",
@@ -7389,7 +8734,14 @@
         "downgrade": "Serenity",
         "gametora_id": "103301111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Efficient Rest Methodology",
@@ -7426,7 +8778,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "103201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Very Important Positioning",
@@ -7460,7 +8820,15 @@
         "downgrade": "VIP Pass",
         "gametora_id": "102302111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 75,
+                    "trigger_behavior": "asap",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "All According to Plan",
@@ -7497,7 +8865,16 @@
         "downgrade": "Calm and Collected",
         "gametora_id": "102301111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Strategic Cooldown",
@@ -7533,7 +8910,16 @@
         "downgrade": "Cooldown",
         "gametora_id": "102301211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Rough Queen",
@@ -7573,7 +8959,16 @@
         "downgrade": "Restless",
         "gametora_id": "100902111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "uphill",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "First Place Is MINE!",
@@ -7607,7 +9002,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "100901211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Performing Perfecto!",
@@ -7641,7 +9044,16 @@
         "downgrade": "Calm and Collected",
         "gametora_id": "101401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Entertainer",
@@ -7678,7 +9090,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "100501211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Geared to Strike",
@@ -7715,7 +9135,16 @@
         "downgrade": "Lie in Wait",
         "gametora_id": "104002211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Pristine Foresight",
@@ -7752,7 +9181,17 @@
         "downgrade": "Keen Eye",
         "gametora_id": "104001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "skill_name": "It's All Goin' Downhill from Here!",
@@ -7789,7 +9228,16 @@
         "downgrade": "Go-Home Specialist",
         "gametora_id": "100701211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Comforting Heal",
@@ -7825,7 +9273,16 @@
         "downgrade": "Cooldown",
         "gametora_id": "101102111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "The Magic of Courage",
@@ -7862,7 +9319,15 @@
         "downgrade": "Relax",
         "gametora_id": "101102211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "I Won't Lose!",
@@ -7895,7 +9360,14 @@
         "downgrade": "Indomitable",
         "gametora_id": "105201211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "I'll Keep Trying!",
@@ -7932,7 +9404,16 @@
         "downgrade": "Iron Will",
         "gametora_id": "105201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early", "middle leg", "mid"],
+                    "clip_start": 75,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Always Hungry for More!",
@@ -7968,7 +9449,15 @@
         "downgrade": "Gourmand",
         "gametora_id": "102801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Thinkin' About Tomakomai Food",
@@ -8005,7 +9494,16 @@
         "downgrade": "Calm and Collected",
         "gametora_id": "109901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Expert on the Dirt",
@@ -8039,7 +9537,16 @@
         "downgrade": "Master of the Sands",
         "gametora_id": "103401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "terrains": ["dirt"]
+                }
+            ]
         }
     },
     {   "skill_name": "Stubborn Sis",
@@ -8076,7 +9583,16 @@
         "downgrade": "Restless",
         "gametora_id": "103101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "uphill",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Coffee Break",
@@ -8110,7 +9626,15 @@
         "downgrade": "Relax",
         "gametora_id": "102501111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "You Can't Handle Me ☆",
@@ -8147,7 +9671,16 @@
         "downgrade": "Restless",
         "gametora_id": "100402111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "uphill",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Goin' My Way!",
@@ -8180,7 +9713,14 @@
         "downgrade": "Unruffled",
         "gametora_id": "106201111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "You copy?",
@@ -8213,7 +9753,16 @@
         "downgrade": "Breath of Fresh Air",
         "gametora_id": "102401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Barrel Roll!",
@@ -8252,7 +9801,16 @@
         "downgrade": "Swinging Maestro",
         "gametora_id": "102402211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Soul Guide",
@@ -8288,7 +9846,16 @@
         "downgrade": "Swinging Maestro",
         "gametora_id": "105802211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "I-I'm Doing My Best!",
@@ -8321,7 +9888,14 @@
         "downgrade": "Indomitable",
         "gametora_id": "105801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Eternal Light",
@@ -8355,7 +9929,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "107101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Immovable as a Mountain",
@@ -8395,7 +9977,17 @@
         "downgrade": "Of Calm Mind",
         "gametora_id": "107401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Ladylike Resolve",
@@ -8428,7 +10020,14 @@
         "downgrade": "Indomitable",
         "gametora_id": "107401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Rigorous Rest",
@@ -8461,7 +10060,16 @@
         "downgrade": "Cooldown",
         "gametora_id": "101302111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Top-Class Composure",
@@ -8497,7 +10105,16 @@
         "downgrade": "Calm and Collected",
         "gametora_id": "101301211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "An Earnest Breather",
@@ -8535,7 +10152,17 @@
         "downgrade": "Heart All Set",
         "gametora_id": "101303211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Overcome Any Strife",
@@ -8572,7 +10199,16 @@
         "downgrade": "Trackblazer",
         "gametora_id": "102601211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Cutting-Edge Senses",
@@ -8606,7 +10242,15 @@
         "downgrade": "Sleeping Lion",
         "gametora_id": "105001111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Full Belly, Full Energy",
@@ -8642,7 +10286,15 @@
         "downgrade": "Gourmand",
         "gametora_id": "100602111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Kasamatsu's Bottomless Pit",
@@ -8675,7 +10327,15 @@
         "downgrade": "Gourmand",
         "gametora_id": "100601111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "I Can Do This!",
@@ -8712,7 +10372,16 @@
         "downgrade": "Calm and Collected",
         "gametora_id": "103002111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Dark Assassin",
@@ -8748,7 +10417,16 @@
         "downgrade": "Cooldown",
         "gametora_id": "103001211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Indestructable",
@@ -8785,7 +10463,16 @@
         "downgrade": "Lie in Wait",
         "gametora_id": "106701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Gluttonous Ruler",
@@ -8820,7 +10507,15 @@
         "downgrade": "Gourmand",
         "gametora_id": "100101111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Motherly Maestro",
@@ -8853,7 +10548,16 @@
         "downgrade": "Swinging Maestro",
         "gametora_id": "104501211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "After-School Magical Girl",
@@ -8887,7 +10591,16 @@
         "downgrade": "Go-Home Specialist",
         "gametora_id": "104401111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Unwavering Expression",
@@ -8924,7 +10637,16 @@
         "downgrade": "Calm and Collected",
         "gametora_id": "101702111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["opening leg", "early"],
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Maestro of the Waltz",
@@ -8960,7 +10682,16 @@
         "downgrade": "Swinging Maestro",
         "gametora_id": "101502111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Racing Prodigy",
@@ -8997,7 +10728,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "100302111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "To the Ends of the Earth",
@@ -9031,7 +10770,15 @@
         "downgrade": "Miraculous Step",
         "gametora_id": "100302211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start": 150,
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Trendsetter",
@@ -9070,7 +10817,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "104801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "A Swig of Strength",
@@ -9106,7 +10861,16 @@
         "downgrade": "Breath of Fresh Air",
         "gametora_id": "100801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Halfway to Heroism",
@@ -9146,7 +10910,15 @@
         "downgrade": "Race Planner",
         "gametora_id": "104701111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO VELOCITY DEBUFF ==================",
@@ -9185,7 +10957,16 @@
         "downgrade": "Adored by All",
         "gametora_id": "103801211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "clip_start": 75,
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "#ThinkOfMe",
@@ -9223,7 +11004,16 @@
         "downgrade": "Adored by All",
         "gametora_id": "103802111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "clip_start": 75,
+                    "trigger_behavior": "random",
+                    "distance_types": ["sprint"]
+                }
+            ]
         }
     },
     {   "skill_name": "Magic Charm",
@@ -9263,7 +11053,14 @@
         "downgrade": "Petrifying Gaze",
         "gametora_id": "104401211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO ACCELERATION DEBUFF ==================",
@@ -9302,7 +11099,16 @@
         "downgrade": "Battle Formation",
         "gametora_id": "104002111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "early",
+                    "clip_start": 45,
+                    "trigger_behavior": "random",
+                    "distance_types": ["mile"]
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO RECOVERY DEBUFF ==================",
@@ -9340,7 +11146,14 @@
         "downgrade": "Tantalizing Trick",
         "gametora_id": "100502111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "Don't Leave Me...",
@@ -9374,7 +11187,16 @@
         "downgrade": "Stamina Siphon",
         "gametora_id": "102501211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Soft White Whisper",
@@ -9408,7 +11230,15 @@
         "downgrade": "Mystifying Murmur",
         "gametora_id": "102402111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "skill_name": "Cold Look",
@@ -9445,7 +11275,14 @@
         "downgrade": "All-Seeing Eyes",
         "gametora_id": "105901111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
     {   "skill_name": "Trick and Treat",
@@ -9479,7 +11316,14 @@
         "downgrade": "Tantalizing Trick",
         "gametora_id": "103002211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
         }
     },
     {   "skill_name": "The Dawn Always Comes!",
@@ -9516,7 +11360,16 @@
         "downgrade": "Stamina Siphon",
         "gametora_id": "106702211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["middle leg", "mid"],
+                    "trigger_behavior": "random",
+                    "distance_types": ["long"]
+                }
+            ]
         }
     },
     {   "skill_name": "Mummy's Sweet Whispers",
@@ -9553,7 +11406,15 @@
         "downgrade": "Mystifying Murmur",
         "gametora_id": "104502211",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "distance_types": ["medium"]
+                }
+            ]
         }
     },
     {   "note": "================= START OF EVO VISION DEBUFF ==================",
@@ -9600,7 +11461,14 @@
         "downgrade": "Dazzling Disorientation",
         "gametora_id": "103801111",
         "activation_map": {
-            "show_chart": false
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "trigger_behavior": "random"
+                }
+            ]
         }
     },
 
@@ -23696,7 +25564,15 @@
                     "type": "box",
                     "clip_start_ratio": 0.34,
                     "clip_end_ratio": 0.36,
-                    "trigger_behavior": "asap"
+                    "trigger_behavior": "asap",
+                    "effect": 1
+                },
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "trigger_behavior": "asap",
+                    "effect": 2
                 }
             ]
         }
@@ -23741,7 +25617,15 @@
                     "type": "box",
                     "clip_start_ratio": 0.34,
                     "clip_end_ratio": 0.36,
-                    "trigger_behavior": "asap"
+                    "trigger_behavior": "asap",
+                    "effect": 1
+                },
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": ["last spurt"],
+                    "trigger_behavior": "asap",
+                    "effect": 2
                 }
             ]
         }
@@ -23788,7 +25672,17 @@
                     "type": "box",
                     "phase": "mid",
                     "clip_within_segment_start_ratio": 0.5,
-                    "trigger_behavior": "random"
+                    "trigger_behavior": "random",
+                    "effect": 1,
+                    "distance_types": ["medium", "long"]
+                },
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "effect": 2,
+                    "distance_types": ["sprint", "mile"]
                 }
             ]
         }
