@@ -18866,7 +18866,7 @@
     {   "skill_name": "Luminescence", "description": "Surge ahead upon activating 13 skills this race. (Medium)",
         "effect": [
             {
-                "description": "Increases target speed by 0.35 for 2.4s.",
+                "description": "Increases current speed by 0.35 for 2.4s.",
                 "conditions": [
                     "Medium",
                     "Activated ≥13 skills"
@@ -18880,7 +18880,7 @@
             "luminescence"
         ],
         "downgrade": "Ignition",
-        "evolutions":[
+        "evolutions": [
             "Cross the Sea of Stars",
             "Luminous Spectrum",
             "Sparkle ☆ Dolly Stage",
