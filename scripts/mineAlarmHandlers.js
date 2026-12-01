@@ -4,6 +4,7 @@ import {
 } from 'discord-interactions';
 import { isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { isPremiumGuild } from './clubDatabase.js';
+import { premiumUpsell } from './premium.js';
 import { getBoard, getGuildMineState, listBoardChannelIds } from './mineAlarmStorage.js';
 import {
   BOARD_START_ID,
@@ -39,7 +40,7 @@ function resolveUserId(req) {
 
 function requirePremium(guildId) {
   if (!guildId || !isPremiumGuild(guildId)) {
-    return ephemeral('Only available on premium servers.');
+    return premiumUpsell('Mine alarms');
   }
   return null;
 }

@@ -55,7 +55,15 @@ import {
   runClubSettingsComponentAction,
   runClubSettingsModalSubmit,
 } from './clubSettingsUi.js';
-import { getUmaApiKey } from './clubService.js';
+import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, isMemberActive } from './clubService.js';
+import {
+  KOFI_URL,
+  PREMIUM_INFO_ID,
+  PREMIUM_TRIAL_ID,
+  buildPremiumInfoResponse,
+  handleStartTrial,
+} from './premium.js';
+import { saveSite } from './dashboardStore.js';
 import { startLeaderboardCron } from './clubLeaderboardCron.js';
 import { mountDashboard } from './dashboardRoutes.js';
 import {
@@ -693,7 +701,6 @@ async function buildMapLookupPayload(resolved, req) {
 const BUG_REPORT_GUILD_ID = process.env.BUG_REPORT_GUILD_ID || '1416320822846689333';
 const BUG_REPORT_CHANNEL_ID = process.env.BUG_REPORT_CHANNEL_ID || '1495734291253035028';
 const SUPPORT_INVITE_URL = process.env.SUPPORT_INVITE_URL || 'https://discord.gg/5BW4gSUVSz';
-const KOFI_URL = process.env.KOFI_URL || 'https://ko-fi.com/justwastingtime';
 const BOT_OWNER_IDS = new Set(
   String(process.env.BOT_OWNER_IDS || process.env.BOT_OWNER_ID || '')
     .split(',')
@@ -1575,6 +1582,11 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    // "premium" command
+    if (name === 'premium') {
+      return res.send(buildPremiumInfoResponse(req.body.guild_id || null));
+    }
+
     // "donate" command
     if (name === 'donate') {
       return res.send({
@@ -1586,9 +1598,10 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
               description:
                 "Tazuna runs on a paid server, and every month it costs real money to keep the bot online, fast, and updated.\n\n" +
                 "If the bot has been useful to you and you'd like to help cover hosting costs, any contribution is hugely appreciated — no pressure, the bot will always be free to use!\n\n" +
+                "Run a club? **Tazuna Premium** adds 5-minute leaderboards, mine alarms, signups and the club dashboard for your server. See `/premium`.\n\n" +
                 "Thank you for your support! 💚",
               color: 0x13A10E,
-              footer: { text: 'Donations are entirely voluntary and never unlock paid features.' }
+              footer: { text: 'Game lookups always stay free. Premium is optional club tooling.' }
             }
           ],
           components: [
@@ -1976,6 +1989,51 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
             flags: InteractionResponseFlags.EPHEMERAL,
             content: '❌ Something went wrong opening the wager menu.',
           },
+        });
+      }
+    }
+
+    if (custom_id === PREMIUM_INFO_ID) {
+      return res.send(buildPremiumInfoResponse(req.body.guild_id || null));
+    }
+
+    if (custom_id === PREMIUM_TRIAL_ID) {
+      try {
+        const trial = await handleStartTrial(req, {
+          fetchCircle: (circleId) => fetchCircleData(circleId, { maxAgeMs: 10 * 60 * 1000 }),
+          countActive: (members) => {
+            const cutoff = getActiveCutoffMs(members);
+            return members.filter((m) => isMemberActive(m, cutoff)).length;
+          },
+          // Same as /club setpremium: make sure the dashboard site exists.
+          onGranted: (guildId) => saveSite(guildId, {}),
+        });
+        if (!trial?.deferred) return res.send(trial);
+        res.send({
+          type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { flags: InteractionResponseFlags.EPHEMERAL },
+        });
+        (async () => {
+          try {
+            await trial.run((payload) => sendFollowup(token, payload));
+          } catch (err) {
+            console.error('premium trial failed:', err);
+            try {
+              await sendFollowup(token, {
+                flags: InteractionResponseFlags.EPHEMERAL,
+                content: '❌ Something went wrong starting the trial. Please try again later.',
+              });
+            } catch (followupErr) {
+              console.error('premium trial follow-up failed:', followupErr);
+            }
+          }
+        })();
+        return;
+      } catch (err) {
+        console.error('premium trial handler failed:', err);
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { flags: InteractionResponseFlags.EPHEMERAL, content: '❌ Something went wrong starting the trial.' },
         });
       }
     }

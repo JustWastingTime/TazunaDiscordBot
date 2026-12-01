@@ -45,6 +45,7 @@ import { DiscordRequest } from './utils.js';
 import { isBotOwner, isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { dashboardPublicUrl } from './dashboardRoutes.js';
 import { saveSite } from './dashboardStore.js';
+import { premiumUpsell } from './premium.js';
 
 const ALL_CLUBS_AUTOCOMPLETE = { name: 'All Clubs', value: 'all' };
 const LB_ALL_PAGE_RE = /^lb_all_(prev|next):([^:]+):([^:]+):(\d+)$/;
@@ -639,7 +640,7 @@ function describeRefreshSchedule(guildId, circleData) {
   }
   return isPremiumGuild(guildId)
     ? 'every **5 minutes** (premium server)'
-    : 'every **15 minutes**';
+    : 'every **15 minutes** (premium servers get 5 minutes, see `/premium`)';
 }
 
 export async function handleSetLeaderboardChannel(req) {
@@ -738,7 +739,7 @@ export async function handleClubDashboard(req) {
     return ephemeral(tazunaAdminDenied('view the club dashboard link'));
   }
   if (!isPremiumGuild(guildId)) {
-    return ephemeral('The club dashboard is a **premium** feature. Ask the bot owner to run `/club setpremium`.');
+    return premiumUpsell('The club dashboard');
   }
   const url = dashboardPublicUrl(guildId);
   if (!url) {
