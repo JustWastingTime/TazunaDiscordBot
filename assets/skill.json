@@ -5360,6 +5360,88 @@
             "show_chart": false
         }
     },
+    {   "skill_name": "Soaring Steps",
+        "description": "Greatly surge ahead when positioned toward the back on a third corner just before the final corner. (Medium/Long)",
+        "effect": [
+            {
+                "description": "Increases current speed by 0.45 for 3.0s.",
+                "conditions": [
+                    "Medium / Long",
+                    "5th to 9th (CM), 6th to 12th (TT)",
+                    "Random point on corner 3"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "soaring steps",
+            "soaring step",
+            "mr cb original evo",
+            "mr. c.b. original evo",
+            "天翔る足取り"
+        ],
+        "horse": "Mr. C.B. (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "Win the following races: Satsuki Sho, Tokyo Yushun (Japanese Derby), Kikuka Sho",
+                    "Get at least 2 Acceleration-type skills"
+                ]
+            },
+            {
+                "description": "Have at least 150000 fans"
+            }
+        ],
+        "downgrade": "Beautiful Form",
+        "gametora_id": "105701111",
+        "activation_map": {
+            "show_chart": false
+        }
+    },
+    {   "skill_name": "1000% Output!",
+        "description": "Greatly expend endurance to massively increase velocity in the early part of mid-race. (Front Runner)",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.55 for 2.7s. Reduce HP by 4%.",
+                "conditions": [
+                    "Front Runner",
+                    "Random point in the first half of mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "1000% output!",
+            "1000% output",
+            "ten million percent output",
+            "twin turbo original evo",
+            "出力1000万%！！"
+        ],
+        "horse": "Twin Turbo (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "In the 「ターボエンジン限界突破！！」 training event, select choice #1",
+                    "Have at least 800 Speed"
+                ]
+            },
+            {
+                "description": [
+                    "Have the Runaway skill",
+                    "Get at least 2 skills for Front aptitude"
+                ]
+            }
+        ],
+        "downgrade": "Givin' It 1000%",
+        "gametora_id": "106601111",
+        "activation_map": {
+            "show_chart": false
+        }
+    },
     {   "note": "================= START OF EVO ACCELERATION ==================",
         "skill_name": "Moonlight Sommelier",
         "description": "Increase acceleration and slightly surge ahead on a corner.",
@@ -6743,6 +6825,79 @@
         ],
         "downgrade": "Determined Descent",
         "gametora_id": "102901211",
+        "activation_map": {
+            "show_chart": false
+        }
+    },
+    {   "skill_name": "Spring from the Earth",
+        "description": "Increase acceleration and slightly widen field of view on a straight during the last spurt. (End Closer)",
+        "effect": [
+            {
+                "description": "Increases acceleration by 0.4 and FoV by 5 for 0.9s.",
+                "conditions": [
+                    "End Closer",
+                    "Not a corner",
+                    "Character is in their late race spurt mode"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evoaccel",
+        "aliases": [
+            "spring from the earth",
+            "supple land",
+            "mr cb original evo",
+            "mr. c.b. original evo",
+            "弾む大地"
+        ],
+        "horse": "Mr. C.B. (Original)",
+        "requirements": [
+            {
+                "description": "Get at least 4 skills for End aptitude"
+            },
+            {
+                "description": "Have at least 800 Wit"
+            }
+        ],
+        "downgrade": "Encroaching Shadow",
+        "gametora_id": "105701211",
+        "activation_map": {
+            "show_chart": false
+        }
+    },
+    {   "skill_name": "Turbo's Leadin' the Charge!",
+        "description": "Greatly increase acceleration in the start dash. (Front Runner)",
+        "effect": [
+            {
+                "description": "Increases acceleration by 0.5 for 1.2s.",
+                "conditions": [
+                    "Front Runner",
+                    "Early race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evoaccel",
+        "aliases": [
+            "turbo's leadin' the charge!",
+            "turbos leadin the charge",
+            "keep up with turbo",
+            "twin turbo original evo",
+            "ターボについてこーい！"
+        ],
+        "horse": "Twin Turbo (Original)",
+        "requirements": [
+            {
+                "description": "Win any graded race as Front Runner 3 times"
+            },
+            {
+                "description": "Get at least 2 Acceleration-type skills"
+            }
+        ],
+        "downgrade": "Taking the Lead",
+        "gametora_id": "106601211",
         "activation_map": {
             "show_chart": false
         }
@@ -23500,6 +23655,144 @@
             ]
         }
     },
+    {   "skill_name": "Turbo BLAST!",
+        "description": "Slightly increase velocity continuously for an extremely long duration when leading by a fair margin halfway through mid-race, but very slightly lose steam at the end of late-race.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.15 for 13.0s.",
+                "inherited": "Increases target speed by 0.035 for 10.4s.",
+                "conditions": [
+                    "1st place",
+                    "≥1 length ahead of 2nd place",
+                    "Between 34% to 36% of the race"
+                ]
+            },
+            {
+                "description": "Reduces speed by 0.05 until the finish.",
+                "inherited": "Reduces speed by 0.05 until the finish.",
+                "conditions": [
+                    "Last spurt phase",
+                    "Only if the speed boost above activated"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "turbo blast!",
+            "turbo blast",
+            "twin turbo original og",
+            "engine full throttle",
+            "エンジン全開！大噴射！"
+        ],
+        "horse": "Twin Turbo (Original)",
+        "downgrade": "Engines LIT!",
+        "gametora_id": "100661",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start_ratio": 0.34,
+                    "clip_end_ratio": 0.36,
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Engines LIT!",
+        "description": "Very slightly increase velocity continuously for an extremely long duration when leading by a fair margin halfway through mid-race, but very slightly lose steam at the end of late-race.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.05 for 13.0s.",
+                "inherited": "Increases target speed by 0.035 for 10.4s.",
+                "conditions": [
+                    "1st place",
+                    "≥1 length ahead of 2nd place",
+                    "Between 34% to 36% of the race"
+                ]
+            },
+            {
+                "description": "Reduces speed by 0.05 until the finish.",
+                "inherited": "Reduces speed by 0.05 until the finish.",
+                "conditions": [
+                    "Last spurt phase",
+                    "Only if the speed boost above activated"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "engines lit!",
+            "engines lit",
+            "engine ignition",
+            "twin turbo 1 star",
+            "エンジン点火！"
+        ],
+        "upgrade": "Turbo BLAST!",
+        "gametora_id": "10661",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start_ratio": 0.34,
+                    "clip_end_ratio": 0.36,
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Lyrical Journey",
+        "description": "Moderately increase velocity continuously when toward the back sometime upon approaching late-race. Effect increases if far from the lead and the race is medium or long.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.25 for 6.0s. Increases by an additional 0.1 if ≥20m behind 1st place.",
+                "inherited": "Increases target speed by 0.05 for 3.6s. Increases by an additional 0.1 if ≥20m behind 1st place.",
+                "conditions": [
+                    "Medium / Long",
+                    "6th to 9th (CM), 7th to 12th (TT)",
+                    "Random point in the second half of mid race"
+                ]
+            },
+            {
+                "description": "Increases target speed by 0.25 for 6.0s.",
+                "inherited": "Increases target speed by 0.05 for 3.6s.",
+                "conditions": [
+                    "Sprint / Mile",
+                    "6th to 9th (CM), 7th to 12th (TT)",
+                    "Random point in the second half of mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "lyrical journey",
+            "mr cb original og",
+            "mr. c.b. original og",
+            "cb original og",
+            "lyricism at journey's end",
+            "叙情、旅路の果てに"
+        ],
+        "horse": "Mr. C.B. (Original)",
+        "gametora_id": "100571",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
 
 
 
@@ -27359,6 +27652,45 @@
             ]
         }
     },
+    {   "skill_name": "Wisdom of the Sea",
+        "description": "Increase acceleration in the early part of early-race. Increase this skill's effectiveness based on the number of skills the user has learned.",
+        "effect": [
+            {
+                "description": "Increases acceleration by ~0.4 for 1.5s. (+1% per skill learned, up to 20 skills)",
+                "conditions": [
+                    "Random point in the first half of early race"
+                ],
+                "scale": "Each learned skill adds 1% of the base value, up to 20 skills (1.2x at 20 skills)."
+            }
+        ],
+        "review": "",
+        "rarity": "rare",
+        "category": "goldenaccel",
+        "aliases": [
+            "wisdom of the sea",
+            "sea wisdom",
+            "wisdom of the ocean",
+            "大海の叡智"
+        ],
+        "downgrade": "Sea's Blessing",
+        "gametora_id": "210271",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": [
+                        "opening leg",
+                        "early"
+                    ],
+                    "clip_within_segment_start_ratio": 0,
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
     {   "skill_name": "Ignited Spirit WIT", "description": "Burn bright with team spirit, slightly increasing strategic navigation for a medium duration in proportion to the total Wit of racing team members early-race.",
         "effect": [
             {
@@ -27702,6 +28034,74 @@
             ]
         }
     },
+    {   "skill_name": "Sun's Blessing",
+        "description": "Slightly increase velocity when engaging in a challenge mid-race. Increase this skill's effectiveness based on the number of skills the user has learned.",
+        "effect": [
+            {
+                "description": "Increases target speed by ~0.15 for 1.8s. (+1% per skill learned, up to 20 skills)",
+                "conditions": [
+                    "Blocked at the sides for ≥2s",
+                    "Mid race"
+                ],
+                "scale": "Each learned skill adds 1% of the base value, up to 20 skills (1.2x at 20 skills)."
+            }
+        ],
+        "review": "",
+        "rarity": "normal",
+        "category": "velocity",
+        "aliases": [
+            "sun's blessing",
+            "suns blessing",
+            "blessing of the sun",
+            "陽の加護"
+        ],
+        "upgrade": "Wisdom of the Sun",
+        "gametora_id": "210262",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Earth's Blessing",
+        "description": "Slightly increase velocity around halfway through late-race. Increase this skill's effectiveness based on the number of skills the user has learned.",
+        "effect": [
+            {
+                "description": "Increases target speed by ~0.15 for 2.4s. (+1% per skill learned, up to 20 skills)",
+                "conditions": [
+                    "Random point in the second half of late race"
+                ],
+                "scale": "Each learned skill adds 1% of the base value, up to 20 skills (1.2x at 20 skills)."
+            }
+        ],
+        "review": "",
+        "rarity": "normal",
+        "category": "velocity",
+        "aliases": [
+            "earth's blessing",
+            "earths blessing",
+            "blessing of the land",
+            "地の加護"
+        ],
+        "upgrade": "Wisdom of the Earth",
+        "gametora_id": "210282",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
     {   "skill_name": "Past My Limits", "description": "Increase velocity in the last spurt. Increase this skill's effectiveness based on the value of the user's highest attribute.",
         "effect": [
             {
@@ -27760,6 +28160,45 @@
                     "match": "straight",
                     "select": "last",
                     "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Sea's Blessing",
+        "description": "Slightly increase acceleration in the early part of early-race. Increase this skill's effectiveness based on the number of skills the user has learned.",
+        "effect": [
+            {
+                "description": "Increases acceleration by ~0.2 for 1.5s. (+1% per skill learned, up to 20 skills)",
+                "conditions": [
+                    "Random point in the first half of early race"
+                ],
+                "scale": "Each learned skill adds 1% of the base value, up to 20 skills (1.2x at 20 skills)."
+            }
+        ],
+        "review": "",
+        "rarity": "normal",
+        "category": "accel",
+        "aliases": [
+            "sea's blessing",
+            "seas blessing",
+            "blessing of the ocean",
+            "海の加護"
+        ],
+        "upgrade": "Wisdom of the Sea",
+        "gametora_id": "210272",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "zones",
+                    "labels": [
+                        "opening leg",
+                        "early"
+                    ],
+                    "clip_within_segment_start_ratio": 0,
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random"
                 }
             ]
         }
@@ -29467,6 +29906,73 @@
                     "distance_types": [
                         "long"
                     ]
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Wisdom of the Sun",
+        "description": "Increase velocity when engaging in a challenge mid-race. Increase this skill's effectiveness based on the number of skills the user has learned.",
+        "effect": [
+            {
+                "description": "Increases target speed by ~0.35 for 1.8s. (+1% per skill learned, up to 20 skills)",
+                "conditions": [
+                    "Blocked at the sides for ≥2s",
+                    "Mid race"
+                ],
+                "scale": "Each learned skill adds 1% of the base value, up to 20 skills (1.2x at 20 skills)."
+            }
+        ],
+        "review": "",
+        "rarity": "rare",
+        "category": "goldenvelocity",
+        "aliases": [
+            "wisdom of the sun",
+            "sun wisdom",
+            "太陽の叡智"
+        ],
+        "downgrade": "Sun's Blessing",
+        "gametora_id": "210261",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Wisdom of the Earth",
+        "description": "Increase velocity around halfway through late-race. Increase this skill's effectiveness based on the number of skills the user has learned.",
+        "effect": [
+            {
+                "description": "Increases target speed by ~0.35 for 2.4s. (+1% per skill learned, up to 20 skills)",
+                "conditions": [
+                    "Random point in the second half of late race"
+                ],
+                "scale": "Each learned skill adds 1% of the base value, up to 20 skills (1.2x at 20 skills)."
+            }
+        ],
+        "review": "",
+        "rarity": "rare",
+        "category": "goldenvelocity",
+        "aliases": [
+            "wisdom of the earth",
+            "earth wisdom",
+            "wisdom of the land",
+            "大地の叡智"
+        ],
+        "downgrade": "Earth's Blessing",
+        "gametora_id": "210281",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
                 }
             ]
         }
