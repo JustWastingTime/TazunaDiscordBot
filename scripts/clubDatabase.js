@@ -229,6 +229,8 @@ export function getGuildClubs(guildId) {
       showTotal: club.showTotal !== false,
       showAvg: club.showAvg !== false,
       showToday: club.showToday !== false,
+      leaderboardFormat: normalizeLeaderboardFormat(club.leaderboardFormat),
+      reportChannelId: normalizeReportChannel(club.reportChannelId),
     };
   });
 }
@@ -246,7 +248,28 @@ export function getGuildClubSettings(guildId, circleId) {
     showTotal: club?.showTotal !== false,
     showAvg: club?.showAvg !== false,
     showToday: club?.showToday !== false,
+    leaderboardFormat: normalizeLeaderboardFormat(club?.leaderboardFormat),
+    reportChannelId: normalizeReportChannel(club?.reportChannelId),
   };
+}
+
+/**
+ * How a club's auto-updating leaderboard is drawn. `image` is the premium picture board and
+ * is the default (it only takes effect on premium servers); `embed` keeps the text embed.
+ */
+export const LEADERBOARD_FORMATS = ['image', 'embed'];
+
+export function normalizeLeaderboardFormat(value) {
+  return value === 'embed' ? 'embed' : 'image';
+}
+
+/** Monthly report channel: a channel ID, `off`, or null (post in the leaderboard channel). */
+export const REPORT_CHANNEL_OFF = 'off';
+
+export function normalizeReportChannel(value) {
+  const text = String(value ?? '').trim();
+  if (text === REPORT_CHANNEL_OFF) return REPORT_CHANNEL_OFF;
+  return /^\d{5,25}$/.test(text) ? text : null;
 }
 
 export function updateGuildClubSettings(guildId, circleId, patch = {}) {
@@ -281,6 +304,14 @@ export function updateGuildClubSettings(guildId, circleId, patch = {}) {
   if (patch.showTotal !== undefined) club.showTotal = Boolean(patch.showTotal);
   if (patch.showAvg !== undefined) club.showAvg = Boolean(patch.showAvg);
   if (patch.showToday !== undefined) club.showToday = Boolean(patch.showToday);
+  if (patch.leaderboardFormat !== undefined) {
+    club.leaderboardFormat = normalizeLeaderboardFormat(patch.leaderboardFormat);
+  }
+  if (patch.reportChannelId !== undefined) {
+    const channel = normalizeReportChannel(patch.reportChannelId);
+    if (channel) club.reportChannelId = channel;
+    else delete club.reportChannelId;
+  }
 
   saveGuildClubs(store);
   return true;
@@ -466,6 +497,33 @@ export function removeLeaderboardChannelsForClub(guildId, circleId) {
 
 export function getAllLeaderboardChannels() {
   return loadLeaderboardChannels();
+}
+
+/**
+ * Where each club's end-of-month report goes: its report channel when one is set, otherwise
+ * its leaderboard channel. Clubs with reports turned off, or with neither channel, are left out.
+ */
+export function listMonthlyReportTargets() {
+  const boards = loadLeaderboardChannels();
+  const targets = new Map();
+  for (const board of boards) {
+    targets.set(`${board.guildId}:${board.circleId}`, {
+      guildId: String(board.guildId),
+      circleId: String(board.circleId),
+      channelId: String(board.channelId),
+    });
+  }
+  const store = loadGuildClubs();
+  for (const [guildId, clubs] of Object.entries(store)) {
+    if (!Array.isArray(clubs)) continue;
+    for (const club of clubs) {
+      const key = `${guildId}:${club.circleId}`;
+      const channel = normalizeReportChannel(club.reportChannelId);
+      if (channel === REPORT_CHANNEL_OFF) targets.delete(key);
+      else if (channel) targets.set(key, { guildId: String(guildId), circleId: String(club.circleId), channelId: channel });
+    }
+  }
+  return [...targets.values()];
 }
 
 export function removeLeaderboardChannel(guildId, circleId) {

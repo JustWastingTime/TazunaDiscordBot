@@ -14,7 +14,17 @@ import {
   patchApplication,
 } from './applicationStorage.js';
 import { isCurrentMemberOf, withoutCurrentMembers } from './applicantMembership.js';
-import { isPremiumGuild, listRegisteredGuildIds, updateGuildClubSettings, getAllLeaderboardChannels } from './clubDatabase.js';
+import {
+  getAllLeaderboardChannels,
+  getGuildClubSettings,
+  isGuildClubRegistered,
+  isPremiumGuild,
+  listRegisteredGuildIds,
+  normalizeReportChannel,
+  REPORT_CHANNEL_OFF,
+  updateGuildClubSettings,
+} from './clubDatabase.js';
+import { postLeaderboardToChannel, refreshAutoLeaderboard } from './leaderboardPosting.js';
 import {
   addBlacklist,
   addStaffExtra,
@@ -89,6 +99,36 @@ function withLeaderboardChannels(guildId, clubs) {
     ...club,
     leaderboardChannelId: channels.find((entry) => String(entry.circleId) === String(club.circleId))?.channelId || null,
   }));
+}
+
+// Text and announcement channels, for the Settings channel pickers.
+const POSTABLE_CHANNEL_TYPES = new Set([0, 5]);
+const CHANNEL_LIST_TTL_MS = 60 * 1000;
+const channelListCache = new Map();
+
+async function listPostableChannels(guildId) {
+  const cached = channelListCache.get(guildId);
+  if (cached && Date.now() - cached.at < CHANNEL_LIST_TTL_MS) return cached.channels;
+  const res = await DiscordRequest(`guilds/${guildId}/channels`, { method: 'GET' });
+  const all = await res.json();
+  const categories = new Map(
+    all.filter((ch) => ch.type === 4).map((ch) => [String(ch.id), { name: ch.name, position: ch.position ?? 0 }]),
+  );
+  const channels = all
+    .filter((ch) => POSTABLE_CHANNEL_TYPES.has(ch.type))
+    .map((ch) => {
+      const category = ch.parent_id ? categories.get(String(ch.parent_id)) : null;
+      return {
+        id: String(ch.id),
+        name: String(ch.name || ch.id),
+        category: category?.name || null,
+        sort: [category ? category.position + 1 : 0, ch.position ?? 0],
+      };
+    })
+    .sort((a, b) => a.sort[0] - b.sort[0] || a.sort[1] - b.sort[1])
+    .map(({ sort, ...rest }) => rest);
+  channelListCache.set(guildId, { at: Date.now(), channels });
+  return channels;
 }
 
 function tenantPath(guildId) {
@@ -707,12 +747,28 @@ export function mountDashboard(app) {
         theme: site.theme,
         applyWebhookUrl: site.applyWebhookUrl || '',
         canRenameSite: canRenameSite(ctx.user),
+        premium: isPremiumGuild(ctx.guildId),
         staff: [
           ...(ctx.user.isOwner ? [{ discordId: ctx.user.discordId, label: ctx.user.label, source: 'owner', clubIds: ctx.user.clubIds }] : []),
           ...listStaffExtra(ctx.guildId).map((row) => ({ ...row, source: 'staff', clubIds: ctx.user.clubIds })),
         ],
         site,
       });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  api.get('/clubs/channels', async (req, res) => {
+    try {
+      const ctx = await requireManager(req, res);
+      if (!ctx) return;
+      try {
+        res.json({ channels: await listPostableChannels(ctx.guildId) });
+      } catch (error) {
+        console.warn(`[dashboard] could not list channels for ${ctx.guildId}: ${error.message}`);
+        res.json({ channels: [], error: 'Could not load this server’s channels from Discord. Is the bot still in the server?' });
+      }
     } catch (error) {
       jsonError(res, error);
     }
@@ -749,17 +805,68 @@ export function mountDashboard(app) {
       }
       if (req.body?.leaderboard === true) {
         const circleId = String(req.body.circleId || '');
-        const saved = updateGuildClubSettings(ctx.guildId, circleId, {
-          showTotal: req.body.showTotal !== false,
-          showAvg: req.body.showAvg !== false,
-          showToday: req.body.showToday !== false,
-        });
-        if (!saved) return res.status(404).json({ error: 'Club not found.' });
+        if (!isGuildClubRegistered(ctx.guildId, circleId)) return res.status(404).json({ error: 'Club not found.' });
+        const before = getGuildClubSettings(ctx.guildId, circleId);
+        const patch = {};
+        for (const key of ['showTotal', 'showAvg', 'showToday']) {
+          if (req.body[key] !== undefined) patch[key] = req.body[key] !== false;
+        }
+        if (req.body.leaderboardFormat !== undefined) {
+          const format = req.body.leaderboardFormat === 'embed' ? 'embed' : 'image';
+          if (format === 'image' && !isPremiumGuild(ctx.guildId)) {
+            return res.status(403).json({ error: 'Image leaderboards are a Premium feature.' });
+          }
+          patch.leaderboardFormat = format;
+        }
+        const channelIds = new Set();
+        if (req.body.reportChannelId !== undefined) {
+          const raw = req.body.reportChannelId;
+          const channel = normalizeReportChannel(raw);
+          if (raw && !channel) return res.status(400).json({ error: 'Pick a channel for the monthly report.' });
+          if (channel && channel !== REPORT_CHANNEL_OFF) channelIds.add(channel);
+          patch.reportChannelId = channel;
+        }
+        const boardChannel = req.body.leaderboardChannelId ? String(req.body.leaderboardChannelId) : null;
+        if (boardChannel) {
+          if (!/^\d{5,25}$/.test(boardChannel)) return res.status(400).json({ error: 'Pick a channel for the leaderboard.' });
+          channelIds.add(boardChannel);
+        }
+        if (channelIds.size) {
+          // Only post into channels that belong to this server.
+          let known = null;
+          try {
+            known = new Set((await listPostableChannels(ctx.guildId)).map((ch) => ch.id));
+          } catch {
+            known = null;
+          }
+          if (known && [...channelIds].some((id) => !known.has(id))) {
+            return res.status(400).json({ error: 'That channel is not a text channel in this server.' });
+          }
+        }
+        updateGuildClubSettings(ctx.guildId, circleId, patch);
+        let board = null;
+        if (boardChannel) {
+          try {
+            board = await postLeaderboardToChannel(ctx.guildId, circleId, boardChannel);
+          } catch (error) {
+            return res.status(502).json({ error: `Settings saved, but the leaderboard could not be posted: ${error.message}` });
+          }
+        } else {
+          const after = getGuildClubSettings(ctx.guildId, circleId);
+          const redraw = ['showTotal', 'showAvg', 'showToday', 'leaderboardFormat'].some((key) => before[key] !== after[key]);
+          if (redraw) void refreshAutoLeaderboard(ctx.guildId, circleId);
+        }
+        const saved = getGuildClubSettings(ctx.guildId, circleId);
         return res.json({
           circleId,
-          showTotal: req.body.showTotal !== false,
-          showAvg: req.body.showAvg !== false,
-          showToday: req.body.showToday !== false,
+          showTotal: saved.showTotal,
+          showAvg: saved.showAvg,
+          showToday: saved.showToday,
+          leaderboardFormat: saved.leaderboardFormat,
+          reportChannelId: saved.reportChannelId,
+          leaderboardChannelId: board?.channelId
+            ?? getAllLeaderboardChannels().find((e) => String(e.guildId) === String(ctx.guildId) && String(e.circleId) === circleId)?.channelId
+            ?? null,
         });
       }
       if (req.body?.order === true && Array.isArray(req.body.circleIds)) {
