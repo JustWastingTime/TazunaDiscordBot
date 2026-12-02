@@ -34,6 +34,7 @@ import {
   resolveGuildRef,
   savePlanning,
   saveSite,
+  RESERVED_SLUGS,
   seedClubSettings,
   setClubOrder,
   setMembersCache,
@@ -178,6 +179,11 @@ async function requireUser(req, res) {
   }
   const user = await buildSessionUser(guildId, session);
   return { guildId, user };
+}
+
+/** Who may change a network's URL name from its own Settings page. */
+function canRenameSite(user) {
+  return Boolean(user?.isOwner || user?.scope === 'role');
 }
 
 async function requireManager(req, res) {
@@ -700,6 +706,7 @@ export function mountDashboard(app) {
         user: ctx.user,
         theme: site.theme,
         applyWebhookUrl: site.applyWebhookUrl || '',
+        canRenameSite: canRenameSite(ctx.user),
         staff: [
           ...(ctx.user.isOwner ? [{ discordId: ctx.user.discordId, label: ctx.user.label, source: 'owner', clubIds: ctx.user.clubIds }] : []),
           ...listStaffExtra(ctx.guildId).map((row) => ({ ...row, source: 'staff', clubIds: ctx.user.clubIds })),
@@ -725,8 +732,20 @@ export function mountDashboard(app) {
           }
           patch.applyWebhookUrl = url;
         }
+        if (req.body.slug !== undefined) {
+          // Renaming the network's URL: site owners and Discord admins (tazuna-admin-role) only.
+          if (!canRenameSite(ctx.user)) {
+            return res.status(403).json({ error: 'Only site owners and server admins can change the URL name.' });
+          }
+          patch.slug = req.body.slug;
+        }
         const site = await saveSite(ctx.guildId, patch);
-        return res.json({ theme: site.theme, applyWebhookUrl: site.applyWebhookUrl || '' });
+        return res.json({
+          theme: site.theme,
+          applyWebhookUrl: site.applyWebhookUrl || '',
+          slug: site.slug || null,
+          path: `/g/${site.slug || ctx.guildId}`,
+        });
       }
       if (req.body?.leaderboard === true) {
         const circleId = String(req.body.circleId || '');
@@ -860,11 +879,7 @@ export function mountDashboard(app) {
     path.resolve(__dirname, '../web/dashboard'),
     path.resolve(__dirname, '../../UmaClubDashboard/dist'),
   ];
-  const RESERVED_ROOT_SEGMENTS = new Set([
-    'api', 'assets', 'g', 'staff', 'apply', 'tourney', 'interactions', 'admin', 'gamba',
-    // Served by app.js after the dashboard mounts; a slug must never shadow them.
-    'terms', 'privacy',
-  ]);
+  const RESERVED_ROOT_SEGMENTS = RESERVED_SLUGS;
   const dist = distCandidates.find((dir) => fs.existsSync(path.join(dir, 'index.html')));
   if (dist) {
     // /gamba and /admin get their own copy of index.html (gamba.html,

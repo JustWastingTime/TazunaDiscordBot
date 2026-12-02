@@ -119,7 +119,9 @@ describe('/api/admin owner gate', () => {
     const row = list.body.guilds.find((g) => g.guildId === '600000000000000007');
     assert.equal(row.name, 'Bunny Hutch');
     assert.equal(row.clubCount, 0);
-    assert.equal(row.slug, null);
+    // Turning premium on creates the site, reachable at /g/<id> until it gets a URL name.
+    assert.equal(row.hasSite, true);
+    assert.equal(row.slug, '600000000000000007');
   });
 
   test('rejects a non-numeric guild id', async () => {

@@ -160,18 +160,65 @@ export function listPublicTenants() {
   }));
 }
 
+/** Root path segments the web app owns; a network URL name can never take one. */
+export const RESERVED_SLUGS = new Set([
+  'api', 'assets', 'g', 'staff', 'apply', 'tourney', 'interactions', 'admin', 'gamba',
+  // Served by app.js after the dashboard mounts; a slug must never shadow them.
+  'terms', 'privacy',
+]);
+
+function slugError(message, statusCode = 400) {
+  const err = new Error(message);
+  err.statusCode = statusCode;
+  return err;
+}
+
+/**
+ * Turn a requested URL name into a slug ("Dust Bunny!" -> "dust-bunny") or throw a 400.
+ * Digits-only names are refused so a slug can never look like another server's ID.
+ */
+export function normalizeSlug(raw) {
+  const slug = String(raw ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  if (slug.length < 3 || slug.length > 32) throw slugError('URL names must be 3 to 32 letters, numbers or dashes.');
+  if (/^\d+$/.test(slug)) throw slugError('URL names need at least one letter.');
+  if (RESERVED_SLUGS.has(slug)) throw slugError(`"${slug}" is reserved. Pick another URL name.`);
+  return slug;
+}
+
+/** True once a network has a saved site record (premium via /club setpremium, trial or admin). */
+export function hasSiteRecord(guildId) {
+  return Boolean(loadStore().sites[String(guildId)]);
+}
+
+/** Create the site record with defaults if it doesn't exist yet. */
+export async function ensureSite(guildId) {
+  if (hasSiteRecord(guildId)) return getSite(guildId);
+  return saveSite(guildId, {});
+}
+
 export function saveSite(guildId, patch) {
   return withLock(() => {
     const store = loadStore();
     const key = String(guildId);
     const current = { ...DEFAULT_SITE, ...(store.sites[key] || {}) };
     const next = { ...current, ...patch };
-    if (next.slug) {
+    if (patch && Object.prototype.hasOwnProperty.call(patch, 'slug')) {
+      // A newly requested name is validated; empty clears it back to the server ID.
+      next.slug = patch.slug ? normalizeSlug(patch.slug) : null;
+    } else if (next.slug) {
       const slug = String(next.slug).trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
       next.slug = slug || null;
+    }
+    if (next.slug) {
       for (const [otherId, site] of Object.entries(store.sites)) {
         if (otherId !== key && site?.slug && site.slug === next.slug) {
-          throw new Error('That dashboard slug is already in use.');
+          throw slugError('That URL name is already taken.', 409);
         }
       }
     }
