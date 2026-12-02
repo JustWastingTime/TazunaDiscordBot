@@ -1344,7 +1344,8 @@ export async function buildLeaderboardPackage(circleId, options = {}) {
   const columnVisibility = guildId ? getGuildClubSettings(guildId, circleId) : null;
   const embed = buildLeaderboardEmbed(data, targetInfo, columnVisibility);
   let image = null;
-  if (guildId && isPremiumGuild(guildId)) {
+  // Premium servers get the picture board unless the club picked the text embed.
+  if (guildId && isPremiumGuild(guildId) && columnVisibility?.leaderboardFormat !== 'embed') {
     try {
       image = renderClubLeaderboardImage(circleId, data, targetInfo);
     } catch (err) {
@@ -1402,7 +1403,8 @@ export async function loadClubReportInput(guildId, circleId) {
 }
 
 /**
- * Message body for a leaderboard: the image for premium servers, the text embed otherwise.
+ * Message body for a leaderboard: the image when one was rendered (premium servers that use the
+ * image format), the text embed otherwise.
  * `attachments` is always set so switching between the two replaces the old content cleanly.
  */
 export function leaderboardMessagePayload(pkg) {

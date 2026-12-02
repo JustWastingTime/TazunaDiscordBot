@@ -3,17 +3,15 @@ import {
   InteractionResponseType,
 } from 'discord-interactions';
 import {
-  getAllLeaderboardChannels,
   getGuildClubSettings,
   getGuildClubs,
+  isPremiumGuild,
+  REPORT_CHANNEL_OFF,
   setGuildClubManualTarget,
   setGuildClubTarget,
   updateGuildClubSettings,
-  updateLeaderboardChannelState,
 } from './clubDatabase.js';
 import {
-  buildLeaderboardPackage,
-  leaderboardMessagePayload,
   computeMemberDailyTarget,
   fetchCircleData,
   findRankThreshold,
@@ -21,8 +19,7 @@ import {
   formatTierRankRange,
   getRankThresholds,
 } from './clubService.js';
-import { hashLeaderboardContent } from './clubLeaderboardCron.js';
-import { editChannelMessage } from './quizDiscord.js';
+import { findLeaderboardBoard, refreshAutoLeaderboard } from './leaderboardPosting.js';
 import { isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 
 async function canManageClubSettings(guildId, member, userId) {
@@ -35,6 +32,9 @@ const CS_BTN_MANUAL = 'cs_btn_manual';
 const CS_BTN_TOTAL = 'cs_btn_total';
 const CS_BTN_AVG = 'cs_btn_avg';
 const CS_BTN_TODAY = 'cs_btn_today';
+const CS_BTN_FORMAT = 'cs_btn_format';
+const CS_BTN_REPORT_OFF = 'cs_btn_report_off';
+const CS_REPORT = 'cs_report';
 const CS_TIER = 'cs_tier';
 const CS_MODAL_MANUAL = 'cs_modal_manual';
 
@@ -115,6 +115,61 @@ function buildSettingsButtons(ownerUserId, guildId, circleId, settings) {
   };
 }
 
+/** Second row: leaderboard format (premium) and turning the monthly report off/on. */
+function buildPostingButtons(ownerUserId, guildId, circleId, settings) {
+  const base = `${ownerUserId}:${guildId}:${circleId}`;
+  const premium = isPremiumGuild(guildId);
+  const reportOff = settings.reportChannelId === REPORT_CHANNEL_OFF;
+  return {
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 2,
+        custom_id: `${CS_BTN_FORMAT}:${base}`.slice(0, 100),
+        label: !premium
+          ? 'Image leaderboard (Premium)'
+          : settings.leaderboardFormat === 'embed' ? 'Use image leaderboard' : 'Use text embed',
+        disabled: !premium,
+      },
+      {
+        type: 2,
+        style: reportOff ? 3 : 4,
+        custom_id: `${CS_BTN_REPORT_OFF}:${base}`.slice(0, 100),
+        label: reportOff ? 'Turn monthly report on' : 'Turn monthly report off',
+      },
+    ],
+  };
+}
+
+/** Channel picker for the end-of-month report. Clearing it goes back to the leaderboard channel. */
+function buildReportChannelRow(ownerUserId, guildId, circleId, settings) {
+  const current = settings.reportChannelId && settings.reportChannelId !== REPORT_CHANNEL_OFF
+    ? settings.reportChannelId
+    : null;
+  return {
+    type: 1,
+    components: [
+      {
+        type: 8,
+        custom_id: `${CS_REPORT}:${ownerUserId}:${guildId}:${circleId}`.slice(0, 100),
+        placeholder: 'Monthly report channel (default: leaderboard channel)',
+        channel_types: [0, 5],
+        min_values: 0,
+        max_values: 1,
+        ...(current ? { default_values: [{ id: current, type: 'channel' }] } : {}),
+      },
+    ],
+  };
+}
+
+function describeReportChannel(settings, board) {
+  if (settings.reportChannelId === REPORT_CHANNEL_OFF) return 'Off';
+  if (settings.reportChannelId) return `<#${settings.reportChannelId}>`;
+  if (board) return `<#${board.channelId}> (leaderboard channel)`;
+  return 'Not posted: no leaderboard channel yet';
+}
+
 async function buildTierSelectRow(ownerUserId, guildId, circleId) {
   const tiers = await getRankThresholds();
   return {
@@ -186,6 +241,7 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
   const rank = circle?.live_rank ?? circle?.monthly_rank ?? '—';
   const name = circle?.name || club.circleName || circleId;
   const url = `https://uma.moe/circles/${circleId}`;
+  const board = findLeaderboardBoard(guildId, circleId);
 
   let targetInfo = null;
   if (settings.manualTarget == null && settings.targetTier) {
@@ -220,6 +276,19 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
         inline: true,
       },
       {
+        name: 'Leaderboard',
+        value: [
+          board ? `Channel: <#${board.channelId}>` : 'Channel: none yet (`/club setleaderboardchannel`)',
+          `Format: **${leaderboardFormatLabel(guildId, settings)}**`,
+        ].join('\n'),
+        inline: true,
+      },
+      {
+        name: 'Monthly report',
+        value: describeReportChannel(settings, board),
+        inline: true,
+      },
+      {
         name: 'Leaderboard Columns',
         value: [
           `Total: **${settings.showTotal ? 'Shown' : 'Hidden'}**`,
@@ -230,7 +299,7 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
       },
     ],
     footer: {
-      text: 'Column toggles apply to this club’s auto-updating leaderboard.',
+      text: 'Column toggles apply to the text embed. The monthly report posts on the 1st.',
     },
   };
 
@@ -239,8 +308,15 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
     components: [
       buildClubSelectRow(guildId, ownerUserId, circleId),
       buildSettingsButtons(ownerUserId, guildId, circleId, settings),
+      buildPostingButtons(ownerUserId, guildId, circleId, settings),
+      buildReportChannelRow(ownerUserId, guildId, circleId, settings),
     ],
   };
+}
+
+function leaderboardFormatLabel(guildId, settings) {
+  if (!isPremiumGuild(guildId)) return 'Text embed (image is Premium)';
+  return settings.leaderboardFormat === 'embed' ? 'Text embed' : 'Image';
 }
 
 export function buildClubSettingsIntro(guildId, ownerUserId) {
@@ -260,28 +336,6 @@ export function buildClubSettingsIntro(guildId, ownerUserId) {
   };
 }
 
-async function refreshAutoLeaderboard(guildId, circleId) {
-  const entry = getAllLeaderboardChannels().find(
-    (item) => String(item.guildId) === String(guildId) && String(item.circleId) === String(circleId),
-  );
-  if (!entry) return;
-
-  try {
-    const pkg = await buildLeaderboardPackage(circleId, { guildId });
-    await editChannelMessage(entry.channelId, entry.messageId, leaderboardMessagePayload(pkg));
-    updateLeaderboardChannelState(guildId, circleId, {
-      lastUpdatedAt: Date.now(),
-      lastEmbedHash: hashLeaderboardContent(pkg.embed, { image: Boolean(pkg.image) }),
-      lastCircleUpdatedAt: pkg.data?.circle?.last_updated ?? null,
-    });
-  } catch (err) {
-    console.warn(
-      `Could not refresh leaderboard after settings change for ${guildId}/${circleId}:`,
-      err.message,
-    );
-  }
-}
-
 export function isClubSettingsCustomId(customId) {
   const kind = String(customId || '').split(':')[0];
   return [
@@ -291,6 +345,9 @@ export function isClubSettingsCustomId(customId) {
     CS_BTN_TOTAL,
     CS_BTN_AVG,
     CS_BTN_TODAY,
+    CS_BTN_FORMAT,
+    CS_BTN_REPORT_OFF,
+    CS_REPORT,
     CS_TIER,
     CS_MODAL_MANUAL,
   ].includes(kind);
@@ -404,7 +461,7 @@ export async function runClubSettingsComponentAction(action, { member, userId } 
     const tierRow = await buildTierSelectRow(ownerUserId, guildId, circleId);
     return {
       embeds: panel.embeds,
-      components: [panel.components[0], tierRow, panel.components[1]],
+      components: [panel.components[0], tierRow, ...panel.components.slice(1)],
     };
   }
 
@@ -426,6 +483,30 @@ export async function runClubSettingsComponentAction(action, { member, userId } 
           : { showToday: !settings.showToday };
     updateGuildClubSettings(guildId, circleId, patch);
     await refreshAutoLeaderboard(guildId, circleId);
+    return buildClubSettingsPanel(guildId, ownerUserId, circleId);
+  }
+
+  if (kind === CS_BTN_FORMAT) {
+    if (!isPremiumGuild(guildId)) throw new Error('Image leaderboards are a Premium feature. See `/premium`.');
+    const settings = getGuildClubSettings(guildId, circleId);
+    updateGuildClubSettings(guildId, circleId, {
+      leaderboardFormat: settings.leaderboardFormat === 'embed' ? 'image' : 'embed',
+    });
+    await refreshAutoLeaderboard(guildId, circleId);
+    return buildClubSettingsPanel(guildId, ownerUserId, circleId);
+  }
+
+  if (kind === CS_BTN_REPORT_OFF) {
+    const settings = getGuildClubSettings(guildId, circleId);
+    updateGuildClubSettings(guildId, circleId, {
+      reportChannelId: settings.reportChannelId === REPORT_CHANNEL_OFF ? null : REPORT_CHANNEL_OFF,
+    });
+    return buildClubSettingsPanel(guildId, ownerUserId, circleId);
+  }
+
+  if (kind === CS_REPORT) {
+    // An empty pick clears the override, so the report follows the leaderboard channel again.
+    updateGuildClubSettings(guildId, circleId, { reportChannelId: value || null });
     return buildClubSettingsPanel(guildId, ownerUserId, circleId);
   }
 

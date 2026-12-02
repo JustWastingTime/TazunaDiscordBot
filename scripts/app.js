@@ -57,7 +57,7 @@ import {
 } from './clubSettingsUi.js';
 import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, isMemberActive, loadClubReportInput } from './clubService.js';
 import { startMonthlyReportCron } from './monthlyReport.js';
-import { getAllLeaderboardChannels, isPremiumGuild } from './clubDatabase.js';
+import { isPremiumGuild, listMonthlyReportTargets } from './clubDatabase.js';
 import { sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
@@ -2983,7 +2983,8 @@ export function startServer() {
       console.log('UMA_API_KEY is configured.');
       startLeaderboardCron();
       startMonthlyReportCron({
-        listBoards: getAllLeaderboardChannels,
+        // Each club's report channel, or its leaderboard channel when none is set.
+        listBoards: listMonthlyReportTargets,
         isPremium: isPremiumGuild,
         loadClub: loadClubReportInput,
         sendMessage: sendChannelMessage,

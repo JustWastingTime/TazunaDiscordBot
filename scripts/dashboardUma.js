@@ -43,6 +43,8 @@ export function listGuildDashboardClubs(guildId) {
       showTotal: club.showTotal !== false,
       showAvg: club.showAvg !== false,
       showToday: club.showToday !== false,
+      leaderboardFormat: club.leaderboardFormat === 'embed' ? 'embed' : 'image',
+      reportChannelId: club.reportChannelId ?? null,
       sortOrder: Number.isFinite(Number(extra.sortOrder)) ? Number(extra.sortOrder) : 9999,
     };
   }).sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)).slice(0, max);
