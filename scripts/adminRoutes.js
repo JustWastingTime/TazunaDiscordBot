@@ -19,7 +19,7 @@ import {
 } from './assetStore.js';
 import { convertConditions, parseEvents, suggestActivationMap } from './adminTools.js';
 import { jsonError, readSession } from './dashboardAuth.js';
-import { listPublicTenants } from './dashboardStore.js';
+import { ensureSite, getSite, hasSiteRecord, listPublicTenants, saveSite, setSiteManagers } from './dashboardStore.js';
 import { guildNames } from './guildNames.js';
 import {
   isPremiumGuild,
@@ -342,6 +342,7 @@ export function mountAdmin(app) {
           note: status.records?.[guildId]?.note || '',
           endsAt: status.records?.[guildId]?.endsAt || null,
           slug: tenants.get(guildId)?.slug || null,
+          hasSite: hasSiteRecord(guildId),
           clubCount: clubCounts.get(guildId) || 0,
         })),
       });
@@ -350,7 +351,7 @@ export function mountAdmin(app) {
     }
   });
 
-  router.put('/premium/:guildId', (req, res) => {
+  router.put('/premium/:guildId', async (req, res) => {
     try {
       const guildId = String(req.params.guildId || '').trim();
       if (!/^\d+$/.test(guildId)) return res.status(400).json({ error: 'Guild ID must be digits.' });
@@ -369,6 +370,8 @@ export function mountAdmin(app) {
       } else if (typeof enabled === 'boolean') {
         setGuildPremium(guildId, enabled);
       }
+      // Same as /club setpremium: a premium server always gets a site record.
+      if (isPremiumGuild(guildId)) await ensureSite(guildId);
       const next = premiumGuildStatus();
       res.json({
         guildId,
@@ -376,7 +379,49 @@ export function mountAdmin(app) {
         stored: next.storedIds.includes(guildId),
         note: next.records?.[guildId]?.note || '',
         endsAt: next.records?.[guildId]?.endsAt || null,
+        hasSite: hasSiteRecord(guildId),
+        slug: hasSiteRecord(guildId) ? (getSite(guildId).slug || guildId) : null,
       });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  const siteView = (guildId) => {
+    const exists = hasSiteRecord(guildId);
+    const site = getSite(guildId);
+    return {
+      guildId,
+      exists,
+      slug: exists ? site.slug || null : null,
+      path: `/g/${(exists && site.slug) || guildId}`,
+      siteName: site.siteName,
+      managers: exists ? site.managers : [],
+    };
+  };
+
+  // A premium server's club site: its URL name and who manages it.
+  router.get('/premium/:guildId/site', (req, res) => {
+    const guildId = String(req.params.guildId || '').trim();
+    if (!/^\d+$/.test(guildId)) return res.status(400).json({ error: 'Guild ID must be digits.' });
+    res.json(siteView(guildId));
+  });
+
+  router.put('/premium/:guildId/site', async (req, res) => {
+    try {
+      const guildId = String(req.params.guildId || '').trim();
+      if (!/^\d+$/.test(guildId)) return res.status(400).json({ error: 'Guild ID must be digits.' });
+      await ensureSite(guildId);
+      if (req.body?.slug !== undefined) await saveSite(guildId, { slug: req.body.slug });
+      if (Array.isArray(req.body?.managers)) {
+        for (const row of req.body.managers) {
+          if (!/^\d{5,32}$/.test(String(row?.discordId || '').trim())) {
+            return res.status(400).json({ error: `"${row?.discordId ?? ''}" isn't a Discord user ID.` });
+          }
+        }
+        await setSiteManagers(guildId, req.body.managers);
+      }
+      res.json(siteView(guildId));
     } catch (error) {
       jsonError(res, error);
     }
