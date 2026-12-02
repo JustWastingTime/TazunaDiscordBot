@@ -4,6 +4,7 @@ import {
 } from 'discord-interactions';
 import { isBotOwner, isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { isPremiumGuild } from './clubDatabase.js';
+import { premiumUpsell } from './premium.js';
 import { editChannelMessage, sendChannelMessage } from './quizDiscord.js';
 import {
   closeSignup,
@@ -106,7 +107,7 @@ export async function handleSignupCommand(req) {
   // Bot owner bypasses the premium + role checks.
   if (!isBotOwner(userId)) {
     if (!isPremiumGuild(guildId)) {
-      return ephemeral('Only available on premium servers.');
+      return premiumUpsell('Timed signups');
     }
     if (!(await isTazunaAdmin(guildId, req.body.member))) {
       return ephemeral(tazunaAdminDenied('use `/signup`'));

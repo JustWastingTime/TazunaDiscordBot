@@ -198,7 +198,7 @@ export function requireFeature(guildId, feature) {
     const err = new Error(
       feature === 'overview'
         ? 'This club dashboard is not available.'
-        : 'This feature is part of Tazuna premium.',
+        : 'This feature is part of Tazuna Premium. Run /premium in Discord to upgrade or start a free trial.',
     );
     err.statusCode = 403;
     throw err;
@@ -208,7 +208,7 @@ export function requireFeature(guildId, feature) {
 export function requirePremiumGuild(guildId) {
   const entitled = Boolean(guildId) && (isPremiumGuild(guildId) || getSite(guildId).premium === true);
   if (!entitled) {
-    const err = new Error('This club dashboard is a Tazuna premium feature.');
+    const err = new Error('This club dashboard is a Tazuna Premium feature. Run /premium in Discord to upgrade or start a free trial.');
     err.statusCode = 403;
     throw err;
   }

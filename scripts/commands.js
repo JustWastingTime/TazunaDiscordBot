@@ -535,6 +535,14 @@ const DONATE_COMMAND = {
   contexts: [0, 1, 2],
 };
 
+const PREMIUM_COMMAND = {
+  name: 'premium',
+  description: 'See what Tazuna Premium includes, how to get it, and start a free trial',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
+};
+
 const BUGREPORT_COMMAND = {
   name: 'bugreport',
   description: 'Report a bug or issue to the developer',
@@ -803,6 +811,7 @@ const ALL_COMMANDS = [
   EPITHET_COMMAND,
   GUIDE_COMMAND,
   DONATE_COMMAND,
+  PREMIUM_COMMAND,
   BUGREPORT_COMMAND,
   REFRESHCACHE_COMMAND,
   SET_MINE_CHANNEL_COMMAND,
