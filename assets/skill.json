@@ -13129,7 +13129,7 @@
         "skill_name": "Introduction to Physiology", "description": "Moderately recover endurance and slightly increase velocity for a moderate duration when sitting off the pace on a corner in the second half of the race.",
         "effect": [
             {
-                "description": "Recover HP by 3.5%. Increases speed by 0.15 for 4.0s.",
+                "description": "Recover HP by 3.5%. Increases target speed by 0.15 for 4.0s.",
                 "conditions": [
                     "3rd to 4th (CM), 3rd to 5th (TT)",
                     "Any corner",
@@ -13231,8 +13231,8 @@
     {   "skill_name": "U=ma2", "description": "Recover endurance and moderately increase velocity for a moderate duration when sitting off the pace on a corner in the second half of the race.",
         "effect": [
             {
-                "description": "Recover HP by 5.5%. Increases speed by 0.25 for 4.0s.",
-                "inherited": "Recover HP by 1.5%. Increases speed by 0.05 for 2.4s.",
+                "description": "Recover HP by 5.5%. Increases target speed by 0.25 for 4.0s.",
+                "inherited": "Recover HP by 1.5%. Increases target speed by 0.05 for 2.4s.",
                 "conditions": [
                     "3rd to 4th (CM), 3rd to 5th (TT)",
                     "Any corner",
@@ -15324,8 +15324,8 @@
     {   "skill_name": "Keep Pushing Ahead", "description": "If positioned toward the front from the start of the race until the second half of the race, good vibes recover endurance and moderately increase velocity steadily.",
         "effect": [
             {
-                "description": "Recover HP by 5.5%. Increases speed by 0.25 for 6.0s.",
-                "inherited": "Recover HP by 1.5%. Increases speed by 0.05 for 3.6s.",
+                "description": "Recover HP by 5.5%. Increases target speed by 0.25 for 6.0s.",
+                "inherited": "Recover HP by 1.5%. Increases target speed by 0.05 for 3.6s.",
                 "conditions": [
                     "Has been 1st to 2nd (CM), 1st to 2nd (TT) the entire race",
                     "Second half of the race"
@@ -15358,7 +15358,7 @@
     {   "skill_name": "Master of the Sands", "description": "Recover endurance and increase velocity when positioned toward the back mid-race. (Dirt)",
         "effect": [
             {
-                "description": "Recover HP by 5.5%. Increases speed by 0.35 for 1.8s.",
+                "description": "Recover HP by 5.5%. Increases target speed by 0.35 for 1.8s.",
                 "conditions": [
                     "Dirt",
                     "5th to 9th (CM), 6th to 12th (TT)",
@@ -16751,7 +16751,7 @@
     {   "skill_name": "1,500,000 CC", "description": "Slightly increase velocity on an uphill. (Late Surger)",
         "effect": [
             {
-                "description": "Increases speed by 0.15 for 2.4s.",
+                "description": "Increases target speed by 0.15 for 2.4s.",
                 "conditions": [
                     "Late Surger",
                     "Random point on a random uphill"
@@ -17884,7 +17884,7 @@
     {   "skill_name": "Break the Mold", "description": "Slightly surge ahead when positioned toward the back on a third corner just before the final corner. (Medium/Long)",
         "effect": [
             {
-                "description": "Increases target speed by 0.15 for 3.0s.",
+                "description": "Increases current speed by 0.15 for 3.0s.",
                 "conditions": [
                     "Medium / Long",
                     "5th to 9th (CM), 6th to 12th (TT)",  
@@ -17986,7 +17986,7 @@
     {   "skill_name": "High Speed", "description": "Slightly surge ahead and minimally recover endurance sometime during the second half of the race.",
         "effect": [
             {
-                "description": "Increases target speed by 0.15 for 3.0s. Recover HP by 0.35%.",
+                "description": "Increases current speed by 0.15 for 3.0s. Recover HP by 0.35%.",
                 "conditions": [
                     "Randomly in the second half of the race"
                 ]
@@ -18049,7 +18049,7 @@
     {   "skill_name": "Hurry Up!", "description": "If still going strong, slightly surge ahead in the early part of late-race. (Late, Long)",
         "effect": [
             {
-                "description": "Increases target speed by 0.15 for 3.0s.",
+                "description": "Increases current speed by 0.15 for 3.0s.",
                 "conditions": [
                     "Long",
                     "Late Surger",
@@ -18209,7 +18209,7 @@
     {   "skill_name": "Rising Heat", "description": "Slightly surge ahead when positioned midpack in the early part of late-race. (Medium/Long)",
         "effect": [
             {
-                "description": "Increases target speed by 0.15 for 3.0s.",
+                "description": "Increases current speed by 0.15 for 3.0s.",
                 "conditions": [
                     "Medium / Long",
                     "3rd to 7th (CM), 4th to 10th (TT)",
@@ -18566,7 +18566,7 @@
     {   "skill_name": "Rising Dragon", "description": "Increase velocity when passing another runner on the outside on the final corner. (Late Surger)",
         "effect": [
             {
-                "description": "Increases speed by 0.35 for 3.0s.",
+                "description": "Increases target speed by 0.35 for 3.0s.",
                 "conditions": [
                     "Late Surger",
                     "Overtake another uma",
@@ -19075,7 +19075,7 @@
     {   "skill_name": "15,000,000 CC", "description": "Increase velocity on an uphill. (Late Surger)",
         "effect": [
             {
-                "description": "Increases speed by 0.35 for 2.4s.",
+                "description": "Increases target speed by 0.35 for 2.4s.",
                 "conditions": [
                     "Late Surger",
                     "Random point on a random uphill"
@@ -19154,7 +19154,7 @@
     {   "skill_name": "Superstan", "description": "Increase velocity when close to many runners.",
         "effect": [
             {
-                "description": "Increases speed by 0.35 for 3.0s.",
+                "description": "Increases target speed by 0.35 for 3.0s.",
                 "conditions": [
                     "≥3 uma within 3m or 3 lanes",
                     "After ≥5s into a race"
@@ -20664,7 +20664,7 @@
     {   "skill_name": "Beautiful Form", "description": "Surge ahead when positioned toward the back on a third corner just before the final corner. (Medium/Long)",
         "effect": [
             {
-                "description": "Increases target speed by 0.35 for 3.0s.",
+                "description": "Increases current speed by 0.35 for 3.0s.",
                 "conditions": [
                     "Medium / Long",
                     "5th to 9th (CM), 6th to 12th (TT)",  
@@ -20782,7 +20782,7 @@
     {   "skill_name": "Divine Speed", "description": "Surge ahead and slightly recover endurance sometime during the second half of the race.",
         "effect": [
             {
-                "description": "Increases target speed by 0.35 for 3.0s. Recover HP by 1.5%.",
+                "description": "Increases current speed by 0.35 for 3.0s. Recover HP by 1.5%.",
                 "conditions": [
                     "Randomly in the second half of the race"
                 ]
@@ -20851,7 +20851,7 @@
     {   "skill_name": "In One Fell Swoop", "description": "If still going strong, surge ahead in the early part of late-race. (Late, Long)",
         "effect": [
             {
-                "description": "Increases target speed by 0.35 for 3.0s.",
+                "description": "Increases current speed by 0.35 for 3.0s.",
                 "conditions": [
                     "Long",
                     "Late Surger",
@@ -20962,7 +20962,7 @@
     {   "skill_name": "Rising Pulse", "description": "Surge ahead when positioned midpack in the early part of late-race. (Medium/Long)",
         "effect": [
             {
-                "description": "Increases target speed by 0.35 for 3.0s.",
+                "description": "Increases current speed by 0.35 for 3.0s.",
                 "conditions": [
                     "Medium / Long",
                     "3rd to 7th (CM), 4th to 10th (TT)",
@@ -25066,7 +25066,7 @@
         "effect": [
             {
                 "description": "Increases target speed by 0.35 and acceleration by 0.1 for 5.0s.",
-                "inherited": "Increases target speed by 0.15 and current speed by 0.05 for 3.0s.",
+                "inherited": "Increases target speed by 0.15 and acceleration by 0.05 for 3.0s.",
                 "conditions": [
                     "Flat or Uphill"
                 ],
