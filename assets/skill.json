@@ -6348,7 +6348,7 @@
             ]
         }
     },
-    {   "skill_name": "1000% Output!",
+    {   "skill_name": "10000000% OUTPUT!",
         "description": "Greatly expend endurance to massively increase velocity in the early part of mid-race. (Front Runner)",
         "effect": [
             {
@@ -6363,6 +6363,8 @@
         "rarity": "evo",
         "category": "evovelocity",
         "aliases": [
+            "10000000% output!",
+            "10000000% output",
             "1000% output!",
             "1000% output",
             "ten million percent output",

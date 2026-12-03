@@ -7336,6 +7336,92 @@
         }
     },
 
+    {   "id": "105701 - Mr. C.B.",
+        "character_name": "Mr. C.B.",
+        "type": "Original",
+        "costume": "Clear Bliss",
+        "rarity": "⭐⭐⭐",
+        "stat_bonuses": [
+            {
+            "speed": "10%",
+            "stamina": "10%",
+            "power": "",
+            "guts": "",
+            "wit": "10%"
+            }
+        ],
+        "aptitudes": [
+            {
+            "Turf": "A",
+            "Dirt": "G"
+            },
+            {
+            "Sprint": "G",
+            "Mile": "B",
+            "Medium": "A",
+            "Long": "A"
+            },
+            {
+            "Front": "G",
+            "Pace": "E",
+            "Late": "A",
+            "End": "A"
+            }
+        ],
+        "unique": "Lyrical Journey",
+        "unique_explanation": "",
+        "skills": [
+            "Soft Step",
+            "Break the Mold",
+            "Straightaway Spurt"
+        ],
+        "potential": [
+            "Rainy Days",
+            "Beautiful Form",
+            "Uma Stan",
+            "Encroaching Shadow"
+        ],
+        "event_skills": [
+            "Tail Held High",
+            "After-School Stroll",
+            "Breakin' Out",
+            "Ramp Up",
+            "End Closer Corners"
+        ],
+        "evo_skills": [
+            "Soaring Steps",
+            "Spring from the Earth"
+        ],
+        "races": [
+            "kyodo news hai february 1 year 2",
+            "satsuki sho april 1 year 2",
+            "japanese derby may 2 year 2",
+            "kikuka sho october 2 year 2",
+            "takarazuka kinen june 2 year 3",
+            "tenno sho (autumn) october 2 year 3",
+            "japan cup november 2 year 3",
+            "arima kinen december 2 year 3"
+        ],
+        "aliases": ["mr. c.b. original", "mr cb original", "mr. c.b.", "mr cb", "mrcb", "cb", "clear bliss"],
+        "url": "https://gametora.com/umamusume/characters/105701-mr-cb",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1057_105701.png",
+        "review": "",
+        "secrets": [
+            {
+            "conditions": "Win the Japan Cup (Year 2) and Arima Kinen (Year 2)",
+            "rewards": "Speed +25, Guts +25, Skill points +20, Breakin' Out hint +2"
+            },
+            {
+            "conditions": "Pick the second choice in the [A Little Love Story] event and win any non-objective graded race",
+            "rewards": "Energy +15, Power +10, Ramp Up hint +2"
+            }
+        ],
+        "epithet": {
+            "name": "Turf Artiste",
+            "condition": "Win the Satsuki Sho and Tokyo Yushun (Japanese Derby) as an End Closer\nWin the Kikuka Sho as an End Closer with a lead of at least 3 lengths\nEarn a total of at least 320,000 fans"
+        }
+    },
+
     {   "id": "105801 - Meisho Doto",
         "character_name": "Meisho Doto",
         "type": "Original",
@@ -8289,6 +8375,89 @@
         "epithet": {
             "name": "Ultra-Hyped Partyer",
             "condition": "Win the Milers Cup\nWin the Mile Championship twice\nHave a Mood level of Perfect in all races\nReach 1200 or more Power"
+        }
+    },
+
+    {   "id": "106601 - Twin Turbo",
+        "character_name": "Twin Turbo",
+        "type": "Original",
+        "costume": "Turbo Engine! Full Throttle!",
+        "rarity": "⭐",
+        "stat_bonuses": [
+            {
+            "speed": "30%",
+            "stamina": "",
+            "power": "",
+            "guts": "",
+            "wit": ""
+            }
+        ],
+        "aptitudes": [
+            {
+            "Turf": "A",
+            "Dirt": "F"
+            },
+            {
+            "Sprint": "G",
+            "Mile": "A",
+            "Medium": "A",
+            "Long": "E"
+            },
+            {
+            "Front": "A",
+            "Pace": "G",
+            "Late": "G",
+            "End": "G"
+            }
+        ],
+        "unique": "Turbo BLAST!",
+        "unique_explanation": "",
+        "skills": [
+            "Mad Dash",
+            "Moxie",
+            "Early Lead"
+        ],
+        "potential": [
+            "Front Runner Corners",
+            "Givin' It 1000%",
+            "Focus",
+            "Taking the Lead"
+        ],
+        "event_skills": [
+            "Leader's Pride",
+            "Front Runner Straightaways",
+            "Fukushima Racecourse",
+            "Fast-Paced",
+            "Up-Tempo",
+            "Rosy Outlook",
+            "Runaway",
+            "Deep Breaths",
+            "Nakayama Racecourse"
+        ],
+        "evo_skills": [
+            "10000000% OUTPUT!",
+            "Turbo's Leadin' the Charge!"
+        ],
+        "races": [
+            "radio nikkei sho july 1 year 2",
+            "st lite kinen september 2 year 2",
+            "tanabata sho july 1 year 3",
+            "all comers september 2 year 3",
+            "arima kinen december 2 year 3"
+        ],
+        "aliases": ["twin turbo original", "twin turbo", "turbo", "turbo engine full throttle"],
+        "url": "https://gametora.com/umamusume/characters/106601-twin-turbo",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1066_106601.png",
+        "review": "",
+        "secrets": [
+            {
+            "conditions": "Win any race at Fukushima Racecourse 4 times",
+            "rewards": "Speed +10, Stamina +10, Fukushima Racecourse hint +2, Fast-Paced hint +1"
+            }
+        ],
+        "epithet": {
+            "name": "All-Out Front Runner",
+            "condition": "Use Runaway in the Arima Kinen (Year 3), stay in 1st place from 200m after the start to the finish and win\nReach 1200 or more Speed"
         }
     },
 
