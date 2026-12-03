@@ -143,6 +143,16 @@ function retryAfterMs(res) {
   return Number.isFinite(at) ? Math.max(1000, at - Date.now()) : UMA_DEFAULT_COOLDOWN_MS;
 }
 
+/** Snapshot of the uma.moe request queue, for logging slow commands. */
+export function getUmaQueueStats() {
+  return {
+    active: umaActive,
+    queued: Object.fromEntries(PRIORITIES.map((priority) => [priority, umaQueues[priority].length])),
+    startedLastWindow: recentRequestCount(),
+    rateLimitedForMs: Math.max(0, umaRateLimitedUntil - Date.now()),
+  };
+}
+
 /** True while the bot is backing off after a uma.moe 429. */
 export function isUmaRateLimited() {
   return Date.now() < umaRateLimitedUntil;

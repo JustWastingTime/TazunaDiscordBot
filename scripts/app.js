@@ -56,7 +56,9 @@ import {
   runClubSettingsComponentAction,
   runClubSettingsModalSubmit,
 } from './clubSettingsUi.js';
-import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, isMemberActive, loadClubReportInput } from './clubService.js';
+import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
+
+const CLUB_SLOW_REPLY_MS = Math.max(5000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { isPremiumGuild, listMonthlyReportTargets } from './clubDatabase.js';
 import { sendChannelMessage } from './quizDiscord.js';
@@ -1858,6 +1860,16 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           data: clubResult.ephemeral ? { flags: InteractionResponseFlags.EPHEMERAL } : undefined,
         });
         (async () => {
+          // If the reply is slow, say so instead of leaving "thinking..." up, and log where it waits.
+          const slowTimer = setTimeout(() => {
+            console.warn(
+              `[slow] /${name} in guild ${req.body.guild_id ?? 'DM'} still running after ${CLUB_SLOW_REPLY_MS / 1000}s; `
+                + `uma.moe queue ${JSON.stringify(getUmaQueueStats())}`,
+            );
+            sendFollowup(token, {
+              content: '⏳ Still waiting on uma.moe. The answer will show up here when it arrives.',
+            }).catch(() => {});
+          }, CLUB_SLOW_REPLY_MS);
           try {
             await clubResult.run((payload) => sendFollowup(token, payload));
           } catch (err) {
@@ -1870,6 +1882,8 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
             } catch (followupErr) {
               console.error(`${name} follow-up failed:`, followupErr);
             }
+          } finally {
+            clearTimeout(slowTimer);
           }
         })();
         return;
