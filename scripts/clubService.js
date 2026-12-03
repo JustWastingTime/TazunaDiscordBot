@@ -1,5 +1,5 @@
 import { buildGambleProfileFields } from './eventGambling.js';
-import { getCurrentJstDayIndex, hasTodayAndYesterdayZeroDailyFans } from './dashboardPerformance.js';
+import { getCurrentJstDayIndex, getPeriodElapsedDays, hasTodayAndYesterdayZeroDailyFans } from './dashboardPerformance.js';
 import { buildFestProfileData, syncGuildClubName, getCircleTargetSettings, getGuildClubSettings, getUserLinkByViewerId, isPremiumGuild, setUmaTrainerName } from './clubDatabase.js';
 import { LEADERBOARD_IMAGE_NAME, buildLeaderboardRows, clubDayKey, renderLeaderboardPng, trackRankMovement } from './leaderboardImage.js';
 
@@ -516,11 +516,7 @@ export function getEffectiveJstPeriod(now = new Date()) {
 }
 
 export function getDaysSinceJstMonthSecondMidnight(now = new Date()) {
-  const { year, month, jstNow } = getEffectiveJstPeriod(now);
-  const jstSecondMidnight = new Date(year, month, 2, 0, 0, 0, 0);
-  const elapsedMs = Math.max(0, jstNow.getTime() - jstSecondMidnight.getTime());
-  const elapsedHours = elapsedMs / (1000 * 60 * 60);
-  return Math.max(elapsedHours / 24, 1 / 24);
+  return Math.max(getPeriodElapsedDays(now) ?? 0, 1 / 24);
 }
 
 const RANK_THRESHOLDS_URL = 'https://uma.moe/api/v4/circles/rank-thresholds';
@@ -551,6 +547,10 @@ function normalizeRankThresholdEntry(item) {
     item.current_fans_per_day != null && Number.isFinite(Number(item.current_fans_per_day))
       ? Number(item.current_fans_per_day)
       : null;
+  const lastMonthFansPerDay =
+    item.last_month_fans_per_day != null && Number.isFinite(Number(item.last_month_fans_per_day))
+      ? Number(item.last_month_fans_per_day)
+      : null;
 
   return {
     tier: String(tier).trim(),
@@ -559,6 +559,7 @@ function normalizeRankThresholdEntry(item) {
     rankingTo,
     minFans,
     clubFansPerDay,
+    lastMonthFansPerDay,
   };
 }
 
@@ -596,7 +597,9 @@ export async function getRankThresholds() {
   }
 
   const payload = await fetchUmaJson(RANK_THRESHOLDS_URL);
-  const tiers = normalizeRankThresholds(payload);
+  // asOf: the moment these live min-fan counts describe, so a cached copy is not divided by a
+  // later clock (which would drift the target down until the next fetch).
+  const tiers = normalizeRankThresholds(payload).map((tier) => ({ ...tier, asOf: now }));
   rankThresholdsCache = { fetchedAt: now, tiers };
   return tiers;
 }
@@ -607,8 +610,34 @@ export function findRankThreshold(tiers, tierQuery) {
   return tiers.find((tier) => tier.tier.toLowerCase() === query) ?? null;
 }
 
-export function computeMemberDailyTarget(clubFansPerDay) {
-  // Dynamic tier target: uma.moe current_fans_per_day / 30 members.
+// How much of a day's pace last month's final number is worth while this month has little data.
+const LAST_MONTH_PRIOR_DAYS = 1;
+
+/**
+ * Club fans per day needed to hold a tier, steady through the day.
+ *
+ * uma.moe's current_fans_per_day is the tier's live minimum fans divided by the day number, with
+ * today counted as a whole day. Right after each reset the divisor goes up by one while the fans
+ * have not moved yet, so the target fell to about half (day 2) and climbed back over the day.
+ * Here the live minimum is divided by the real time elapsed instead, with last month's pace
+ * standing in for one day's worth so the first hours of the month are not noise.
+ */
+export function steadyClubFansPerDay(threshold, now = new Date()) {
+  if (!threshold) return null;
+  const minFans = threshold.minFans;
+  if (minFans == null || !Number.isFinite(minFans)) return threshold.clubFansPerDay ?? null;
+  const elapsed = getPeriodElapsedDays(threshold.asOf ?? now) ?? 0;
+  const lastMonth = threshold.lastMonthFansPerDay;
+  if (lastMonth != null && Number.isFinite(lastMonth) && lastMonth > 0) {
+    return (lastMonth * LAST_MONTH_PRIOR_DAYS + minFans) / (LAST_MONTH_PRIOR_DAYS + elapsed);
+  }
+  return minFans / Math.max(1, elapsed);
+}
+
+export function computeMemberDailyTarget(threshold, now = new Date()) {
+  // Dynamic tier target: the tier's club fans per day / 30 members. Takes a normalized threshold
+  // (preferred, steady) or a raw club fans-per-day number.
+  const clubFansPerDay = typeof threshold === 'number' ? threshold : steadyClubFansPerDay(threshold, now);
   if (clubFansPerDay == null || !Number.isFinite(clubFansPerDay)) return null;
   return clubFansPerDay / CLUB_MEMBER_COUNT;
 }
@@ -638,7 +667,7 @@ export async function resolveClubTargetInfo(guildId, circleId, circleData) {
     tierLabel: threshold.tier,
     tierRangeLabel: formatTierRankRange(threshold),
     rankBoundary: threshold.rankingTo,
-    dailyTarget: computeMemberDailyTarget(threshold.clubFansPerDay),
+    dailyTarget: computeMemberDailyTarget(threshold),
   };
 }
 
@@ -1400,6 +1429,9 @@ export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new
   const cutoff = getActiveCutoffMs(members);
   const active = members.filter((m) => isMemberActive(m, cutoff));
   const dailyTarget = targetInfo?.dailyTarget ?? null;
+  // When uma.moe last captured these members' fans; pace is judged as of then.
+  const stamps = active.map(getMemberLastUpdatedMs).filter((t) => t != null);
+  const dataAsOf = stamps.length ? Math.max(...stamps) : null;
   const rows = buildLeaderboardRows(active, {
     stats: (m) => {
       const fanStats = getMemberFanStats(m.daily_fans);
@@ -1411,10 +1443,11 @@ export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new
     },
     dailyTarget,
     now,
+    dataAsOf,
   });
   const movement = trackRankMovement(circleId, rows, clubDayKey(now));
   const targetLabel = targetInfo?.kind === 'manual' ? 'manual' : (targetInfo?.tierRangeLabel ?? targetInfo?.tierLabel ?? null);
-  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, targetLabel, now });
+  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, targetLabel, now, dataAsOf });
   return { buffer, filename: LEADERBOARD_IMAGE_NAME, mime: 'image/png' };
 }
 
