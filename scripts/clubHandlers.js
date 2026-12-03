@@ -426,10 +426,8 @@ async function sendLinkedProfileFollowup(sendFollowup, {
     return;
   }
 
-  const guildClubIds = guildId ? getGuildClubs(guildId).map((club) => club.circleId) : [];
   const { embed, resolvedCircle } = await buildProfileEmbedForViewerId(link.viewerId, {
     circleIdHint: link.circleId || undefined,
-    searchCircleIds: guildClubIds,
     festa: {
       gambaCoins: link.gambaCoins,
       gambaWr: link.gambaWr,
