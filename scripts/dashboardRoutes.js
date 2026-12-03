@@ -136,6 +136,7 @@ function tenantPath(guildId) {
   return `/g/${site.slug || guildId}`;
 }
 
+const DEFAULT_SITE_NAME = 'Tazuna Clubs';
 const GENERIC_SITE_NAMES = new Set([
   'Tazuna Clubs',
   'Tazuna Club',
@@ -156,16 +157,40 @@ function tenantLabel(siteName, guildName, slug) {
   return slug || name || 'Club network';
 }
 
+// Discord server names, so the public page title doesn't cost a Discord call per visit.
+const GUILD_NAME_TTL_MS = 6 * 60 * 60 * 1000;
+const GUILD_NAME_MISS_TTL_MS = 10 * 60 * 1000;
+const guildNameCache = new Map();
+
 async function lookupGuildName(guildId) {
   const stored = getApplicationChannel(guildId)?.guildName;
   if (stored && stored !== 'this server') return stored;
+  const cached = guildNameCache.get(String(guildId));
+  if (cached && Date.now() < cached.until) return cached.name;
+  let name = null;
   try {
     const res = await DiscordRequest(`guilds/${guildId}`, { method: 'GET' });
     const guild = await res.json();
-    return guild?.name || null;
+    name = guild?.name || null;
   } catch {
-    return null;
+    name = null;
   }
+  guildNameCache.set(String(guildId), {
+    name,
+    until: Date.now() + (name ? GUILD_NAME_TTL_MS : GUILD_NAME_MISS_TTL_MS),
+  });
+  return name;
+}
+
+/**
+ * The public site, plus `title`: the name staff gave the site, or else the Discord server's
+ * name. Null when neither is known, and the page falls back to its own default.
+ */
+async function publicSiteWithTitle(guildId) {
+  const site = publicSite(getSite(guildId));
+  const named = String(site.siteName || '').trim();
+  const title = !genericSiteName(named) ? named : await lookupGuildName(guildId);
+  return { ...site, title: title || null };
 }
 
 async function requirePremiumTenant(req) {
@@ -285,7 +310,7 @@ async function publicDashboardPayload(guildId) {
   // full TTL; clubs that did load come from the in-memory circle cache, so only failures refetch.
   const ttl = cached?.payload?.partial ? Math.min(PARTIAL_PAYLOAD_TTL_MS, cacheTtlMs()) : cacheTtlMs();
   if (cached?.payload && Date.now() - Number(cached.savedAt || 0) < ttl) {
-    const site = publicSite(getSite(guildId));
+    const site = await publicSiteWithTitle(guildId);
     return { ...cached.payload, site, theme: site.theme || 'slate', slug: site.slug };
   }
   const clubs = await attachPromotionTargets(await applyDynamicDailyTargets(
@@ -338,7 +363,7 @@ async function publicDashboardPayload(guildId) {
   const plannedClubs = withPlannedMemberCounts(built, getPlanning(guildId).assignments);
   const features = resolveFeatures(guildId);
   const applicants = publicApplicants(guildId);
-  const site = publicSite(getSite(guildId));
+  const site = await publicSiteWithTitle(guildId);
   const payload = {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
@@ -745,6 +770,8 @@ export function mountDashboard(app) {
         directory: listMemberDirectory(ctx.guildId),
         user: ctx.user,
         theme: site.theme,
+        siteName: genericSiteName(site.siteName) ? '' : site.siteName,
+        serverName: await lookupGuildName(ctx.guildId),
         applyWebhookUrl: site.applyWebhookUrl || '',
         canRenameSite: canRenameSite(ctx.user),
         premium: isPremiumGuild(ctx.guildId),
@@ -781,6 +808,12 @@ export function mountDashboard(app) {
       if (req.body?.site === true) {
         const patch = {};
         if (req.body.theme !== undefined) patch.theme = req.body.theme;
+        if (req.body.siteName !== undefined) {
+          // The public page's title. Empty goes back to the Discord server's name.
+          const name = String(req.body.siteName || '').replace(/\s+/g, ' ').trim();
+          if (name.length > 60) return res.status(400).json({ error: 'Keep the site name to 60 characters.' });
+          patch.siteName = name || DEFAULT_SITE_NAME;
+        }
         if (req.body.applyWebhookUrl !== undefined) {
           const url = String(req.body.applyWebhookUrl || '').trim();
           if (url && !isDiscordWebhookUrl(url)) {
@@ -798,6 +831,7 @@ export function mountDashboard(app) {
         const site = await saveSite(ctx.guildId, patch);
         return res.json({
           theme: site.theme,
+          siteName: genericSiteName(site.siteName) ? '' : site.siteName,
           applyWebhookUrl: site.applyWebhookUrl || '',
           slug: site.slug || null,
           path: `/g/${site.slug || ctx.guildId}`,

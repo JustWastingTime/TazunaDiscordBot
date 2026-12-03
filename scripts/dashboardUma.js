@@ -18,6 +18,20 @@ import {
   recordManagedRoster,
 } from './dashboardStore.js';
 
+// "Pick colors" used to start from these (the Blossom theme's card colors), so saving without
+// changing them pinned the card to Blossom whatever the site theme was. Treat that pair as unset.
+const OLD_PICKER_DEFAULT = ['#3a2a32', '#4a3540'];
+
+export function savedCardColors(extra = {}) {
+  const a = String(extra.cardColor || '').trim().toLowerCase();
+  const b = String(extra.cardColor2 || '').trim().toLowerCase();
+  if (!a) return { cardColor: null, cardColor2: null };
+  if (a === OLD_PICKER_DEFAULT[0] && (!b || b === OLD_PICKER_DEFAULT[1])) {
+    return { cardColor: null, cardColor2: null };
+  }
+  return { cardColor: extra.cardColor, cardColor2: extra.cardColor2 || null };
+}
+
 export function listGuildDashboardClubs(guildId) {
   const registered = getGuildClubs(guildId);
   const extras = getClubSettingsMap(guildId);
@@ -36,8 +50,7 @@ export function listGuildDashboardClubs(guildId) {
       inactiveDays: extra.inactiveDays ?? 3,
       promotionEnabled: extra.promotionEnabled !== false,
       rankGrade: extra.rankGrade ?? null,
-      cardColor: extra.cardColor || null,
-      cardColor2: extra.cardColor2 || null,
+      ...savedCardColors(extra),
       dynamicRequirement: extra.dynamicRequirement === true,
       storedDailyTarget: Number.isFinite(dailyTarget) ? dailyTarget : 0,
       showTotal: club.showTotal !== false,
@@ -219,6 +232,32 @@ export async function resolveUmaProfile(umaId) {
   };
 }
 
+const finite = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+/**
+ * Monthly fans, fans since the last daily tally, and yesterday's rank for one uma.moe circle.
+ * `monthly_point` is the club's total at the last daily tally and `live_points` is the total now,
+ * so their difference is what the club gained since yesterday (uma.moe's "Today").
+ * `yesterday_points` can't be used for that: early in a month uma.moe reports it as 0, which made
+ * the gain equal the whole month. When it is 0, `yesterday_rank` is from that empty snapshot
+ * too (a top-20 club showed rank 1047 yesterday), so the rank change is left out.
+ */
+export function clubDailyFigures(circle = {}) {
+  const live = finite(circle.live_points);
+  const tallied = finite(circle.monthly_point);
+  const yesterdayPoints = finite(circle.yesterday_points);
+  const monthlyFans = live ?? tallied;
+  let fansSinceYesterday = null;
+  if (live != null && tallied != null && live >= tallied) fansSinceYesterday = live - tallied;
+  else if (live != null && yesterdayPoints != null && yesterdayPoints > 0 && live >= yesterdayPoints) {
+    fansSinceYesterday = live - yesterdayPoints;
+  }
+  const yesterdayRank = yesterdayPoints != null && yesterdayPoints > 0
+    ? finite(circle.yesterday_rank)
+    : null;
+  return { monthlyFans, fansSinceYesterday, yesterdayRank };
+}
+
 // The leaderboard cron keeps circle data warm; reuse anything it fetched within this window
 // instead of asking uma.moe again, so the dashboard adds almost no requests of its own.
 const DASHBOARD_CIRCLE_MAX_AGE_MS = Math.max(0, Number(process.env.DASHBOARD_CIRCLE_MAX_AGE_MS || 15 * 60 * 1000));
@@ -266,10 +305,7 @@ export async function buildPublicClub(guildId, club) {
   syncGuildClubName(club.circleId, circle.name);
 
   const liveRank = circle.live_rank ?? circle.monthly_rank ?? null;
-  const yesterdayRank = circle.yesterday_rank ?? null;
-  const livePoints = typeof circle.live_points === 'number' ? circle.live_points : null;
-  const yesterdayPoints = typeof circle.yesterday_points === 'number' ? circle.yesterday_points : null;
-  const monthlyFans = livePoints ?? (typeof circle.monthly_point === 'number' ? circle.monthly_point : null);
+  const { fansSinceYesterday, monthlyFans, yesterdayRank } = clubDailyFigures(circle);
   const rankDelta = liveRank != null && yesterdayRank != null ? yesterdayRank - liveRank : null;
 
   await recordManagedRoster(guildId, club.circleId, members.map((member) => ({
@@ -285,8 +321,7 @@ export async function buildPublicClub(guildId, club) {
     rankDelta,
     lastMonthRank: circle.last_month_rank ?? null,
     monthlyFans,
-    fansSinceYesterday:
-      livePoints != null && yesterdayPoints != null ? livePoints - yesterdayPoints : null,
+    fansSinceYesterday,
     rankGrade: club.rankGrade || null,
     sourceUpdatedAt: circle.last_live_update ?? circle.last_updated ?? null,
     members,
