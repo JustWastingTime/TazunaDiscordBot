@@ -25,15 +25,15 @@ describe('image leaderboard rows', () => {
   test('sorts by monthly fans and marks pace against the target so far', () => {
     const rows = img.buildLeaderboardRows(
       [member('1', 'Slow', 1_000_000), member('2', 'Fast', 9_000_000, 500_000), member('3', 'Mid', 5_000_000)],
-      { stats, dailyTarget: 833_333, now: JUNE_7 },
+      { stats, dailyTarget: 833_333, now: JUNE_7, dataAsOf: Date.parse('2026-06-06T15:00:00Z') },
     );
     assert.deepEqual(rows.map((r) => r.name), ['Fast', 'Mid', 'Slow']);
     assert.deepEqual(rows.map((r) => r.rank), [1, 2, 3]);
-    // Expected after 6 days: 4,999,998.
+    // Fans captured at 00:00 JST on the 7th, 5 days into the month: expected 4,166,665.
     assert.equal(rows[0].onPace, true);
     assert.equal(rows[1].onPace, true);
     assert.equal(rows[2].onPace, false);
-    assert.equal(rows[2].behindBy, 3_999_998);
+    assert.equal(rows[2].behindBy, 3_166_665);
     assert.equal(rows[0].avg, 1_500_000);
   });
 

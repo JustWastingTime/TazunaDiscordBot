@@ -24,6 +24,19 @@ export function getEffectiveJstPeriod(now = new Date()) {
   return { year, month };
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Days since the club month began (day 2, 00:00 JST), as a fraction: 1.5 = noon JST on the 3rd.
+// Counting the current day as a whole day overstates how much time members have had right after
+// each reset, which is what made pace and dynamic targets swing every day.
+export function getPeriodElapsedDays(at = new Date()) {
+  const ms = at instanceof Date ? at.getTime() : Number(at);
+  if (!Number.isFinite(ms)) return null;
+  const { year, month } = getEffectiveJstPeriod(new Date(ms));
+  const start = Date.UTC(year, month, 2) - 9 * 60 * 60 * 1000;
+  return Math.max(0, (ms - start) / DAY_MS);
+}
+
 export function pickCurrentMonthRecord(monthly, now = new Date()) {
   if (!Array.isArray(monthly) || monthly.length === 0) return null;
   const { year, month } = getEffectiveJstPeriod(now);

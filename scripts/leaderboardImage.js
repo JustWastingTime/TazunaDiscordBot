@@ -7,7 +7,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { Resvg } from '@resvg/resvg-js';
 import { DATA_DIR } from './dataDir.js';
-import { getCurrentJstDayIndex, getEffectiveJstPeriod } from './dashboardPerformance.js';
+import { getCurrentJstDayIndex, getEffectiveJstPeriod, getPeriodElapsedDays } from './dashboardPerformance.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FONT_REGULAR_PATH = path.resolve(__dirname, '../assets/font/Rubik-Regular.ttf');
@@ -326,12 +326,22 @@ export function trackRankMovement(circleId, rows, dayKey) {
 // ── Data ──────────────────────────────────────────────────────────────────────
 
 /**
+ * Days of the club month to judge pace by. Measured to when uma.moe captured the members' fans
+ * (`dataAsOf`, ms), not to now: fans are snapshots, so counting today as a full day made everyone
+ * look a day behind until the next update, then on pace again right after it.
+ */
+export function paceElapsedDays(now = new Date(), dataAsOf = null) {
+  const nowMs = now.getTime();
+  const at = Number.isFinite(dataAsOf) ? Math.min(dataAsOf, nowMs) : nowMs;
+  return getPeriodElapsedDays(at) ?? 0;
+}
+
+/**
  * Turn active members into table rows. `stats(member)` supplies monthly gain, average days and
  * today's gain so this module does not duplicate clubService's fan maths.
  */
-export function buildLeaderboardRows(members, { stats, dailyTarget = null, now = new Date() }) {
-  const dayIdx = getCurrentJstDayIndex(now);
-  const elapsedDays = Math.max(1, Number(dayIdx) || 1);
+export function buildLeaderboardRows(members, { stats, dailyTarget = null, now = new Date(), dataAsOf = null }) {
+  const elapsedDays = paceElapsedDays(now, dataAsOf);
   const expected = dailyTarget != null ? dailyTarget * elapsedDays : null;
 
   return members
@@ -446,7 +456,7 @@ function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace, 
  * @param {{ circle: object, rows: object[], movement?: Map<string, number>, dailyTarget?: number|null,
  *   targetLabel?: string|null, now?: Date, nameTag?: string|null, tagColor?: string|null }} input
  */
-export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map(), dailyTarget = null, targetLabel = null, now = new Date(), nameTag = null, tagColor = null }) {
+export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map(), dailyTarget = null, targetLabel = null, now = new Date(), dataAsOf = null, nameTag = null, tagColor = null }) {
   const tag = normalizeNameTag(nameTag);
   const tagFill = readableTagColor(tagColor);
   const showPace = dailyTarget != null;
@@ -454,8 +464,7 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
   const perColumn = Math.ceil(slots / 2);
   const tableTop = HEADER_H;
   const height = tableTop + TABLE_HEAD_H + perColumn * ROW_H + FOOTER_H;
-  const dayIdx = getCurrentJstDayIndex(now);
-  const elapsedDays = Math.max(1, Number(dayIdx) || 1);
+  const elapsedDays = paceElapsedDays(now, dataAsOf);
 
   const rank = circle.live_rank ?? circle.monthly_rank;
   const meta = [
