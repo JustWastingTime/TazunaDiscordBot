@@ -18,6 +18,7 @@ import {
 } from 'discord-interactions';
 import { scheduleColors, truncate, buildSupporterEmbed, buildSupporterComponents, buildSupporterEventEmbed, buildSkillEmbed, buildSkillComponents, parseSkillNavCustomId, getColor, getCustomEmoji, parseEmojiForDropdown, buildEventEmbed, buildUmaEmbed, buildUmaComponents, buildRaceEmbed, buildCMEmbed, buildMapEmbed, capitalize, buildResourceEmbed, buildEpithetEmbed, buildEpithetListPayload, EPITHET_PAGINATION_ID_PREFIX, DiscordRequest } from './utils.js';
 import cache, { updateCache } from './githubCache.js';
+import { buildTextFallback, shouldRetryAsText } from './discordFollowup.js';
 import { renderCourseMapPng } from './courseMapRenderer.js';
 import {
   getUpcomingChampionsMeet,
@@ -2852,9 +2853,25 @@ return res.status(400).json({ error: 'unknown interaction type' });
 });
 
 async function sendFollowup(token, payload) {
+  const response = await postFollowup(token, payload);
+  if (response.ok) return response;
+
+  const errText = await response.text().catch(() => '');
+  console.error('Follow-up failed:', response.status, errText);
+  // A refused follow-up leaves "Tazuna is thinking..." up forever, so try once more as plain text.
+  if (!shouldRetryAsText(response.status, payload)) return response;
+  const retry = await postFollowup(token, buildTextFallback(payload));
+  if (!retry.ok) {
+    console.error('Plain-text follow-up failed too:', retry.status, await retry.text().catch(() => ''));
+  }
+  return retry;
+}
+
+async function postFollowup(token, payload) {
   const file = payload.files?.[0];
   const jsonPayload = { ...payload };
   delete jsonPayload.files;
+  delete jsonPayload.textFallback;
 
   let response;
   if (file?.buffer) {
@@ -2871,11 +2888,6 @@ async function sendFollowup(token, payload) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(jsonPayload),
     });
-  }
-
-  if (!response.ok) {
-    const errText = await response.text();
-    console.error('Follow-up failed:', response.status, errText);
   }
 
   return response;
