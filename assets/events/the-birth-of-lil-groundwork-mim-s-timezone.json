@@ -1,0 +1,20 @@
+{
+  "id": "the-birth-of-lil-groundwork-mim-s-timezone",
+  "name": "The Birth of Lil Groundwork (Mim's Timezone)",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-03T07:41:00.000Z",
+  "endsAt": "2026-12-04T07:41:00.000Z",
+  "availability": "guilds",
+  "listing": "board",
+  "guildIds": ["1441129742240710678"],
+  "entries": [
+    { "number": 1, "name": "3rd to 5th December", "ageSex": "", "jockey": "", "odds": 4 },
+    { "number": 2, "name": "6th to 8th December", "ageSex": "", "jockey": "", "odds": 4 },
+    { "number": 3, "name": "9th to 11th December", "ageSex": "", "jockey": "", "odds": 4 },
+    { "number": 4, "name": "12th to 14th December", "ageSex": "", "jockey": "", "odds": 4 },
+    { "number": 5, "name": "15th to 17th December", "ageSex": "", "jockey": "", "odds": 4 },
+    { "number": 6, "name": "18th to 20th December", "ageSex": "", "jockey": "", "odds": 4 },
+    { "number": 7, "name": "21st to 23rd December", "ageSex": "", "jockey": "", "odds": 4 }
+  ]
+}
