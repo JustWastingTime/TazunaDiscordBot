@@ -150,7 +150,7 @@ async function runTenureWarm(guildId, umaIds) {
         if (batch.length >= SAVE_EVERY) await flush();
       } catch (error) {
         // A rate limit or a refused profile endpoint (403) applies to every trainer, not just this one.
-        if (error.rateLimited || error.status === 403) {
+        if (error.rateLimited || error.busy || error.status === 403) {
           stopped = true;
           console.warn(`[tenure] stopped after ${cursor - 1} of ${pending.length}: ${error.message}`);
           break;

@@ -104,10 +104,11 @@ async function getCachedLeaderboardPackage(circleId, guildId = null) {
 
   let pkg;
   try {
-    pkg = await buildLeaderboardPackage(circleId, { guildId });
+    pkg = await buildLeaderboardPackage(circleId, { guildId, priority: 'cron' });
   } catch (error) {
     // A 429 pauses every uma.moe request globally (logged once in fetchUmaJson); just wait it out.
-    if (error.rateLimited) {
+    // A full request queue clears by itself too, so skip this tick without a failure backoff.
+    if (error.rateLimited || error.busy) {
       error.backoff = true;
       throw error;
     }
