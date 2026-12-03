@@ -28,6 +28,8 @@ const DEFAULT_SITE = {
   publicEyebrow: 'Club dashboard',
   tenureNote: 'Months in any registered club count together. uma.moe monthly history is the source, so months before it was tracking are missing.',
   premium: false,
+  // Club name tag players add to their in-game name (e.g. "@BUNS"); colored on image boards.
+  nameTag: '',
   // Empty means "no overrides": resolveFeatures() decides from the premium entitlement.
   // Baked-in false values here would be indistinguishable from a deliberate opt-out.
   features: {},

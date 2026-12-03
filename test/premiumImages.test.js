@@ -55,6 +55,60 @@ describe('image leaderboard rows', () => {
   });
 });
 
+describe('image leaderboard layout', () => {
+  test('a full club is a wide two-column board so Discord\'s preview keeps it readable', () => {
+    const members = Array.from({ length: 30 }, (_, i) => member(String(i + 1), `Trainer ${i + 1}`, 1_000_000 * (30 - i)));
+    const rows = img.buildLeaderboardRows(members, { stats, dailyTarget: 1, now: JUNE_7 });
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, dailyTarget: 1, now: JUNE_7 });
+    const [, w, h] = svg.match(/width="(\d+)" height="(\d+)"/).map(Number);
+    assert.ok(w / h > 1.4, `expected landscape, got ${w}x${h}`);
+    assert.equal((svg.match(/>Trainer</g) || []).length, 2);
+    assert.ok(svg.includes('>30.0M<'));
+  });
+
+  test('full-width symbols in names are drawn as normal ASCII, Japanese kept', () => {
+    assert.equal(img.halfwidthSymbols('ゴルシ＠ウマ！！　Ｔｅｓｔ１２３〜'), 'ゴルシ@ウマ!! Test123~');
+    const rows = img.buildLeaderboardRows([member('1', 'ＫｉｔａＳａｎ！', 10)], { stats, now: JUNE_7 });
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'ＦＡＬＥＮＡ＠' }, rows, now: JUNE_7 });
+    assert.ok(svg.includes('>KitaSan!<'));
+    assert.ok(svg.includes('>FALENA@<'));
+  });
+
+  test('the club tag is colored inside names and counted in the header', () => {
+    const rows = img.buildLeaderboardRows(
+      [member('1', 'Player＠ＢＵＮＳ', 30), member('2', 'Other@buns', 20), member('3', 'NoTag', 10)],
+      { stats, now: JUNE_7 },
+    );
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, now: JUNE_7, nameTag: '@BUNS', tagColor: '#ff7eb6' });
+    assert.ok(svg.includes('Player<tspan fill="#ff7eb6" font-weight="700">@BUNS</tspan>'));
+    assert.ok(svg.includes('Other<tspan fill="#ff7eb6" font-weight="700">@buns</tspan>'));
+    assert.match(svg, />@BUNS<\/tspan> 2\/3</);
+    // Without a tag nothing changes.
+    const plain = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, now: JUNE_7 });
+    assert.ok(!plain.includes('<tspan'));
+  });
+
+  test('a long name keeps its tag and shortens the rest', () => {
+    const segs = img.nameSegments('Matikanefukukitaru@BUNS', '@BUNS', 250);
+    assert.ok(segs.reduce((w, seg) => w + img.textWidth(seg.text, 28, seg.tag), 0) <= 250);
+    assert.deepEqual(segs.map((s) => s.tag), [false, true]);
+    assert.equal(segs[1].text, '@BUNS');
+    assert.ok(segs[0].text.endsWith('…'));
+  });
+
+  test('dark club colors are lightened to stay readable', () => {
+    assert.notEqual(img.readableTagColor('#1a0f33'), '#1a0f33');
+    assert.equal(img.readableTagColor('#ff7eb6'), '#ff7eb6');
+  });
+
+  test('short() keeps table numbers narrow', () => {
+    assert.equal(img.short(52_000_000), '52.0M');
+    assert.equal(img.short(975_000), '975K');
+    assert.equal(img.short(9_640), '9.6K');
+    assert.equal(img.short(-1_080_000), '-1.1M');
+  });
+});
+
 describe('rank movement', () => {
   const rowsFor = (order) => order.map((viewerId, i) => ({ viewerId, rank: i + 1 }));
 

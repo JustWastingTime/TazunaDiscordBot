@@ -25,6 +25,7 @@ import {
   updateGuildClubSettings,
 } from './clubDatabase.js';
 import { postLeaderboardToChannel, refreshAutoLeaderboard } from './leaderboardPosting.js';
+import { normalizeNameTag } from './leaderboardImage.js';
 import {
   addBlacklist,
   addStaffExtra,
@@ -34,6 +35,7 @@ import {
   getMembersCache,
   replaceCachedApplicants,
   getPlanning,
+  getClubSettingsMap,
   getSite,
   listBlacklist,
   listMemberDirectory,
@@ -828,11 +830,18 @@ export function mountDashboard(app) {
           }
           patch.slug = req.body.slug;
         }
+        const tagBefore = getSite(ctx.guildId).nameTag || '';
+        if (req.body.nameTag !== undefined) patch.nameTag = normalizeNameTag(req.body.nameTag);
         const site = await saveSite(ctx.guildId, patch);
+        if ((site.nameTag || '') !== tagBefore && isPremiumGuild(ctx.guildId)) {
+          // The tag is drawn on every club's image board: redraw them all.
+          for (const club of listGuildDashboardClubs(ctx.guildId)) void refreshAutoLeaderboard(ctx.guildId, club.circleId);
+        }
         return res.json({
           theme: site.theme,
           siteName: genericSiteName(site.siteName) ? '' : site.siteName,
           applyWebhookUrl: site.applyWebhookUrl || '',
+          nameTag: site.nameTag || '',
           slug: site.slug || null,
           path: `/g/${site.slug || ctx.guildId}`,
         });
@@ -923,6 +932,7 @@ export function mountDashboard(app) {
         return res.json({ umaId: req.body.umaId, discordId: saved?.discordId || null });
       }
       const circleId = String(req.query.circleId || req.body.circleId || '');
+      const colorBefore = getClubSettingsMap(ctx.guildId)[circleId]?.cardColor || null;
       const settings = await upsertClubSettings(ctx.guildId, circleId, {
         dailyTarget: req.body.dailyTarget,
         severeRatio: req.body.severeRatio,
@@ -934,6 +944,10 @@ export function mountDashboard(app) {
         cardColor2: req.body.cardColor2 || null,
         name: req.body.name,
       });
+      if ((settings.cardColor || null) !== colorBefore && getSite(ctx.guildId).nameTag && isPremiumGuild(ctx.guildId)) {
+        // The club tag on the image board is drawn in the card color.
+        void refreshAutoLeaderboard(ctx.guildId, circleId);
+      }
       res.json({ circleId, ...settings, name: req.body.name });
     } catch (error) {
       jsonError(res, error);

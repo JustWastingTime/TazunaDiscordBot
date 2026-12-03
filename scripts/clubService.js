@@ -2,6 +2,7 @@ import { buildGambleProfileFields } from './eventGambling.js';
 import { getCurrentJstDayIndex, getPeriodElapsedDays, hasTodayAndYesterdayZeroDailyFans } from './dashboardPerformance.js';
 import { buildFestProfileData, syncGuildClubName, getCircleTargetSettings, getGuildClubSettings, getUserLinkByViewerId, isPremiumGuild, setUmaTrainerName } from './clubDatabase.js';
 import { LEADERBOARD_IMAGE_NAME, buildLeaderboardRows, clubDayKey, renderLeaderboardPng, trackRankMovement } from './leaderboardImage.js';
+import { getClubSettingsMap, getSite } from './dashboardStore.js';
 
 const EMPTY_FAN_STATS = {
   dailyFans: [],
@@ -1409,7 +1410,7 @@ export async function buildLeaderboardPackage(circleId, options = {}) {
   // Premium servers get the picture board unless the club picked the text embed.
   if (guildId && isPremiumGuild(guildId) && columnVisibility?.leaderboardFormat !== 'embed') {
     try {
-      image = renderClubLeaderboardImage(circleId, data, targetInfo);
+      image = renderClubLeaderboardImage(circleId, data, targetInfo, new Date(), clubNameTagStyle(guildId, circleId));
     } catch (err) {
       // Never lose the board over a render problem: fall back to the text embed.
       console.error(`Leaderboard image render failed for circle ${circleId}:`, err.message);
@@ -1423,8 +1424,20 @@ export async function buildLeaderboardPackage(circleId, options = {}) {
   };
 }
 
+/** The server's club tag (Staff Settings → Site) and this club's card color, for the image board. */
+function clubNameTagStyle(guildId, circleId) {
+  try {
+    const nameTag = getSite(guildId).nameTag || null;
+    if (!nameTag) return {};
+    const tagColor = getClubSettingsMap(guildId)[String(circleId)]?.cardColor || null;
+    return { nameTag, tagColor };
+  } catch {
+    return {};
+  }
+}
+
 /** Premium image board for one club. Also records today's order for the movement arrows. */
-export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new Date()) {
+export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new Date(), { nameTag = null, tagColor = null } = {}) {
   const members = data?.members || [];
   const cutoff = getActiveCutoffMs(members);
   const active = members.filter((m) => isMemberActive(m, cutoff));
@@ -1447,7 +1460,7 @@ export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new
   });
   const movement = trackRankMovement(circleId, rows, clubDayKey(now));
   const targetLabel = targetInfo?.kind === 'manual' ? 'manual' : (targetInfo?.tierRangeLabel ?? targetInfo?.tierLabel ?? null);
-  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, targetLabel, now, dataAsOf });
+  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, targetLabel, now, dataAsOf, nameTag, tagColor });
   return { buffer, filename: LEADERBOARD_IMAGE_NAME, mime: 'image/png' };
 }
 
