@@ -38,14 +38,15 @@ function getUmaHeaders() {
 //   - at most UMA_REQUESTS_PER_MINUTE requests in any rolling 60 seconds,
 //   - at most UMA_MAX_CONCURRENT at once,
 //   - queued requests start by priority: 'high' (dashboard, staff actions) before 'normal'
-//     (leaderboards, slash commands) before 'low' (background tenure),
+//     (slash commands) before 'cron' (posted leaderboard refreshes) before 'low' (background tenure),
+//     so a person waiting on a command never queues behind the leaderboard loop,
 //   - after a 429, nothing is sent until Retry-After has passed, and everything queued fails fast.
 const UMA_MAX_CONCURRENT = Math.max(1, Number(process.env.UMA_MAX_CONCURRENT || 3));
 const UMA_REQUESTS_PER_MINUTE = Math.max(1, Number(process.env.UMA_REQUESTS_PER_MINUTE || 30));
 const UMA_WINDOW_MS = Math.max(1000, Number(process.env.UMA_WINDOW_MS || 60_000));
 const UMA_DEFAULT_COOLDOWN_MS = 60_000;
-const PRIORITIES = ['high', 'normal', 'low'];
-const umaQueues = { high: [], normal: [], low: [] };
+const PRIORITIES = ['high', 'normal', 'cron', 'low'];
+const umaQueues = { high: [], normal: [], cron: [], low: [] };
 const umaRecentStarts = [];
 let umaActive = 0;
 let umaPumpTimer = null;
@@ -67,6 +68,7 @@ const UMA_HIGH_RESERVE = Math.min(UMA_REQUESTS_PER_MINUTE - 1, Math.max(1, Math.
 const PRIORITY_CAPS = {
   high: UMA_REQUESTS_PER_MINUTE,
   normal: Math.max(1, UMA_REQUESTS_PER_MINUTE - UMA_HIGH_RESERVE),
+  cron: Math.max(1, UMA_REQUESTS_PER_MINUTE - UMA_HIGH_RESERVE),
   low: Math.max(1, Math.floor(UMA_REQUESTS_PER_MINUTE / 2)),
 };
 
@@ -115,9 +117,50 @@ function pumpUmaQueue() {
   }
 }
 
-function acquireUmaSlot(priority) {
+// A queued request gives up after this long instead of waiting without limit: a slash command has
+// 15 minutes to answer, and a request stuck behind a long queue used to leave "thinking..." up forever.
+const UMA_QUEUE_MAX_WAIT_MS = Math.max(1000, Number(process.env.UMA_QUEUE_MAX_WAIT_MS || 90_000));
+const UMA_QUEUE_SLOW_LOG_MS = 10_000;
+
+function queueBusyError(priority, waitedMs) {
+  const stats = getUmaQueueStats();
+  const waiting = Object.values(stats.queued).reduce((sum, n) => sum + n, 0);
+  const error = new Error(
+    `uma.moe is busy right now (${waiting} request(s) waiting). Please try again in a minute.`,
+  );
+  error.busy = true;
+  console.warn(
+    `[uma.moe] ${priority} request gave up after waiting ${Math.round(waitedMs / 1000)}s in the queue: ${JSON.stringify(stats)}`,
+  );
+  return error;
+}
+
+function acquireUmaSlot(priority, url) {
+  const level = PRIORITIES.includes(priority) ? priority : 'normal';
+  const queuedAt = Date.now();
   return new Promise((resolve, reject) => {
-    umaQueues[PRIORITIES.includes(priority) ? priority : 'normal'].push({ resolve, reject });
+    const waiter = {
+      resolve: () => {
+        clearTimeout(waiter.timer);
+        const waited = Date.now() - queuedAt;
+        if (waited >= UMA_QUEUE_SLOW_LOG_MS) {
+          console.warn(`[uma.moe] ${level} request waited ${Math.round(waited / 1000)}s in the queue: ${url}`);
+        }
+        resolve();
+      },
+      reject: (error) => {
+        clearTimeout(waiter.timer);
+        reject(error);
+      },
+    };
+    waiter.timer = setTimeout(() => {
+      const queue = umaQueues[level];
+      const idx = queue.indexOf(waiter);
+      if (idx < 0) return;
+      queue.splice(idx, 1);
+      reject(queueBusyError(level, Date.now() - queuedAt));
+    }, UMA_QUEUE_MAX_WAIT_MS);
+    umaQueues[level].push(waiter);
     pumpUmaQueue();
   });
 }
@@ -143,6 +186,16 @@ function retryAfterMs(res) {
   return Number.isFinite(at) ? Math.max(1000, at - Date.now()) : UMA_DEFAULT_COOLDOWN_MS;
 }
 
+/** Snapshot of the uma.moe request queue, for logging slow commands. */
+export function getUmaQueueStats() {
+  return {
+    active: umaActive,
+    queued: Object.fromEntries(PRIORITIES.map((priority) => [priority, umaQueues[priority].length])),
+    startedLastWindow: recentRequestCount(),
+    rateLimitedForMs: Math.max(0, umaRateLimitedUntil - Date.now()),
+  };
+}
+
 /** True while the bot is backing off after a uma.moe 429. */
 export function isUmaRateLimited() {
   return Date.now() < umaRateLimitedUntil;
@@ -156,7 +209,7 @@ export async function fetchUmaJson(url, options = {}) {
     );
   }
   if (isUmaRateLimited()) throw rateLimitedError();
-  await acquireUmaSlot(options.priority);
+  await acquireUmaSlot(options.priority, url);
   try {
     return await requestUmaJson(url);
   } finally {
@@ -1331,8 +1384,8 @@ export function isTop100Circle(circle) {
 }
 
 export async function buildLeaderboardPackage(circleId, options = {}) {
-  const { guildId = null } = options;
-  const data = await fetchCircleData(circleId);
+  const { guildId = null, priority } = options;
+  const data = await fetchCircleData(circleId, { priority });
   const roster = data?.members || [];
   const cutoff = getActiveCutoffMs(roster);
   if (roster.length && !roster.some((member) => isMemberActive(member, cutoff))) {

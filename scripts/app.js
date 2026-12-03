@@ -18,6 +18,7 @@ import {
 } from 'discord-interactions';
 import { scheduleColors, truncate, buildSupporterEmbed, buildSupporterComponents, buildSupporterEventEmbed, buildSkillEmbed, buildSkillComponents, parseSkillNavCustomId, getColor, getCustomEmoji, parseEmojiForDropdown, buildEventEmbed, buildUmaEmbed, buildUmaComponents, buildRaceEmbed, buildCMEmbed, buildMapEmbed, capitalize, buildResourceEmbed, buildEpithetEmbed, buildEpithetListPayload, EPITHET_PAGINATION_ID_PREFIX, DiscordRequest } from './utils.js';
 import cache, { updateCache } from './githubCache.js';
+import { buildTextFallback, shouldRetryAsText } from './discordFollowup.js';
 import { renderCourseMapPng } from './courseMapRenderer.js';
 import {
   getUpcomingChampionsMeet,
@@ -55,7 +56,9 @@ import {
   runClubSettingsComponentAction,
   runClubSettingsModalSubmit,
 } from './clubSettingsUi.js';
-import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, isMemberActive, loadClubReportInput } from './clubService.js';
+import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
+
+const CLUB_SLOW_REPLY_MS = Math.max(5000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { isPremiumGuild, listMonthlyReportTargets } from './clubDatabase.js';
 import { sendChannelMessage } from './quizDiscord.js';
@@ -1857,6 +1860,16 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           data: clubResult.ephemeral ? { flags: InteractionResponseFlags.EPHEMERAL } : undefined,
         });
         (async () => {
+          // If the reply is slow, say so instead of leaving "thinking..." up, and log where it waits.
+          const slowTimer = setTimeout(() => {
+            console.warn(
+              `[slow] /${name} in guild ${req.body.guild_id ?? 'DM'} still running after ${CLUB_SLOW_REPLY_MS / 1000}s; `
+                + `uma.moe queue ${JSON.stringify(getUmaQueueStats())}`,
+            );
+            sendFollowup(token, {
+              content: '⏳ Still waiting on uma.moe. The answer will show up here when it arrives.',
+            }).catch(() => {});
+          }, CLUB_SLOW_REPLY_MS);
           try {
             await clubResult.run((payload) => sendFollowup(token, payload));
           } catch (err) {
@@ -1869,6 +1882,8 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
             } catch (followupErr) {
               console.error(`${name} follow-up failed:`, followupErr);
             }
+          } finally {
+            clearTimeout(slowTimer);
           }
         })();
         return;
@@ -2852,9 +2867,25 @@ return res.status(400).json({ error: 'unknown interaction type' });
 });
 
 async function sendFollowup(token, payload) {
+  const response = await postFollowup(token, payload);
+  if (response.ok) return response;
+
+  const errText = await response.text().catch(() => '');
+  console.error('Follow-up failed:', response.status, errText);
+  // A refused follow-up leaves "Tazuna is thinking..." up forever, so try once more as plain text.
+  if (!shouldRetryAsText(response.status, payload)) return response;
+  const retry = await postFollowup(token, buildTextFallback(payload));
+  if (!retry.ok) {
+    console.error('Plain-text follow-up failed too:', retry.status, await retry.text().catch(() => ''));
+  }
+  return retry;
+}
+
+async function postFollowup(token, payload) {
   const file = payload.files?.[0];
   const jsonPayload = { ...payload };
   delete jsonPayload.files;
+  delete jsonPayload.textFallback;
 
   let response;
   if (file?.buffer) {
@@ -2871,11 +2902,6 @@ async function sendFollowup(token, payload) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(jsonPayload),
     });
-  }
-
-  if (!response.ok) {
-    const errText = await response.text();
-    console.error('Follow-up failed:', response.status, errText);
   }
 
   return response;

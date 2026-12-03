@@ -599,7 +599,7 @@ export async function handleLeaderboard(req) {
           if (matches.length === 1) {
             const pkg = await buildLeaderboardPackage(matches[0].circleId, { guildId });
             const { content: _unused, ...payload } = leaderboardMessagePayload(pkg);
-            await sendFollowup(payload);
+            await sendFollowup({ ...payload, textFallback: pkg.embed });
             return;
           }
 
@@ -623,7 +623,7 @@ export async function handleLeaderboard(req) {
 
         const pkg = await buildLeaderboardPackage(link.circleId, { guildId });
         const { content: _unused, ...payload } = leaderboardMessagePayload(pkg);
-        await sendFollowup(payload);
+        await sendFollowup({ ...payload, textFallback: pkg.embed });
       } catch (err) {
         console.error('leaderboard failed:', err);
         await sendFollowup({ content: `❌ Failed: ${err.message}` });
