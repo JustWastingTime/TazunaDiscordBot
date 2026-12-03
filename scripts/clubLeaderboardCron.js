@@ -26,6 +26,11 @@ const FAILURE_BACKOFF_MAX_MS = 15 * 60 * 1000;
 let tickInFlight = false;
 let tickStartedAt = 0;
 const TICK_STUCK_MS = 10 * 60 * 1000;
+// uma.moe allows the bot ~30 requests a minute in total, shared with slash commands and the
+// dashboard. The loop used to request every stale club at once (60+ at :15 each hour), which
+// queued commands behind it for minutes. Now it starts at most this many fetches per tick and
+// leaves the rest for the next one, most overdue first.
+const FETCHES_PER_TICK = Math.max(1, Number(process.env.LEADERBOARD_FETCHES_PER_TICK || 12));
 
 /** `image` marks a premium image board, so switching plans forces one edit. */
 export function hashLeaderboardContent(embed, { image = false } = {}) {
@@ -80,27 +85,37 @@ function lastHourlySlotMs(now) {
  * Re-fetch a circle only as often as its board can change, to stay inside uma.moe's rate limit:
  * top-100 clubs every few minutes, ranks 101-10000 once per hourly slot, the rest twice an hour.
  */
-function isPackageFresh(cached, now) {
+function isPackageFresh(cached, now, entry = null) {
   const age = now - cached.fetchedAt;
-  if (cached.isTop100) return age < CIRCLE_CACHE_TTL_MS;
+  if (cached.isTop100) {
+    // A top-100 board only changes when it is due, so there is nothing to fetch before then.
+    if (entry && !isDueForTop100(entry, now, getTop100IntervalMs(entry.guildId))) return true;
+    return age < CIRCLE_CACHE_TTL_MS;
+  }
   if (isHourlyRankBandCircle(cached.data?.circle)) return cached.fetchedAt >= lastHourlySlotMs(now);
   return age < NON_TOP100_CACHE_TTL_MS;
 }
 
-async function getCachedLeaderboardPackage(circleId, guildId = null) {
-  const key = leaderboardCacheKey(guildId, circleId);
-  const cached = circleCache.get(key);
-  const now = Date.now();
-  if (cached && isPackageFresh(cached, now)) {
-    return cached;
-  }
+/** 'fresh' (use the cache), 'backoff' (failing, skip for now) or 'fetch'. */
+function packageState(pair, now) {
+  const cached = circleCache.get(pair.cacheKey);
+  if (cached && isPackageFresh(cached, now, pair.entry)) return 'fresh';
+  const failure = fetchFailures.get(pair.cacheKey);
+  if (failure && now < failure.retryAt) return 'backoff';
+  return 'fetch';
+}
 
+/** Never fetched first, then the oldest copy. */
+function fetchOrder(a, b) {
+  const fa = circleCache.get(a.cacheKey)?.fetchedAt ?? 0;
+  const fb = circleCache.get(b.cacheKey)?.fetchedAt ?? 0;
+  return fa - fb;
+}
+
+async function fetchLeaderboardPackage(circleId, guildId = null) {
+  const key = leaderboardCacheKey(guildId, circleId);
+  const now = Date.now();
   const failure = fetchFailures.get(key);
-  if (failure && now < failure.retryAt) {
-    const skipped = new Error(`skipped after ${failure.count} failure(s): ${failure.message}`);
-    skipped.backoff = true;
-    throw skipped;
-  }
 
   let pkg;
   try {
@@ -143,16 +158,11 @@ function isHourlyRankBandCircle(circle) {
   return rank != null && rank >= HOURLY_RANK_MIN && rank <= HOURLY_RANK_MAX;
 }
 
-function getUtcHourKey(tsMs) {
-  const d = new Date(tsMs);
-  return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}-${d.getUTCHours()}`;
-}
-
 function isDueForHourlyRankBand(entry, now) {
-  const minute = new Date(now).getUTCMinutes();
-  if (minute !== HOURLY_UPDATE_MINUTE_UTC) return false;
+  // Due once per hourly slot (from :15 UTC). This used to be :15 only, so a board whose fetch
+  // finished at :16 or later was skipped for the whole hour.
   if (!entry.lastUpdatedAt) return true;
-  return getUtcHourKey(entry.lastUpdatedAt) !== getUtcHourKey(now);
+  return entry.lastUpdatedAt < lastHourlySlotMs(now);
 }
 
 function isDueForNonTop100(entry, now, pkg) {
@@ -272,14 +282,27 @@ export async function runLeaderboardTick() {
       guildId: String(entry.guildId),
       circleId: String(entry.circleId),
       cacheKey: leaderboardCacheKey(entry.guildId, entry.circleId),
+      entry,
     }));
     const uniquePairs = [...new Map(channelPairs.map((pair) => [pair.cacheKey, pair])).values()];
     const packagesByCircle = new Map();
 
+    const toFetch = [];
+    for (const pair of uniquePairs) {
+      const state = packageState(pair, now);
+      if (state === 'fresh') packagesByCircle.set(pair.cacheKey, circleCache.get(pair.cacheKey));
+      else if (state === 'fetch') toFetch.push(pair);
+    }
+    toFetch.sort(fetchOrder);
+    const thisTick = toFetch.slice(0, FETCHES_PER_TICK);
+    if (toFetch.length > thisTick.length) {
+      console.log(`[leaderboard] fetching ${thisTick.length} of ${toFetch.length} stale club(s) this tick; the rest follow.`);
+    }
+
     await Promise.all(
-      uniquePairs.map(async ({ guildId, circleId, cacheKey }) => {
+      thisTick.map(async ({ guildId, circleId, cacheKey }) => {
         try {
-          const pkg = await getCachedLeaderboardPackage(circleId, guildId);
+          const pkg = await fetchLeaderboardPackage(circleId, guildId);
           packagesByCircle.set(cacheKey, pkg);
         } catch (err) {
           if (!err.backoff) console.error(`Leaderboard fetch failed for circle ${circleId}:`, err.message);

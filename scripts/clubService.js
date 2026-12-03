@@ -68,7 +68,8 @@ const UMA_HIGH_RESERVE = Math.min(UMA_REQUESTS_PER_MINUTE - 1, Math.max(1, Math.
 const PRIORITY_CAPS = {
   high: UMA_REQUESTS_PER_MINUTE,
   normal: Math.max(1, UMA_REQUESTS_PER_MINUTE - UMA_HIGH_RESERVE),
-  cron: Math.max(1, UMA_REQUESTS_PER_MINUTE - UMA_HIGH_RESERVE),
+  // The leaderboard loop also leaves room for slash commands, so a command never waits for the window.
+  cron: Math.max(1, UMA_REQUESTS_PER_MINUTE - 2 * UMA_HIGH_RESERVE),
   low: Math.max(1, Math.floor(UMA_REQUESTS_PER_MINUTE / 2)),
 };
 
@@ -426,46 +427,35 @@ export function pickBestProfileMatch(matches) {
   )[0];
 }
 
+/**
+ * Find the trainer in their own club. Clubs are tried in order (the club uma.moe lists on their
+ * profile first, then the one saved at /register) and the first one that has them wins, so a
+ * profile costs one club lookup, not one per club registered in the server.
+ */
 export async function resolveProfileCircleMember(viewerId, candidateCircleIds) {
   const target = String(viewerId);
-  const uniqueIds = [...new Set(candidateCircleIds.map(String).filter(Boolean))];
-  const matches = [];
-
-  await Promise.all(
-    uniqueIds.map(async (circleId) => {
-      try {
-        const circleData = await fetchCircleData(circleId);
-        const member = (circleData.members || []).find(
-          (m) => String(m.viewer_id) === target,
-        );
-        if (!member) return;
-        matches.push({
-          circleId,
-          circle: circleData.circle,
-          members: circleData.members || [],
-          member,
-        });
-      } catch (err) {
-        console.warn(`Could not load circle ${circleId} for profile:`, err.message);
+  const uniqueIds = [...new Set(candidateCircleIds.filter((id) => id != null && id !== '').map(String))];
+  for (const circleId of uniqueIds) {
+    try {
+      const circleData = await fetchCircleData(circleId);
+      const member = (circleData.members || []).find((m) => String(m.viewer_id) === target);
+      if (member) {
+        return { circleId, circle: circleData.circle, members: circleData.members || [], member };
       }
-    }),
-  );
-
-  return pickBestProfileMatch(matches);
+    } catch (err) {
+      console.warn(`Could not load circle ${circleId} for profile:`, err.message);
+    }
+  }
+  return null;
 }
 
 export async function buildProfileEmbedForViewerId(viewerId, options = {}) {
-  const { circleIdHint = null, festa = null, searchCircleIds = [] } = options;
+  const { circleIdHint = null, festa = null } = options;
   const festaData = festa ?? buildFestProfileData(getUserLinkByViewerId(viewerId));
   const profile = await fetchUserProfile(viewerId);
 
-  const candidateCircleIds = [
-    profile.circleId,
-    circleIdHint,
-    ...searchCircleIds,
-  ];
-
-  const resolved = await resolveProfileCircleMember(viewerId, candidateCircleIds);
+  // Only the trainer's own club: the server they run /profile in has nothing to do with it.
+  const resolved = await resolveProfileCircleMember(viewerId, [profile.circleId, circleIdHint]);
 
   let circle = profile.circle;
   let member = profile.member;
@@ -477,16 +467,6 @@ export async function buildProfileEmbedForViewerId(viewerId, options = {}) {
     members = resolved.members;
     member = resolved.member;
     resolvedCircleId = resolved.circleId;
-  } else if (resolvedCircleId) {
-    try {
-      const circleData = await fetchCircleData(resolvedCircleId);
-      circle = circleData.circle ?? circle;
-      members = circleData.members || [];
-      const fromCircle = members.find((m) => String(m.viewer_id) === String(viewerId));
-      if (fromCircle) member = fromCircle;
-    } catch (err) {
-      console.warn(`Could not refresh circle ${resolvedCircleId} for profile:`, err.message);
-    }
   }
 
   if (!member) {
