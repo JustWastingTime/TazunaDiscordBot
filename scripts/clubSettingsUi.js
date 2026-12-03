@@ -250,7 +250,7 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
     if (threshold) {
       targetInfo = {
         tierRangeLabel: formatTierRankRange(threshold),
-        dailyTarget: computeMemberDailyTarget(threshold.clubFansPerDay),
+        dailyTarget: computeMemberDailyTarget(threshold),
       };
     }
   }

@@ -75,7 +75,7 @@ export async function applyDynamicDailyTargets(clubs) {
       if (!club.dynamicRequirement) return club;
       const tierName = RANK_GRADE_TO_TIER[String(club.rankGrade || '').toLowerCase()];
       const threshold = tierName ? findRankThreshold(tiers, tierName) : null;
-      const live = threshold ? computeMemberDailyTarget(threshold.clubFansPerDay) : null;
+      const live = threshold ? computeMemberDailyTarget(threshold) : null;
       const dailyTarget = live != null && live > 0
         ? Math.max(1, Math.round(live))
         : club.storedDailyTarget;
@@ -100,7 +100,7 @@ async function thresholdDailyTarget(grade) {
   if (!tierName) return null;
   const tiers = await getRankThresholds();
   const threshold = findRankThreshold(tiers, tierName);
-  const live = threshold ? computeMemberDailyTarget(threshold.clubFansPerDay) : null;
+  const live = threshold ? computeMemberDailyTarget(threshold) : null;
   return live != null && live > 0 ? Math.max(1, Math.round(live)) : null;
 }
 
