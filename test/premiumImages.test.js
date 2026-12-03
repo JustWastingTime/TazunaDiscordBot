@@ -66,6 +66,14 @@ describe('image leaderboard layout', () => {
     assert.ok(svg.includes('>30.0M<'));
   });
 
+  test('full-width symbols in names are drawn as normal ASCII, Japanese kept', () => {
+    assert.equal(img.halfwidthSymbols('ゴルシ＠ウマ！！　Ｔｅｓｔ１２３〜'), 'ゴルシ@ウマ!! Test123~');
+    const rows = img.buildLeaderboardRows([member('1', 'ＫｉｔａＳａｎ！', 10)], { stats, now: JUNE_7 });
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'ＦＡＬＥＮＡ＠' }, rows, now: JUNE_7 });
+    assert.ok(svg.includes('>KitaSan!<'));
+    assert.ok(svg.includes('>FALENA@<'));
+  });
+
   test('short() keeps table numbers narrow', () => {
     assert.equal(img.short(52_000_000), '52.0M');
     assert.equal(img.short(975_000), '975K');

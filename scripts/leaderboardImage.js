@@ -13,7 +13,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FONT_REGULAR_PATH = path.resolve(__dirname, '../assets/font/Rubik-Regular.ttf');
 const FONT_BOLD_PATH = path.resolve(__dirname, '../assets/font/Rubik-Bold.ttf');
 // Rubik has no Japanese/Chinese/Korean glyphs. Trainer and club names often do, so we let
-// resvg fall back to Noto CJK when the host has it (apt install fonts-noto-cjk).
+// resvg fall back to Noto CJK when the host has it (apt install fonts-noto-cjk). We load the
+// sans files by name: given the whole folder, resvg picks Noto Serif CJK for the fallback,
+// which looks out of place next to Rubik.
 const CJK_FONT_DIRS = ['/usr/share/fonts/opentype/noto', '/usr/share/fonts/truetype/noto', '/usr/share/fonts/noto-cjk']
   .filter((dir) => {
     try {
@@ -22,6 +24,30 @@ const CJK_FONT_DIRS = ['/usr/share/fonts/opentype/noto', '/usr/share/fonts/truet
       return false;
     }
   });
+const FALLBACK_FONT_FILES = CJK_FONT_DIRS.flatMap((dir) => {
+  try {
+    return fs.readdirSync(dir)
+      .filter((file) => /^Noto(SansCJK|SansJP|ColorEmoji)/i.test(file))
+      // Regular first: resvg's glyph fallback tends to take the first face it finds.
+      .sort((a, b) => Number(/bold/i.test(a)) - Number(/bold/i.test(b)))
+      .map((file) => path.join(dir, file));
+  } catch {
+    return [];
+  }
+});
+const HAS_SANS_CJK = FALLBACK_FONT_FILES.some((file) => /Noto(SansCJK|SansJP)/i.test(file));
+
+/** resvg font options shared by the premium images (leaderboard, monthly report). */
+export function premiumImageFontOptions() {
+  return {
+    fontFiles: [FONT_REGULAR_PATH, FONT_BOLD_PATH, ...(HAS_SANS_CJK ? FALLBACK_FONT_FILES : [])],
+    // No sans CJK installed: fall back to whatever Noto the host has rather than blank names.
+    fontDirs: HAS_SANS_CJK ? [] : CJK_FONT_DIRS,
+    loadSystemFonts: false,
+    defaultFontFamily: 'Rubik',
+    sansSerifFamily: 'Rubik',
+  };
+}
 
 const RANK_HISTORY_PATH = path.join(DATA_DIR, 'leaderboard-rank-history.json');
 export const CLUB_SIZE = 30;
@@ -111,8 +137,20 @@ function displayWidth(text) {
   return w;
 }
 
+/**
+ * In-game names often use full-width symbols (＠ ！ ＃ ～ and full-width letters/digits). Only the
+ * CJK fallback font has those glyphs, so they render wide and in a different face. Draw them as
+ * their normal ASCII forms instead; real Japanese characters are left alone.
+ */
+export function halfwidthSymbols(text) {
+  return String(text ?? '')
+    .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/\u3000/g, ' ')
+    .replace(/[\u301C\uFF5E]/g, '~');
+}
+
 function truncate(text, maxWidth) {
-  const name = String(text || 'Unknown').trim() || 'Unknown';
+  const name = halfwidthSymbols(text).trim() || 'Unknown';
   if (displayWidth(name) <= maxWidth) return name;
   let out = '';
   for (const ch of name) {
@@ -345,13 +383,7 @@ export function renderLeaderboardPng(input, { scale = 2 } = {}) {
   const svg = buildLeaderboardSvg(input);
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'zoom', value: scale },
-    font: {
-      fontFiles: [FONT_REGULAR_PATH, FONT_BOLD_PATH],
-      fontDirs: CJK_FONT_DIRS,
-      loadSystemFonts: false,
-      defaultFontFamily: 'Rubik',
-      sansSerifFamily: 'Rubik',
-    },
+    font: premiumImageFontOptions(),
   });
   return resvg.render().asPng();
 }

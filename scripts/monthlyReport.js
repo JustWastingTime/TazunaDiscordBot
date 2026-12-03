@@ -6,23 +6,10 @@
 // month that just ended.
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { Resvg } from '@resvg/resvg-js';
 import { DATA_DIR } from './dataDir.js';
 import { getEffectiveJstPeriod, getCurrentJstDayIndex } from './dashboardPerformance.js';
-import { compact } from './leaderboardImage.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FONT_REGULAR_PATH = path.resolve(__dirname, '../assets/font/Rubik-Regular.ttf');
-const FONT_BOLD_PATH = path.resolve(__dirname, '../assets/font/Rubik-Bold.ttf');
-const CJK_FONT_DIRS = ['/usr/share/fonts/opentype/noto', '/usr/share/fonts/truetype/noto', '/usr/share/fonts/noto-cjk']
-  .filter((dir) => {
-    try {
-      return fs.statSync(dir).isDirectory();
-    } catch {
-      return false;
-    }
-  });
+import { compact, halfwidthSymbols, premiumImageFontOptions } from './leaderboardImage.js';
 
 const REPORTS_PATH = path.join(DATA_DIR, 'monthly-reports.json');
 export const REPORT_FILENAME = 'monthly-report.png';
@@ -151,7 +138,7 @@ function esc(value) {
 }
 
 function clip(text, max) {
-  const chars = [...String(text || '')];
+  const chars = [...halfwidthSymbols(text || '')];
   return chars.length > max ? `${chars.slice(0, max - 1).join('')}…` : chars.join('');
 }
 
@@ -267,13 +254,7 @@ export function buildMonthlyReportSvg(report, periodLabel) {
 export function renderMonthlyReportPng(report, periodLabel, { scale = 2 } = {}) {
   const resvg = new Resvg(buildMonthlyReportSvg(report, periodLabel), {
     fitTo: { mode: 'zoom', value: scale },
-    font: {
-      fontFiles: [FONT_REGULAR_PATH, FONT_BOLD_PATH],
-      fontDirs: CJK_FONT_DIRS,
-      loadSystemFonts: false,
-      defaultFontFamily: 'Rubik',
-      sansSerifFamily: 'Rubik',
-    },
+    font: premiumImageFontOptions(),
   });
   return resvg.render().asPng();
 }
