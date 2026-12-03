@@ -345,16 +345,52 @@ function baseSkillCategory(category) {
   return key;
 }
 
-// Returns Color for the Skills Embed. Golden, rainbow, and evolved variants use the base category color.
+function isEvoSkillCategory(category) {
+  const key = String(category ?? "").toLowerCase();
+  return key.startsWith("evo") && key.length > 3;
+}
+
+// Returns Color for the Skills Embed. Evolved skills are always pink; golden and
+// rainbow variants use the base category color.
 export function getSkillColor(str)
 {
+  if (isEvoSkillCategory(str)) return getColor('pink');
   const colorName = SKILL_CATEGORY_COLORS[baseSkillCategory(str)];
   return colorName ? getColor(colorName) : undefined;
+}
+
+// Evolved variants of the category icons (GameTora icon ids ending in 6).
+const EVO_SKILL_ICON_IDS = {
+  speed: 10016,
+  stamina: 10026,
+  power: 10036,
+  guts: 10046,
+  gate: 10056,
+  super7: 10066,
+  velocity: 20016,
+  recovery: 20026,
+  accel: 20046,
+  flow: 20056,
+  focus: 20066,
+  vision: 20096,
+  velocitydebuff: 30016,
+  acceldebuff: 30026,
+  recoverydebuff: 30056,
+  visiondebuff: 30076,
+};
+
+export function getEvoSkillThumbnail(category) {
+  if (!isEvoSkillCategory(category)) return undefined;
+  const id = EVO_SKILL_ICON_IDS[baseSkillCategory(category)];
+  return id ? `https://media.gametora.com/umamusume/skills/icon/${id}.png` : undefined;
 }
 
 // Get Gametora's thumbnail for the skill
 export function getSkillThumbnail(str)
 {
+  const evoIcon = getEvoSkillThumbnail(str);
+  if (evoIcon) return evoIcon;
+
   if (str === 'speed')
   {
     return 'https://gametora.com/images/umamusume/skill_icons/utx_ico_skill_10011.png';
@@ -601,7 +637,9 @@ export function formatCardSkill(skillName, skillsJSON)
     return `${skillCategoryEmotes.default} ${skillName}`; // fallback
   }
 
-  const emote = skillCategoryEmotes[skill.category] || skillCategoryEmotes.default;
+  const emote = skillCategoryEmotes[skill.category]
+    || skillCategoryEmotes[baseSkillCategory(skill.category)]
+    || skillCategoryEmotes.default;
   return `${emote} ${skillName}`;
 }
 
