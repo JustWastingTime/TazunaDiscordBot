@@ -55,6 +55,25 @@ describe('image leaderboard rows', () => {
   });
 });
 
+describe('image leaderboard layout', () => {
+  test('a full club is a wide two-column board so Discord\'s preview keeps it readable', () => {
+    const members = Array.from({ length: 30 }, (_, i) => member(String(i + 1), `Trainer ${i + 1}`, 1_000_000 * (30 - i)));
+    const rows = img.buildLeaderboardRows(members, { stats, dailyTarget: 1, now: JUNE_7 });
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, dailyTarget: 1, now: JUNE_7 });
+    const [, w, h] = svg.match(/width="(\d+)" height="(\d+)"/).map(Number);
+    assert.ok(w / h > 1.4, `expected landscape, got ${w}x${h}`);
+    assert.equal((svg.match(/>Trainer</g) || []).length, 2);
+    assert.ok(svg.includes('>30.0M<'));
+  });
+
+  test('short() keeps table numbers narrow', () => {
+    assert.equal(img.short(52_000_000), '52.0M');
+    assert.equal(img.short(975_000), '975K');
+    assert.equal(img.short(9_640), '9.6K');
+    assert.equal(img.short(-1_080_000), '-1.1M');
+  });
+});
+
 describe('rank movement', () => {
   const rowsFor = (order) => order.map((viewerId, i) => ({ viewerId, rank: i + 1 }));
 
