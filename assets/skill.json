@@ -24229,6 +24229,46 @@
             ]
         }
     },
+    {   "skill_name": "Ding Dong, Boo!", "description": "Moderately increase velocity when dueling. If it's a dirt race, chomp on fiercely to also increase acceleration.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.25 and acceleration by 0.4 for 5.0s.",
+                "inherited": "Increases target speed by 0.05 and acceleration by 0.2 for 3.0s.",
+                "conditions": [
+                    "Dirt",
+                    ">0 Showdowns during the final straight"
+                ]
+            },
+            {
+                "description": "Increases target speed by 0.25 for 5.0s.",
+                "inherited": "Increases target speed by 0.05 for 3.0s.",
+                "conditions": [
+                    ">0 Showdowns during the final straight"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "ding dong boo",
+            "shinko windy original"
+        ],
+        "horse": "Shinko Windy (Original)",
+        "gametora_id": "100431",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
     {   "skill_name": "Victory belongs to me—Strelitzia! ☆", "description": "If positioned toward the back and racing calmly until the start of the final corner, when there are 300m remaining, cast a magic spell to increase velocity continuously.",
         "effect": [
             {
