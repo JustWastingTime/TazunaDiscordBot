@@ -3611,7 +3611,7 @@
             }
         ]
     },
-    {   "id": "10088 Mejiro Ramonu",
+    {   "id": "10088 Mejiro Ramonu", "_event": "done",
         "card_name": "Tracen Academy",
         "character_name": "Mejiro Ramonu",
         "unique": "-",
@@ -3632,7 +3632,7 @@
             "Mile Corners",
             "Medium Straightaways",
             "All I've Got",
-            "Sterady Gait",
+            "Steady Gait",
             "Graceful Gait"
         ],
         "event_skills": [
@@ -3644,9 +3644,83 @@
         "category": "wit",
         "aliases": [
             "mejiro ramonu tracen"
+        ],
+        "events": [
+            {
+                "name": "A Single Glance",
+                "type": "event",
+                "results": 
+                [
+                    "Mood +1, Skill points +10, Bond +5",
+                    "Wit +15, Bond +5"
+                ]
+            },
+            {
+                "name": "To Best Serve",
+                "type": "event",
+                "results": 
+                [
+                    "Speed +10, Stamina +5, Bond +5",
+                    "Bond +5, Medium Corners hint +1"
+                ]
+            }
         ]
     },
-    {   "id": "10091 Katsuragi Ace",
+    {   "id": "10089 Jungle Pocket", "_event": "done",
+        "card_name": "Tracen Academy",
+        "character_name": "Jungle Pocket",
+        "unique": "-",
+        "effects": [
+            "Friendship Bonus - 15/16/17/18/20%",
+            "Power Bonus - 0/0/0/0/1",
+            "Initial Friendship Gauge - 15/16/18/20/20",
+            "Race Bonus - 1/2/3/5/5%",
+            "Fan Bonus - 5/6/8/10/10%",
+            "Hint Levels - 1/1/1/2/2",
+            "Hint Frequency - 20/23/26/30/30%",
+            "Specialty Priority - 20/25/30/35/35"
+        ],
+        "support_skills": [
+            "Late Surger Corners",
+            "End Closer Corners",
+            "Early Start",
+            "Take the Chance",
+            "Fearless",
+            "Pedal to the Metal",
+            "Sharp Steps"
+        ],
+        "event_skills": [
+            "Scramble"
+        ],
+        "url": "https://gametora.com/umamusume/supports/10089-jungle-pocket",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_10089.png",
+        "rarity": "r",
+        "category": "speed",
+        "aliases": [
+            "jungle pocket tracen"
+        ],
+        "events": [
+            {
+                "name": "Tokyo Hell-Raiser",
+                "type": "event",
+                "results": 
+                [
+                    "Power +15, Bond +5",
+                    "Energy -10, Speed +15, Stamina +10, Bond +5"
+                ]
+            },
+            {
+                "name": "Just Like Magic",
+                "type": "event",
+                "results": 
+                [
+                    "Stamina +15, Bond +5",
+                    "Bond +5, Scramble hint +1"
+                ]
+            }
+        ]
+    },
+    {   "id": "10091 Katsuragi Ace", "_event": "done",
         "card_name": "Tracen Academy",
         "character_name": "Katsuragi Ace",
         "unique": "-",
@@ -3671,7 +3745,9 @@
             "Steady Gait",
             "Firm Resolve"
         ],
-        "event_skills": [],
+        "event_skills": [
+            "Groundwork"
+        ],
         "url": "https://gametora.com/umamusume/supports/10091-katsuragi-ace",
         "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_10091.png",
         "rarity": "r",
@@ -3679,7 +3755,26 @@
         "aliases": [
             "katsuragi ace tracen"
         ],
-        "events": []
+        "events": [
+            {
+                "name": "Ace vs. Speech",
+                "type": "event",
+                "results": 
+                [
+                    "Mood +2, Bond +5",
+                    "Guts +15, Bond +5"
+                ]
+            },
+            {
+                "name": "Ace vs. Bellyacher",
+                "type": "event",
+                "results": 
+                [
+                    "Energy +15, Bond +5",
+                    "Bond +5, Groundwork hint +1"
+                ]
+            }
+        ]
     },
 
 
@@ -6305,6 +6400,381 @@
                 [
                     "Skill points +30, Bond +5",
                     "Bond +5, Light as a Feather hint +2"
+                ]
+            }
+        ]
+    },
+    {   "id": "20056 Jungle Pocket", "_event": "done",
+        "card_name": "Dead End: Blocking the Path",
+        "character_name": "Jungle Pocket",
+        "unique": "Increases the effectiveness of Friendship Training (10%)\nIncreases skill point gain when training together (1)",
+        "effects": [
+            "Friendship Bonus - 20/21/22/23/25%",
+            "Mood Effect - 0/10/15/20/20%",
+            "Power Bonus - 0/0/0/0/1",
+            "Initial Friendship Gauge - 25/26/27/28/30",
+            "Race Bonus - 1/2/3/5/5%",
+            "Fan Bonus - 5/6/8/10/10%",
+            "Hint Levels - 1/1/1/2/2",
+            "Hint Frequency - 20/23/26/30/30%",
+            "Specialty Priority - 20/25/30/35/35"
+        ],
+        "support_skills": [
+            "Late Surger Corners",
+            "End Closer Corners",
+            "Early Start",
+            "Take the Chance",
+            "Fearless",
+            "Pedal to the Metal",
+            "Sharp Steps"
+        ],
+        "event_skills": [
+            "Eager",
+            "Straightaway Spurt",
+            "Scramble"
+        ],
+        "url": "https://gametora.com/umamusume/supports/20056-jungle-pocket",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_20056.png",
+        "rarity": "sr",
+        "category": "speed",
+        "aliases": [
+            "jungle pocket",
+            "dead end blocking the path"
+        ],
+        "events": [
+            {
+                "name": "Spirited Racing",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +7, Power +7, Bond +5, Eager hint +2"
+                ]
+            },
+            {
+                "name": "To Chase and Be Chased",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +15, Bond +5, Straightaway Spurt hint +3 OR Speed +10, Bond +5, Straightaway Spurt hint +1",
+                    "Energy +20, Mood +1, Bond +5, Heal a negative status effect"
+                ]
+            },
+            {
+                "name": "Tokyo Hell-Raiser",
+                "type": "event",
+                "results": 
+                [
+                    "Power +15, Bond +5",
+                    "Energy -10, Speed +15, Stamina +10, Bond +5"
+                ]
+            },
+            {
+                "name": "Just Like Magic",
+                "type": "event",
+                "results": 
+                [
+                    "Stamina +15, Bond +5",
+                    "Bond +5, Scramble hint +1"
+                ]
+            }
+        ]
+    },
+    {   "id": "20057 Mejiro Dober", "_event": "done",
+        "card_name": "Gentle and Sleek",
+        "character_name": "Mejiro Dober",
+        "unique": "Increases the effectiveness of training performed together (5%)\nIncreases stat gain from races (5%)",
+        "effects": [
+            "Friendship Bonus - 20/21/22/23/25%",
+            "Mood Effect - 30/32/35/37/40%",
+            "Guts Bonus - 0/0/0/0/1",
+            "Training Effectiveness - 0/1/3/5/5%",
+            "Initial Guts - 15/16/18/20/20",
+            "Initial Friendship Gauge - 20/21/22/23/25",
+            "Hint Levels - 2/2/2/2/3",
+            "Hint Frequency - 40/42/45/47/50%",
+            "Specialty Priority - 20/25/30/35/35"
+        ],
+        "support_skills": [
+            "Right-Handed",
+            "Non-Standard Distance",
+            "Medium Corners",
+            "Thunderbolt Step",
+            "Tether",
+            "Take the Chance"
+        ],
+        "event_skills": [
+            "Kyoto Racecourse",
+            "Unyielding Spirit"
+        ],
+        "url": "https://gametora.com/umamusume/supports/20057-mejiro-dober",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_20057.png",
+        "rarity": "sr",
+        "category": "guts",
+        "aliases": [
+            "mejiro dober",
+            "gentle and sleek"
+        ],
+        "events": [
+            {
+                "name": "A Reliable Upperclassman",
+                "type": "chain",
+                "results": 
+                [
+                    "Guts +15, Skill points +10, Bond +5",
+                    "Get \"Practice Perfect\" status"
+                ]
+            },
+            {
+                "name": "Together With Dober",
+                "type": "chain",
+                "results": 
+                [
+                    "Skill points +30, Bond +5, Kyoto Racecourse hint +2"
+                ]
+            },
+            {
+                "name": "Give It a Try",
+                "type": "event",
+                "results": 
+                [
+                    "Energy +15, Bond +5",
+                    "Mood +1, Skill points +15, Bond +5"
+                ]
+            },
+            {
+                "name": "Hope She'll Like It...",
+                "type": "event",
+                "results": 
+                [
+                    "Skill points +45, Bond +5",
+                    "Bond +5, Unyielding Spirit hint +1"
+                ]
+            }
+        ]
+    },
+    {   "id": "20058 Symboli Rudolf", "_event": "done",
+        "card_name": "Your Laugh After School",
+        "character_name": "Symboli Rudolf",
+        "unique": "Increases the effectiveness of Friendship Training (10%)\nIncreases Stamina gain when training together (1)",
+        "effects": [
+            "Friendship Bonus - 15/16/18/20/20%",
+            "Training Effectiveness - 5%",
+            "Initial Stamina - 25/26/27/28/30",
+            "Initial Friendship Gauge - 15/16/18/20/20",
+            "Race Bonus - 0/1/3/5/5%",
+            "Fan Bonus - 0/5/7/10/10%",
+            "Hint Levels - 2",
+            "Hint Frequency - 30/32/35/37/40%",
+            "Specialty Priority - 50/53/57/61/65",
+            "Skill Point Bonus - 0/0/0/0/1"
+        ],
+        "support_skills": [
+            "Subdued Front Runners",
+            "Subdued Pace Chasers",
+            "Subdued Late Surgers",
+            "Subdued End Closers",
+            "Long Straightaways",
+            "Long Corners",
+            "Feature Act",
+            "Scramble"
+        ],
+        "event_skills": [
+            "Corner Recovery",
+            "Right-Handed",
+            "Rainy Days"
+        ],
+        "url": "https://gametora.com/umamusume/supports/20058-symboli-rudolf",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_20058.png",
+        "rarity": "sr",
+        "category": "stamina",
+        "aliases": [
+            "symboli rudolf",
+            "your laugh after school"
+        ],
+        "events": [
+            {
+                "name": "Keeping with the Trends",
+                "type": "chain",
+                "results": 
+                [
+                    "Stamina +10, Bond +5, Will affect the outcome of the 2nd event",
+                    "Wit +10, Bond +5, Will affect the outcome of the 2nd event"
+                ]
+            },
+            {
+                "name": "The Emperor's Little Friend",
+                "type": "chain",
+                "results": 
+                [
+                    "__Chose the 1st option in the 1st event__\nStamina +20, Bond +5, Corner Recovery hint +1\n\n__Chose the 2nd option in the 1st event__\nWit +20, Bond +5, Right-Handed hint +1"
+                ]
+            },
+            {
+                "name": "The Emperor's Encouragement",
+                "type": "event",
+                "results": 
+                [
+                    "Speed +10, Bond +5",
+                    "Energy -10, Skill points +30, Bond +5"
+                ]
+            },
+            {
+                "name": "The Student Council President's Thoughtfulness",
+                "type": "event",
+                "results": 
+                [
+                    "Bond +5, Rainy Days hint +1",
+                    "Stamina +15, Bond +5"
+                ]
+            }
+        ]
+    },
+    {   "id": "20059 Agnes Tachyon", "_event": "done",
+        "card_name": "Ah, Wonderful Saccharinity",
+        "character_name": "Agnes Tachyon",
+        "unique": "Increases Power gain when training together (1)\nIncreases initial Friendship Gauge when beginning a Career playthrough (15)",
+        "effects": [
+            "Friendship Bonus - 25/26/27/28/30%",
+            "Initial Speed - 25/26/27/28/30",
+            "Initial Power - 25/26/27/28/30",
+            "Initial Friendship Gauge - 15/16/18/20/20",
+            "Race Bonus - 1/2/3/5/5%",
+            "Fan Bonus - 5/6/8/10/10%",
+            "Hint Levels - 0/1/1/2/2",
+            "Hint Frequency - 0/20/25/30/30%",
+            "Specialty Priority - 20/25/30/35/35",
+            "Skill Point Bonus - 0/0/0/0/1"
+        ],
+        "support_skills": [
+            "Right-Handed",
+            "Nakayama Racecourse",
+            "Up-Tempo",
+            "Medium Straightaways",
+            "Tether",
+            "Pace Chaser Savvy",
+            "Head-On",
+            "Risky Business",
+            "On the Attack"
+        ],
+        "event_skills": [
+            "Risky Business",
+            "Late Surger Savvy"
+        ],
+        "url": "https://gametora.com/umamusume/supports/20059-agnes-tachyon",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_20059.png",
+        "rarity": "sr",
+        "category": "power",
+        "aliases": [
+            "agnes tachyon",
+            "ah wonderful saccharinity"
+        ],
+        "events": [
+            {
+                "name": "Case Study: Does a Researcher Need Caretakers?",
+                "type": "chain",
+                "results": 
+                [
+                    "Power +10, Bond +5, Risky Business hint +3"
+                ]
+            },
+            {
+                "name": "Conclusion: Sweet-Talking Tachyon",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +40, Power -15, Bond +5",
+                    "Speed -15, Power +40, Bond +5",
+                    "Energy +10"
+                ]
+            },
+            {
+                "name": "The Correlation between Sleep and Efficiency",
+                "type": "event",
+                "results": 
+                [
+                    "Power +5, Wit +5, Bond +5",
+                    "Wit +10, Bond +5"
+                ]
+            },
+            {
+                "name": "Happenstance Introduced Through Intervention",
+                "type": "event",
+                "results": 
+                [
+                    "Bond +5, Late Surger Savvy hint +1",
+                    "Wit +10, Bond +5"
+                ]
+            }
+        ]
+    },
+    {   "id": "20060 Hishi Akebono", "_event": "done",
+        "card_name": "Try a Sweet Swim Ring",
+        "character_name": "Hishi Akebono",
+        "unique": "Increases the effectiveness of training performed together (5%)\nIncreases skill point gain when training together (1)",
+        "effects": [
+            "Friendship Bonus - 15/16/18/20/20%",
+            "Mood Effect - 40/42/45/47/50%",
+            "Power Bonus - 0/0/0/0/1",
+            "Initial Friendship Gauge - 0/10/15/20/20",
+            "Hint Levels - 2/2/2/2/3",
+            "Hint Frequency - 40/42/45/47/50%",
+            "Specialty Priority - 35/38/42/46/50"
+        ],
+        "support_skills": [
+            "Sunny Days",
+            "Corner Acceleration",
+            "Sprinting Gear",
+            "Sprint Corners",
+            "Countermeasure",
+            "Meticulous Measures",
+            "Aspire"
+        ],
+        "event_skills": [
+            "Sprint Straightaways",
+            "Sprinting Gear"
+        ],
+        "url": "https://gametora.com/umamusume/supports/20060-hishi-akebono",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_20060.png",
+        "rarity": "sr",
+        "category": "power",
+        "aliases": [
+            "hishi akebono",
+            "try a sweet swim ring"
+        ],
+        "events": [
+            {
+                "name": "Pro Wrestling Gets a New Fan",
+                "type": "chain",
+                "results": 
+                [
+                    "Energy +10, Power +10, Bond +5"
+                ]
+            },
+            {
+                "name": "Buono Gratitude",
+                "type": "chain",
+                "results": 
+                [
+                    "Power +15, Guts +10, Bond +5, Sprint Straightaways hint +1",
+                    "Energy +20, Skill points +20, Bond +5"
+                ]
+            },
+            {
+                "name": "Eat Up ♪",
+                "type": "event",
+                "results": 
+                [
+                    "Energy +10, Bond +5",
+                    "Energy -5, Power +15, Bond +5"
+                ]
+            },
+            {
+                "name": "Leave It to Me ♪",
+                "type": "event",
+                "results": 
+                [
+                    "Stamina +10, Bond +5",
+                    "Energy -15, Bond +5, Sprinting Gear hint +2"
                 ]
             }
         ]
@@ -14174,7 +14644,7 @@
             }
         ]
     },
-    {   "id": "30134 Mejiro Ramonu", "_event": "partial",
+    {   "id": "30134 Mejiro Ramonu", "_event": "done",
         "card_name": "Radiant",
         "character_name": "Mejiro Ramonu",
         "unique": "Gain Training Effectiveness (4) for every Speed-increasing skill, up to (20) for 5 skills",
@@ -14217,7 +14687,7 @@
         ],
         "events": [
             {
-                "name": "灰簾石の瞳",
+                "name": "Eyes of Tanzanite",
                 "type": "chain",
                 "results": 
                 [
@@ -14227,7 +14697,7 @@
                 ]
             },
             {
-                "name": "水晶越しに覗く",
+                "name": "Through the Crystalline Glass",
                 "type": "chain",
                 "results": 
                 [
@@ -14235,7 +14705,7 @@
                 ]
             },
             {
-                "name": "金剛石を履き潰して",
+                "name": "Diamond-Adorned Turf",
                 "type": "chain",
                 "results": 
                 [
@@ -14243,7 +14713,7 @@
                 ]
             },
             {
-                "name": "一瞥にて",
+                "name": "A Single Glance",
                 "type": "event",
                 "results": 
                 [
@@ -14252,7 +14722,7 @@
                 ]
             },
             {
-                "name": "傅いて",
+                "name": "To Best Serve",
                 "type": "event",
                 "results": 
                 [
@@ -14262,7 +14732,7 @@
             }
         ]
     },
-    {   "id": "30135 Katsuragi Ace", "_event": "partial",
+    {   "id": "30135 Katsuragi Ace", "_event": "done",
         "card_name": "Hold Aloft the Blazing Torch",
         "character_name": "Katsuragi Ace",
         "unique": "Gain Speed Bonus (2) when the bond gauge is at least 80",
@@ -14320,7 +14790,7 @@
                 ]
             },
             {
-                "name": "Through Telepathy",
+                "name": "Kindred Connection",
                 "type": "chain",
                 "results": 
                 [
@@ -14328,7 +14798,7 @@
                 ]
             },
             {
-                "name": "エースVSスピーチ！",
+                "name": "Ace vs. Speech",
                 "type": "event",
                 "results": 
                 [
@@ -14337,7 +14807,7 @@
                 ]
             },
             {
-                "name": "エースVSクレーマー！",
+                "name": "Ace vs. Bellyacher",
                 "type": "event",
                 "results": 
                 [
@@ -14347,7 +14817,7 @@
             }
         ]
     },
-    {   "id": "30136 Symboli Kris S", "_event": "partial",
+    {   "id": "30136 Symboli Kris S", "_event": "done",
         "card_name": "Unyielding Resolve",
         "character_name": "Symboli Kris S",
         "unique": "Gain Guts Bonus (2) when the bond gauge is at least 80",
@@ -14385,7 +14855,7 @@
         ],
         "events": [
             {
-                "name": "トレセン学園の奇妙な日常",
+                "name": "A Strange Day at Tracen Academy",
                 "type": "chain",
                 "results": 
                 [
@@ -14394,7 +14864,7 @@
                 ]
             },
             {
-                "name": "トレセン学園の非日常",
+                "name": "An Unexpected Day at Tracen Academy",
                 "type": "chain",
                 "results": 
                 [
@@ -14402,7 +14872,7 @@
                 ]
             },
             {
-                "name": "ようこそトレセン学園へ",
+                "name": "Welcome to Tracen Academy",
                 "type": "chain",
                 "results": 
                 [
@@ -14425,6 +14895,219 @@
                 [
                     "Stamina +15, Bond +5",
                     "Bond +5, Cloudy Days hint +1"
+                ]
+            }
+        ]
+    },
+    {   "id": "30137 Progenitors and Guides", "_event": "done",
+        "card_name": "Chasing Eternal Glory",
+        "character_name": "Progenitors and Guides",
+        "unique": "Gain Friendship Bonus (10) and Mood Effect (15) when the bond gauge is full\nGain Skill Point Bonus (1) when the bond gauge is full",
+        "effects": [
+            "Friendship Bonus - 15/16/18/20/20%",
+            "Speed Bonus - 1",
+            "Stamina Bonus - 0/1/1/1/1",
+            "Power Bonus - 1",
+            "Training Effectiveness - 0/0/0/5/10%",
+            "Initial Power - 25/27/30/32/35",
+            "Initial Friendship Gauge - 15/16/18/20/20",
+            "Event Recovery - 20/23/26/30/30%",
+            "Event Effectiveness - 15/16/18/20/20%",
+            "Wit Friendship Recovery - 1/1/1/2/2"
+        ],
+        "support_skills": [],
+        "event_skills": [
+            "Ramp Up",
+            "Sprint Corners",
+            "Long Straightaways",
+            "Corner Adept",
+            "Mile Corners",
+            "Medium Corners",
+            "Straightaway Adept",
+            "Uma Stan",
+            "Productive Plan",
+            "Countermeasure",
+            "Deep Breaths",
+            "All I've Got",
+            "Divine Speed",
+            "Triple 7s",
+            "High Speed"
+        ],
+        "url": "https://gametora.com/umamusume/supports/30137-ancestors-guides",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_30137.png",
+        "rarity": "ssr",
+        "category": "group",
+        "aliases": [
+            "progenitors and guides",
+            "chasing eternal glory",
+            "ancestors and guides",
+            "ancestors & guides",
+            "progenitors",
+            "darley arabian progenitors",
+            "godolphin barb progenitors",
+            "byerley turk progenitors",
+            "three goddesses"
+        ],
+        "events": [
+            {
+                "name": "A Journey with Greatness (Darley Arabian)",
+                "type": "date",
+                "results": 
+                [
+                    "Energy +45, Mood +1, Skill points +24, Bond +5, Straightaway Adept hint +1, Uma Stan hint +1"
+                ]
+            },
+            {
+                "name": "Almost like Magic (Godolphin Barb)",
+                "type": "date",
+                "results": 
+                [
+                    "Energy +32, Mood +1, Speed +12, Wit +12, Bond +5, Productive Plan hint +1, Countermeasure hint +1, Heal all negative status effects"
+                ]
+            },
+            {
+                "name": "The Cyclone's Strength (Byerley Turk)",
+                "type": "date",
+                "results": 
+                [
+                    "Maximum Energy +4, Energy +32, Mood +1, Stamina +8, Power +8, Guts +8, Bond +5, Deep Breaths hint +1, All I've Got hint +1"
+                ]
+            },
+            {
+                "name": "From Goddesses to Students",
+                "type": "date",
+                "results": 
+                [
+                    "Energy +45, Mood +1, All stats +9, Bond +5",
+                    "Energy +45, Mood +1, Speed +24, Wit +24, Bond +5",
+                    "Energy +45, Mood +1, Stamina +15, Power +15, Guts +15, Bond +5"
+                ]
+            },
+            {
+                "name": "From Students to You",
+                "type": "date",
+                "results": 
+                [
+                    "Energy +52, Mood +1, All stats +9, Skill points +36, Bond +5, Divine Speed hint +3, Get \"Pure Passion: Progenitors and Guides\" status"
+                ]
+            },
+            {
+                "name": "Running with Mother Nature",
+                "type": "event",
+                "results": 
+                [
+                    "All stats +3, Bond +5",
+                    "Skill points +36, Bond +5"
+                ]
+            },
+            {
+                "name": "Mother Nature's Teachings",
+                "type": "event",
+                "results": 
+                [
+                    "Bond +5, Ramp Up hint +1",
+                    "Energy +19, Bond +5"
+                ]
+            },
+            {
+                "name": "A Goddess's Love, Vast as the Sea",
+                "type": "event",
+                "results": 
+                [
+                    "Speed +9, Wit +9, Bond +5",
+                    "Mood +2, Bond +5"
+                ]
+            },
+            {
+                "name": "A Goddess's Love, Deep Yet Stern",
+                "type": "event",
+                "results": 
+                [
+                    "Bond +5, Sprint Corners hint +1",
+                    "Energy +13, Speed +12, Bond +5"
+                ]
+            },
+            {
+                "name": "Watch Closely, Rookie",
+                "type": "event",
+                "results": 
+                [
+                    "Stamina +6, Power +6, Guts +6, Bond +5",
+                    "Energy +13, Skill points +6, Bond +5"
+                ]
+            },
+            {
+                "name": "Chin Up, Rookie",
+                "type": "event",
+                "results": 
+                [
+                    "Bond +5, Long Straightaways hint +1",
+                    "Power +12, Skill points +18, Bond +5"
+                ]
+            },
+            {
+                "name": "Goddess See, Goddess Do",
+                "type": "event",
+                "results": 
+                [
+                    "All stats +6, Skill points +12, Bond +5, Get \"Pure Passion: Progenitors and Guides\" status, Can start dating"
+                ]
+            },
+            {
+                "name": "The Two I Trust",
+                "type": "event",
+                "results": 
+                [
+                    "Skill points +24, Bond +5, Corner Adept hint +1",
+                    "Speed +12, Wit +12, Bond +5, Mile Corners hint +1",
+                    "Stamina +12, Power +12, Bond +5, Medium Corners hint +1"
+                ]
+            },
+            {
+                "name": "The Goddesses Rest",
+                "type": "special",
+                "condition": "After first training",
+                "results": 
+                [
+                    "Energy +7, All stats +2, Bond +5"
+                ]
+            },
+            {
+                "name": "A Change of Pace with the Goddesses",
+                "type": "special",
+                "condition": "Randomly after training (repeatable)",
+                "results": 
+                [
+                    "Skill points +4/+9, Bond +5, Gain a red fragment, Get \"Pure Passion: Progenitors and Guides\" status (random)",
+                    "Speed +4, Skill points +4 (random), Bond +5, Gain a blue fragment, Get \"Pure Passion: Progenitors and Guides\" status (random)",
+                    "Stamina +4, Skill points +4 (random), Bond +5, Gain a yellow fragment, Get \"Pure Passion: Progenitors and Guides\" status (random)"
+                ]
+            },
+            {
+                "name": "An Endless Story",
+                "type": "special",
+                "condition": "After Finals (bond maxed)",
+                "results": 
+                [
+                    "All stats +12, Skill points +12"
+                ]
+            },
+            {
+                "name": "To You Buds Yet to Bloom",
+                "type": "special",
+                "condition": "After Finals (bond not maxed)",
+                "results": 
+                [
+                    "All stats +8"
+                ]
+            },
+            {
+                "name": "The Goddesses' Day Off",
+                "type": "special",
+                "condition": "Dating before the first New Year's",
+                "results": 
+                [
+                    "Energy +19, Skill points +36, Bond +5, Triple 7s hint +1, High Speed hint +3"
                 ]
             }
         ]
