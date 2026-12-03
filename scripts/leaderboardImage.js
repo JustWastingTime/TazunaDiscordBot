@@ -160,6 +160,110 @@ function truncate(text, maxWidth) {
   return `${out}…`;
 }
 
+// ── Club name tag (e.g. "@BUNS") ──────────────────────────────────────────────
+
+/** A server's name tag as stored: half-width, trimmed, at most 16 characters. Empty = none. */
+export function normalizeNameTag(value) {
+  return [...halfwidthSymbols(value).trim()].slice(0, 16).join('');
+}
+
+/** Where `tag` sits in `name` (case-insensitive), or null. Both are drawn half-width. */
+export function findNameTag(name, tag) {
+  const t = normalizeNameTag(tag);
+  if (!t) return null;
+  const text = halfwidthSymbols(name).trim();
+  const at = text.toLowerCase().indexOf(t.toLowerCase());
+  if (at < 0) return null;
+  return { before: text.slice(0, at), tag: text.slice(at, at + t.length), after: text.slice(at + t.length) };
+}
+
+// Rubik advance widths for printable ASCII (space..~), one char per glyph: (code - 48) * 0.02em.
+// Measured with resvg; lets names be cut by drawn width rather than character count.
+const RUBIK_ADVANCE = {
+  400: "<<CSOVS;AAFO<H<JPEMNONNJPN=>ILIKZQQQRNMRT>PNLXSRPRQOMSQXPPN@J@FUALNLNLCNN<=J<\\NMNNCJDNLXKLIB<BL",
+  700: ";?GRQXU<EEFN>H>MRIQQRPQMRP??JLJNZTSSTPOTU@RQNYTTRTSQPTSZSRQEMEGUDNPNPNFPQ>@M>^POPPGLGPNZMNLG@GL",
+};
+const WIDE_CHAR = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/;
+
+/** Approximate drawn width in px of `text` in Rubik (CJK fallback counted as 1em). */
+export function textWidth(text, size, bold = false) {
+  const table = RUBIK_ADVANCE[bold ? 700 : 400];
+  let em = 0;
+  for (const ch of String(text)) {
+    const code = ch.codePointAt(0);
+    if (code >= 32 && code < 127) em += (table.charCodeAt(code - 32) - 48) * 0.02;
+    else em += WIDE_CHAR.test(ch) ? 1 : 0.6;
+  }
+  return em * size;
+}
+
+function fitWidth(text, maxPx, size, bold) {
+  if (textWidth(text, size, bold) <= maxPx) return text;
+  let out = '';
+  for (const ch of text) {
+    if (textWidth(`${out}${ch}…`, size, bold) > maxPx) break;
+    out += ch;
+  }
+  return out ? `${out}…` : '';
+}
+
+/**
+ * Split a name into drawable pieces that fit `maxPx`, keeping the club tag whole: the rest of
+ * the name is shortened instead. The tag is drawn bold.
+ * @returns {{ text: string, tag: boolean }[]}
+ */
+export function nameSegments(name, tag, maxPx, { size = 28, bold = false } = {}) {
+  const found = findNameTag(name, tag);
+  if (!found) return [{ text: fitWidth(halfwidthSymbols(name).trim() || 'Unknown', maxPx, size, bold), tag: false }];
+  const tagPx = textWidth(found.tag, size, true);
+  if (tagPx >= maxPx) return [{ text: fitWidth(found.tag, maxPx, size, true), tag: true }];
+  let { before, after } = found;
+  const w = (t) => textWidth(t, size, bold);
+  if (w(before) + tagPx + w(after) > maxPx) {
+    // Give the part before the tag (usually the player's name) most of the room.
+    const afterRoom = Math.min(w(after), Math.max(size * 2, (maxPx - tagPx) * 0.3));
+    after = fitWidth(after, afterRoom, size, bold);
+    before = fitWidth(before, maxPx - tagPx - w(after), size, bold);
+  }
+  return [
+    ...(before ? [{ text: before, tag: false }] : []),
+    { text: found.tag, tag: true },
+    ...(after ? [{ text: after, tag: false }] : []),
+  ];
+}
+
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function luminance([r, g, b]) {
+  const lin = (c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/**
+ * The club's card color, lightened until it reads on the dark table (contrast >= 4.5:1).
+ * Falls back to the board's accent when the club has no color.
+ */
+export function readableTagColor(hex) {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return C.accent;
+  const bg = luminance(hexToRgb(C.panel));
+  let mixed = rgb;
+  for (let step = 0; step <= 10; step += 1) {
+    const t = step / 10;
+    mixed = rgb.map((c) => Math.round(c + (255 - c) * t));
+    if ((luminance(mixed) + 0.05) / (bg + 0.05) >= 4.5) break;
+  }
+  return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
 // ── Rank movement (compared with yesterday's final order) ─────────────────────
 
 /** "2026-11|30": club month (which runs from the 2nd JST) and today's day slot in it. */
@@ -293,7 +397,7 @@ function formatJst(iso) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} JST`;
 }
 
-function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace }) {
+function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace, nameTag, tagColor }) {
   const parts = [];
   const height = TABLE_HEAD_H + slots * ROW_H;
   parts.push(`<rect x="${left}" y="${top}" width="${COL_W}" height="${height}" rx="12" fill="${C.panel}"/>`);
@@ -319,8 +423,16 @@ function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace }
     const color = rankColor(row.rank);
     parts.push(`<text x="${left + COL.rank}" y="${y}" fill="${color}" font-size="28" font-weight="700">${row.rank}</text>`);
     parts.push(movementSvg(row.viewerId ? movement.get(row.viewerId) : null, left + COL.move, y));
-    parts.push(`<text x="${left + COL.name}" y="${y}" fill="${row.rank <= 3 ? color : C.text}" font-size="28"${row.rank <= 3 ? ' font-weight="700"' : ''}>${esc(truncate(row.name, 16))}</text>`);
-    parts.push(`<text x="${left + COL.fans}" y="${y}" fill="${C.text}" font-size="28" font-weight="700" text-anchor="end">${short(row.fans)}</text>`);
+    const nameFill = row.rank <= 3 ? color : C.text;
+    const fansText = short(row.fans);
+    const nameRoom = COL.fans - COL.name - textWidth(fansText, 28, true) - 18;
+    const nameText = nameSegments(row.name, nameTag, nameRoom, { bold: row.rank <= 3 })
+      .map((seg) => (seg.tag
+        ? `<tspan fill="${tagColor}" font-weight="700">${esc(seg.text)}</tspan>`
+        : esc(seg.text)))
+      .join('');
+    parts.push(`<text x="${left + COL.name}" y="${y}" fill="${nameFill}" font-size="28"${row.rank <= 3 ? ' font-weight="700"' : ''}>${nameText}</text>`);
+    parts.push(`<text x="${left + COL.fans}" y="${y}" fill="${C.text}" font-size="28" font-weight="700" text-anchor="end">${fansText}</text>`);
     parts.push(`<text x="${left + COL.today}" y="${y}" fill="${row.today > 0 ? C.up : C.faint}" font-size="26" text-anchor="end">${row.today > 0 ? `+${short(row.today)}` : '0'}</text>`);
     if (showPace) parts.push(pacePill(row, left + COL.paceRight, rowTop + ROW_H / 2));
   }
@@ -329,10 +441,14 @@ function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace }
 
 /**
  * Build the SVG for a club leaderboard.
+ * `nameTag` is the server's club tag (e.g. "@BUNS"): drawn in the club's color inside names, with a
+ * count of who wears it in the header, to nudge the rest of the club to add it.
  * @param {{ circle: object, rows: object[], movement?: Map<string, number>, dailyTarget?: number|null,
- *   targetLabel?: string|null, now?: Date }} input
+ *   targetLabel?: string|null, now?: Date, nameTag?: string|null, tagColor?: string|null }} input
  */
-export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map(), dailyTarget = null, targetLabel = null, now = new Date() }) {
+export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map(), dailyTarget = null, targetLabel = null, now = new Date(), nameTag = null, tagColor = null }) {
+  const tag = normalizeNameTag(nameTag);
+  const tagFill = readableTagColor(tagColor);
   const showPace = dailyTarget != null;
   const slots = Math.max(CLUB_SIZE, rows.length);
   const perColumn = Math.ceil(slots / 2);
@@ -358,6 +474,11 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
   parts.push(`<text x="${PAD}" y="80" fill="${C.text}" font-size="54" font-weight="700">${esc(truncate(circle.name || 'Club', 26))}</text>`);
   parts.push(`<text x="${W - PAD}" y="78" fill="${C.text}" font-size="30" font-weight="700" text-anchor="end">${esc(meta)}</text>`);
   parts.push(`<text x="${PAD}" y="126" fill="${showPace ? C.muted : C.faint}" font-size="24">${esc(targetLine)}</text>`);
+  if (tag && rows.length) {
+    const wearing = rows.filter((row) => findNameTag(row.name, tag)).length;
+    parts.push(`<text x="${W - PAD}" y="126" fill="${C.muted}" font-size="24" text-anchor="end">`
+      + `<tspan fill="${tagFill}" font-weight="700">${esc(tag)}</tspan> ${wearing}/${rows.length}</text>`);
+  }
 
   for (let c = 0; c < 2; c += 1) {
     parts.push(tableColumnSvg({
@@ -368,6 +489,8 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
       rows,
       movement,
       showPace,
+      nameTag: tag,
+      tagColor: tagFill,
     }));
   }
 

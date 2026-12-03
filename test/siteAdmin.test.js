@@ -122,3 +122,15 @@ describe('site owners rename their own URL', () => {
     assert.equal(res.status, 403);
   });
 });
+
+describe('club name tag', () => {
+  const asSiteOwner = { cookie: sessionCookie({ discordId: SITE_OWNER, username: 'lead' }), 'content-type': 'application/json' };
+
+  test('a manager saves the tag, stored half-width and trimmed', async () => {
+    const res = await call('PUT', `/api/clubs?guild=${GUILD_A}`, { site: true, nameTag: '  ＠ＢＵＮＳ ' }, asSiteOwner);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.nameTag, '@BUNS');
+    const cleared = await call('PUT', `/api/clubs?guild=${GUILD_A}`, { site: true, nameTag: '' }, asSiteOwner);
+    assert.equal(cleared.body.nameTag, '');
+  });
+});

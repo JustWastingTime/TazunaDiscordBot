@@ -74,6 +74,33 @@ describe('image leaderboard layout', () => {
     assert.ok(svg.includes('>FALENA@<'));
   });
 
+  test('the club tag is colored inside names and counted in the header', () => {
+    const rows = img.buildLeaderboardRows(
+      [member('1', 'Player＠ＢＵＮＳ', 30), member('2', 'Other@buns', 20), member('3', 'NoTag', 10)],
+      { stats, now: JUNE_7 },
+    );
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, now: JUNE_7, nameTag: '@BUNS', tagColor: '#ff7eb6' });
+    assert.ok(svg.includes('Player<tspan fill="#ff7eb6" font-weight="700">@BUNS</tspan>'));
+    assert.ok(svg.includes('Other<tspan fill="#ff7eb6" font-weight="700">@buns</tspan>'));
+    assert.match(svg, />@BUNS<\/tspan> 2\/3</);
+    // Without a tag nothing changes.
+    const plain = img.buildLeaderboardSvg({ circle: { name: 'Club' }, rows, now: JUNE_7 });
+    assert.ok(!plain.includes('<tspan'));
+  });
+
+  test('a long name keeps its tag and shortens the rest', () => {
+    const segs = img.nameSegments('Matikanefukukitaru@BUNS', '@BUNS', 250);
+    assert.ok(segs.reduce((w, seg) => w + img.textWidth(seg.text, 28, seg.tag), 0) <= 250);
+    assert.deepEqual(segs.map((s) => s.tag), [false, true]);
+    assert.equal(segs[1].text, '@BUNS');
+    assert.ok(segs[0].text.endsWith('…'));
+  });
+
+  test('dark club colors are lightened to stay readable', () => {
+    assert.notEqual(img.readableTagColor('#1a0f33'), '#1a0f33');
+    assert.equal(img.readableTagColor('#ff7eb6'), '#ff7eb6');
+  });
+
   test('short() keeps table numbers narrow', () => {
     assert.equal(img.short(52_000_000), '52.0M');
     assert.equal(img.short(975_000), '975K');
