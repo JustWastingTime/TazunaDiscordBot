@@ -58,7 +58,7 @@ import {
 } from './clubSettingsUi.js';
 import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
 
-const CLUB_SLOW_REPLY_MS = Math.max(5000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
+const CLUB_SLOW_REPLY_MS = Math.max(1000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { isPremiumGuild, listMonthlyReportTargets } from './clubDatabase.js';
 import { sendChannelMessage } from './quizDiscord.js';
@@ -1861,21 +1861,35 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
         });
         (async () => {
           // If the reply is slow, say so instead of leaving "thinking..." up, and log where it waits.
+          // The note replaces "thinking..." in the command's own reply, and the answer then replaces
+          // the note, so the answer stays attached to the command instead of replying to the note.
+          let waitingNote = null;
+          let answered = false;
           const slowTimer = setTimeout(() => {
+            if (answered) return;
             console.warn(
               `[slow] /${name} in guild ${req.body.guild_id ?? 'DM'} still running after ${CLUB_SLOW_REPLY_MS / 1000}s; `
                 + `uma.moe queue ${JSON.stringify(getUmaQueueStats())}`,
             );
-            sendFollowup(token, {
+            waitingNote = editOriginalResponse(token, {
               content: '⏳ Still waiting on uma.moe. The answer will show up here when it arrives.',
-            }).catch(() => {});
+            }).catch(() => null);
           }, CLUB_SLOW_REPLY_MS);
+          const reply = async (payload) => {
+            if (!answered && waitingNote) {
+              answered = true;
+              await waitingNote;
+              return editOriginalResponse(token, payload);
+            }
+            answered = true;
+            return sendFollowup(token, payload);
+          };
           try {
-            await clubResult.run((payload) => sendFollowup(token, payload));
+            await clubResult.run(reply);
           } catch (err) {
             console.error(`${name} deferred handler failed:`, err);
             try {
-              await sendFollowup(token, {
+              await reply({
                 flags: InteractionResponseFlags.EPHEMERAL,
                 content: '❌ Something went wrong. Please try again later.',
               });
@@ -2866,6 +2880,20 @@ console.error('unknown interaction type', type);
 return res.status(400).json({ error: 'unknown interaction type' });
 });
 
+/**
+ * Replace the deferred reply ("thinking..." or a waiting note) with `payload`. Fields the payload
+ * leaves out are cleared, so the old text never lingers next to the answer.
+ */
+async function editOriginalResponse(token, payload) {
+  const full = { content: '', embeds: [], components: [], attachments: [], ...payload };
+  delete full.flags; // an edit cannot change whether the reply is ephemeral
+  const response = await postFollowup(token, full, { method: 'PATCH', path: '/messages/@original' });
+  if (response.ok) return response;
+  console.error('Reply edit failed:', response.status, await response.text().catch(() => ''));
+  if (!shouldRetryAsText(response.status, payload)) return response;
+  return postFollowup(token, { ...buildTextFallback(payload), components: [] }, { method: 'PATCH', path: '/messages/@original' });
+}
+
 async function sendFollowup(token, payload) {
   const response = await postFollowup(token, payload);
   if (response.ok) return response;
@@ -2881,7 +2909,7 @@ async function sendFollowup(token, payload) {
   return retry;
 }
 
-async function postFollowup(token, payload) {
+async function postFollowup(token, payload, { method = 'POST', path = '' } = {}) {
   const file = payload.files?.[0];
   const jsonPayload = { ...payload };
   delete jsonPayload.files;
@@ -2892,13 +2920,13 @@ async function postFollowup(token, payload) {
     const form = new FormData();
     form.append('payload_json', JSON.stringify(jsonPayload));
     form.append('files[0]', new Blob([file.buffer], { type: file.mime || 'application/octet-stream' }), file.filename);
-    response = await fetch(`https://discord.com/api/v10/webhooks/${process.env.APP_ID}/${token}`, {
-      method: 'POST',
+    response = await fetch(`https://discord.com/api/v10/webhooks/${process.env.APP_ID}/${token}${path}`, {
+      method,
       body: form,
     });
   } else {
-    response = await fetch(`https://discord.com/api/v10/webhooks/${process.env.APP_ID}/${token}`, {
-      method: 'POST',
+    response = await fetch(`https://discord.com/api/v10/webhooks/${process.env.APP_ID}/${token}${path}`, {
+      method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(jsonPayload),
     });
