@@ -82,3 +82,8 @@ test('the give-up log names what used the budget', () => {
   assert.equal(breakdown.startedByEndpoint['normal /api/v4/filler/:id'], 3);
   assert.deepEqual(breakdown.running, []);
 });
+
+test('commands on non-premium servers and in DMs reuse club data for 10 minutes', () => {
+  assert.equal(service.commandCircleMaxAgeMs('999999999999999999'), 10 * 60 * 1000);
+  assert.equal(service.commandCircleMaxAgeMs(null), 10 * 60 * 1000);
+});

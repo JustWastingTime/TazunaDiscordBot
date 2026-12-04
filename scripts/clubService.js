@@ -365,6 +365,15 @@ const circleDataCache = new Map();
 // When uma.moe is busy or rate limited, a copy up to this old is served instead of an error.
 const CIRCLE_DATA_STALE_MAX_MS = Math.max(0, Number(process.env.UMA_CIRCLE_STALE_MS || 60 * 60 * 1000));
 
+// How long a slash command on a non-premium server reuses a club's data before asking uma.moe
+// again (premium servers use CIRCLE_DATA_TTL_MS). Member fans on uma.moe change about once a day.
+const FREE_COMMAND_CIRCLE_MAX_AGE_MS = Math.max(0, Number(process.env.UMA_FREE_COMMAND_CACHE_MS || 10 * 60 * 1000));
+
+/** maxAgeMs for a command's club lookups: longer reuse on non-premium servers (and in DMs). */
+export function commandCircleMaxAgeMs(guildId) {
+  return guildId && isPremiumGuild(guildId) ? CIRCLE_DATA_TTL_MS : FREE_COMMAND_CIRCLE_MAX_AGE_MS;
+}
+
 export async function fetchCircleData(circleId, options = {}) {
   const id = String(circleId);
   const maxAgeMs = options.maxAgeMs ?? CIRCLE_DATA_TTL_MS;
@@ -517,12 +526,12 @@ export function pickBestProfileMatch(matches) {
  * profile first, then the one saved at /register) and the first one that has them wins, so a
  * profile costs one club lookup, not one per club registered in the server.
  */
-export async function resolveProfileCircleMember(viewerId, candidateCircleIds) {
+export async function resolveProfileCircleMember(viewerId, candidateCircleIds, { maxAgeMs } = {}) {
   const target = String(viewerId);
   const uniqueIds = [...new Set(candidateCircleIds.filter((id) => id != null && id !== '').map(String))];
   for (const circleId of uniqueIds) {
     try {
-      const circleData = await fetchCircleData(circleId);
+      const circleData = await fetchCircleData(circleId, { maxAgeMs });
       const member = (circleData.members || []).find((m) => String(m.viewer_id) === target);
       if (member) {
         return { circleId, circle: circleData.circle, members: circleData.members || [], member };
@@ -535,12 +544,12 @@ export async function resolveProfileCircleMember(viewerId, candidateCircleIds) {
 }
 
 export async function buildProfileEmbedForViewerId(viewerId, options = {}) {
-  const { circleIdHint = null, festa = null } = options;
+  const { circleIdHint = null, festa = null, maxAgeMs } = options;
   const festaData = festa ?? buildFestProfileData(getUserLinkByViewerId(viewerId));
   const profile = await fetchUserProfile(viewerId);
 
   // Only the trainer's own club: the server they run /profile in has nothing to do with it.
-  const resolved = await resolveProfileCircleMember(viewerId, [profile.circleId, circleIdHint]);
+  const resolved = await resolveProfileCircleMember(viewerId, [profile.circleId, circleIdHint], { maxAgeMs });
 
   let circle = profile.circle;
   let member = profile.member;
@@ -1391,15 +1400,15 @@ export function buildAllLeaderboardPageButtons(pageIdx, totalPages, ownerUserId,
   };
 }
 
-export async function buildAllLeaderboardPackage(guildClubs) {
-  const datasets = await buildClubDatasets(guildClubs.map((club) => club.circleId));
+export async function buildAllLeaderboardPackage(guildClubs, options = {}) {
+  const datasets = await buildClubDatasets(guildClubs.map((club) => club.circleId), options);
   return {
     embeds: buildAllLeaderboardEmbeds(guildClubs, datasets),
   };
 }
 
 export async function buildAllLeaderboardPageResponse(guildClubs, pageIdx, ownerUserId, guildId) {
-  const { embeds } = await buildAllLeaderboardPackage(guildClubs);
+  const { embeds } = await buildAllLeaderboardPackage(guildClubs, { maxAgeMs: commandCircleMaxAgeMs(guildId) });
   const totalPages = Math.max(1, embeds.length);
   const safePage = Math.max(0, Math.min(pageIdx, totalPages - 1));
 
@@ -1431,11 +1440,11 @@ export function findTrainerCandidates(targetName, datasets) {
   return exact.length ? exact : partial;
 }
 
-export async function buildClubDatasets(circleIds) {
+export async function buildClubDatasets(circleIds, { maxAgeMs } = {}) {
   const uniqueIds = [...new Set(circleIds.map(String))];
   const results = await Promise.all(
     uniqueIds.map(async (circleId) => {
-      const data = await fetchCircleData(circleId);
+      const data = await fetchCircleData(circleId, { maxAgeMs });
       return {
         circleId,
         clubName: data?.circle?.name ?? circleId,
@@ -1511,11 +1520,12 @@ export function buildLeaderboardSelectRow(clubs, circleDataById, ownerUserId) {
   };
 }
 
-export async function resolveProfileFromPick(value) {
+export async function resolveProfileFromPick(value, { guildId = null } = {}) {
   const [circleId, viewerId] = String(value).split('::');
   if (!viewerId) throw new Error('Invalid selection.');
   const { embed } = await buildProfileEmbedForViewerId(viewerId, {
     circleIdHint: circleId || undefined,
+    maxAgeMs: commandCircleMaxAgeMs(guildId),
   });
   return embed;
 }
@@ -1526,8 +1536,8 @@ export function isTop100Circle(circle) {
 }
 
 export async function buildLeaderboardPackage(circleId, options = {}) {
-  const { guildId = null, priority } = options;
-  const data = await fetchCircleData(circleId, { priority });
+  const { guildId = null, priority, maxAgeMs } = options;
+  const data = await fetchCircleData(circleId, { priority, maxAgeMs });
   const roster = data?.members || [];
   const cutoff = getActiveCutoffMs(roster);
   if (roster.length && !roster.some((member) => isMemberActive(member, cutoff))) {

@@ -9,7 +9,7 @@ import {
 import { buildLeaderboardPackage, getUmaApiKey, leaderboardMessagePayload } from './clubService.js';
 
 const PREMIUM_TOP100_INTERVAL_MS = 5 * 60 * 1000;
-const STANDARD_TOP100_INTERVAL_MS = 15 * 60 * 1000;
+const STANDARD_TOP100_INTERVAL_MS = 30 * 60 * 1000;
 const NON_TOP100_POLL_MS = 60 * 60 * 1000;
 const HOURLY_RANK_MIN = 101;
 const HOURLY_RANK_MAX = 10000;
@@ -333,7 +333,7 @@ export function startLeaderboardCron() {
   }
 
   console.log(
-    'Leaderboard cron started (tick every 60s, premium top-100: 5m, standard top-100: 15m, ranks 101-10000: hourly at :15 UTC, others: hourly when uma.moe data changes).',
+    'Leaderboard cron started (tick every 60s, premium top-100: 5m, standard top-100: 30m, ranks 101-10000: hourly at :15 UTC, others: hourly when uma.moe data changes).',
   );
   setInterval(() => {
     runLeaderboardTick().catch((err) => console.error('Leaderboard cron tick failed:', err));
