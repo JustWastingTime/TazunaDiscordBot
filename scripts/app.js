@@ -59,6 +59,9 @@ import {
 import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueBreakdown, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
 
 const CLUB_SLOW_REPLY_MS = Math.max(1000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
+// A club command that still has no answer after this gets an error instead of "Still waiting"
+// forever. If the answer arrives later it still replaces the error.
+const CLUB_GIVE_UP_MS = Math.max(CLUB_SLOW_REPLY_MS + 1000, Number(process.env.CLUB_GIVE_UP_MS || 4 * 60_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { isPremiumGuild, listMonthlyReportTargets } from './clubDatabase.js';
 import { sendChannelMessage } from './quizDiscord.js';
@@ -1875,7 +1878,25 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
               content: '⏳ Still waiting on uma.moe. The answer will show up here when it arrives.',
             }).catch(() => null);
           }, CLUB_SLOW_REPLY_MS);
+          let gaveUp = false;
+          const giveUpTimer = setTimeout(async () => {
+            if (answered) return;
+            gaveUp = true;
+            console.warn(
+              `[slow] /${name} in guild ${req.body.guild_id ?? 'DM'} gave up after ${CLUB_GIVE_UP_MS / 1000}s; `
+                + `uma.moe queue ${JSON.stringify(getUmaQueueStats())} ${JSON.stringify(getUmaQueueBreakdown())}`,
+            );
+            await waitingNote;
+            await editOriginalResponse(token, {
+              content: '❌ uma.moe did not answer in time. Please try again in a minute.',
+            }).catch(() => null);
+          }, CLUB_GIVE_UP_MS);
           const reply = async (payload) => {
+            if (gaveUp) {
+              // The give-up note is in the command's reply: a late answer replaces it.
+              answered = true;
+              return editOriginalResponse(token, payload);
+            }
             if (!answered && waitingNote) {
               answered = true;
               await waitingNote;
@@ -1898,6 +1919,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
             }
           } finally {
             clearTimeout(slowTimer);
+            clearTimeout(giveUpTimer);
           }
         })();
         return;

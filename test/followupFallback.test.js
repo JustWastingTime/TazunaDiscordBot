@@ -1,9 +1,16 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GUILD_ID, slashCommand, startTestServer } from './helpers.js';
+import { getCurrentJstDayIndex } from '../scripts/dashboardPerformance.js';
 
 const CIRCLE_ID = '682897602';
-const dayFans = (...values) => [...values, ...Array(32 - values.length).fill(0)];
+// The last reading is carried up to today's slot, so the fixture still counts as an active club
+// later in the month (two empty days in a row mark a trainer as gone).
+const dayFans = (...values) => {
+  const fans = [...values];
+  while (fans.length <= getCurrentJstDayIndex()) fans.push(fans[fans.length - 1]);
+  return [...fans, ...Array(Math.max(0, 32 - fans.length)).fill(0)];
+};
 const UPDATED = '2026-12-03T06:50:41Z';
 // Shaped like uma.moe's real answer for this club, including a trainer who joined from another
 // club this month (negative first value = baseline from the old club).
