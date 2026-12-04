@@ -95,6 +95,8 @@ function schedulePump(delayMs) {
     umaPumpTimer = null;
     pumpUmaQueue();
   }, Math.max(10, delayMs));
+  // Queued requests hold their own timers, so this one never needs to keep the process alive.
+  umaPumpTimer.unref?.();
 }
 
 function pumpUmaQueue() {
@@ -137,13 +139,30 @@ function queueBusyError(priority, waitedMs) {
   return error;
 }
 
-function acquireUmaSlot(priority, url) {
-  const level = PRIORITIES.includes(priority) ? priority : 'normal';
-  const queuedAt = Date.now();
+function normalizePriority(priority) {
+  return PRIORITIES.includes(priority) ? priority : 'normal';
+}
+
+/**
+ * Waits for a free slot. `ticket`, when given, gets a `promote(priority)` function: several
+ * callers can share one request (fetchCircleData, getRankThresholds), and a slash command that
+ * joins a leaderboard-loop request must not wait at the loop's priority behind every other club.
+ */
+function acquireUmaSlot(priority, url, ticket = null) {
+  let level = normalizePriority(priority);
+  let queuedAt = Date.now();
   return new Promise((resolve, reject) => {
+    const expire = () => {
+      const queue = umaQueues[level];
+      const idx = queue.indexOf(waiter);
+      if (idx < 0) return;
+      queue.splice(idx, 1);
+      reject(queueBusyError(level, Date.now() - queuedAt));
+    };
     const waiter = {
       resolve: () => {
         clearTimeout(waiter.timer);
+        if (ticket) ticket.promote = () => {};
         const waited = Date.now() - queuedAt;
         if (waited >= UMA_QUEUE_SLOW_LOG_MS) {
           console.warn(`[uma.moe] ${level} request waited ${Math.round(waited / 1000)}s in the queue: ${url}`);
@@ -152,16 +171,27 @@ function acquireUmaSlot(priority, url) {
       },
       reject: (error) => {
         clearTimeout(waiter.timer);
+        if (ticket) ticket.promote = () => {};
         reject(error);
       },
     };
-    waiter.timer = setTimeout(() => {
-      const queue = umaQueues[level];
-      const idx = queue.indexOf(waiter);
-      if (idx < 0) return;
-      queue.splice(idx, 1);
-      reject(queueBusyError(level, Date.now() - queuedAt));
-    }, UMA_QUEUE_MAX_WAIT_MS);
+    if (ticket) {
+      ticket.promote = (next) => {
+        const target = normalizePriority(next);
+        if (PRIORITIES.indexOf(target) >= PRIORITIES.indexOf(level)) return;
+        const idx = umaQueues[level].indexOf(waiter);
+        if (idx < 0) return;
+        umaQueues[level].splice(idx, 1);
+        level = target;
+        umaQueues[level].push(waiter);
+        // Someone is waiting on it now: the wait limit starts over for them.
+        queuedAt = Date.now();
+        clearTimeout(waiter.timer);
+        waiter.timer = setTimeout(expire, UMA_QUEUE_MAX_WAIT_MS);
+        pumpUmaQueue();
+      };
+    }
+    waiter.timer = setTimeout(expire, UMA_QUEUE_MAX_WAIT_MS);
     umaQueues[level].push(waiter);
     pumpUmaQueue();
   });
@@ -211,7 +241,7 @@ export async function fetchUmaJson(url, options = {}) {
     );
   }
   if (isUmaRateLimited()) throw rateLimitedError();
-  await acquireUmaSlot(options.priority, url);
+  await acquireUmaSlot(options.priority, url, options.ticket);
   try {
     return await requestUmaJson(url);
   } finally {
@@ -294,13 +324,22 @@ export function getUserProfileUrl(accountId) {
 const CIRCLE_DATA_TTL_MS = Math.max(0, Number(process.env.UMA_CIRCLE_CACHE_MS || 2 * 60 * 1000));
 const circleDataCache = new Map();
 
+// When uma.moe is busy or rate limited, a copy up to this old is served instead of an error.
+const CIRCLE_DATA_STALE_MAX_MS = Math.max(0, Number(process.env.UMA_CIRCLE_STALE_MS || 60 * 60 * 1000));
+
 export async function fetchCircleData(circleId, options = {}) {
   const id = String(circleId);
   const maxAgeMs = options.maxAgeMs ?? CIRCLE_DATA_TTL_MS;
   const cached = circleDataCache.get(id);
   if (cached?.data && Date.now() - cached.fetchedAt < maxAgeMs) return cached.data;
-  if (cached?.pending) return cached.pending;
-  const pending = fetchUmaJson(getCircleApiUrl(id), { priority: options.priority })
+  if (cached?.pending) {
+    // Joining a request that is still queued (often the leaderboard loop's): it now runs at the
+    // more urgent of the two priorities.
+    cached.ticket?.promote?.(options.priority);
+    return cached.pending;
+  }
+  const ticket = {};
+  const pending = fetchUmaJson(getCircleApiUrl(id), { priority: options.priority, ticket })
     .then((data) => {
       circleDataCache.set(id, { data, fetchedAt: Date.now() });
       return data;
@@ -308,9 +347,16 @@ export async function fetchCircleData(circleId, options = {}) {
     .catch((error) => {
       if (cached?.data) circleDataCache.set(id, cached);
       else circleDataCache.delete(id);
+      // A slightly old board beats "uma.moe is busy": fall back to the last copy we have.
+      if ((error.busy || error.rateLimited) && cached?.data && Date.now() - cached.fetchedAt < CIRCLE_DATA_STALE_MAX_MS) {
+        console.warn(
+          `[uma.moe] circle ${id}: ${error.busy ? 'queue busy' : 'rate limited'}, using data from ${Math.round((Date.now() - cached.fetchedAt) / 60000)} min ago.`,
+        );
+        return cached.data;
+      }
       throw error;
     });
-  circleDataCache.set(id, { ...(cached || {}), pending });
+  circleDataCache.set(id, { ...(cached || {}), pending, ticket });
   return pending;
 }
 
@@ -591,18 +637,66 @@ export function formatTierRankRange(threshold) {
   return tier;
 }
 
-export async function getRankThresholds() {
-  const now = Date.now();
-  if (rankThresholdsCache.tiers.length && now - rankThresholdsCache.fetchedAt < RANK_THRESHOLDS_TTL_MS) {
-    return rankThresholdsCache.tiers;
-  }
+// Thresholds this old are still served (and refreshed in the background) instead of making
+// every leaderboard wait on uma.moe: the target formula uses each copy's own fetch time (asOf).
+const RANK_THRESHOLDS_STALE_MAX_MS = 6 * 60 * 60 * 1000;
+// After a failed fetch, wait this long before asking uma.moe again.
+const RANK_THRESHOLDS_RETRY_MS = 60 * 1000;
+let rankThresholdsPending = null;
+let rankThresholdsTicket = null;
+let rankThresholdsFailure = null;
 
-  const payload = await fetchUmaJson(RANK_THRESHOLDS_URL);
-  // asOf: the moment these live min-fan counts describe, so a cached copy is not divided by a
-  // later clock (which would drift the target down until the next fetch).
-  const tiers = normalizeRankThresholds(payload).map((tier) => ({ ...tier, asOf: now }));
-  rankThresholdsCache = { fetchedAt: now, tiers };
-  return tiers;
+function refreshRankThresholds(priority) {
+  if (rankThresholdsPending) {
+    rankThresholdsTicket?.promote?.(priority);
+    return rankThresholdsPending;
+  }
+  const ticket = {};
+  rankThresholdsTicket = ticket;
+  rankThresholdsPending = fetchUmaJson(RANK_THRESHOLDS_URL, { priority, ticket })
+    .then((payload) => {
+      const fetchedAt = Date.now();
+      // asOf: the moment these live min-fan counts describe, so a cached copy is not divided by a
+      // later clock (which would drift the target down until the next fetch).
+      const tiers = normalizeRankThresholds(payload).map((tier) => ({ ...tier, asOf: fetchedAt }));
+      rankThresholdsCache = { fetchedAt, tiers };
+      rankThresholdsFailure = null;
+      return tiers;
+    })
+    .catch((error) => {
+      rankThresholdsFailure = { at: Date.now(), error };
+      throw error;
+    })
+    .finally(() => {
+      rankThresholdsPending = null;
+      rankThresholdsTicket = null;
+    });
+  return rankThresholdsPending;
+}
+
+/**
+ * uma.moe's tier thresholds, cached for an hour. Concurrent callers share one request (every club
+ * in a leaderboard tick used to request its own copy at slash-command priority), an expired copy
+ * is served while a fresh one loads, and a failure is not retried for a minute.
+ */
+export async function getRankThresholds(options = {}) {
+  const now = Date.now();
+  const { tiers, fetchedAt } = rankThresholdsCache;
+  const age = now - fetchedAt;
+  if (tiers.length && age < RANK_THRESHOLDS_TTL_MS) return tiers;
+  const recentlyFailed = rankThresholdsFailure && now - rankThresholdsFailure.at < RANK_THRESHOLDS_RETRY_MS;
+  if (tiers.length && age < RANK_THRESHOLDS_STALE_MAX_MS) {
+    if (rankThresholdsPending) {
+      rankThresholdsTicket?.promote?.(options.priority);
+    } else if (!recentlyFailed) {
+      refreshRankThresholds(options.priority).catch((error) => {
+        console.warn(`[uma.moe] rank thresholds refresh failed; using the copy from ${Math.round(age / 60000)} min ago: ${error.message}`);
+      });
+    }
+    return tiers;
+  }
+  if (recentlyFailed && !rankThresholdsPending) throw rankThresholdsFailure.error;
+  return refreshRankThresholds(options.priority);
 }
 
 export function findRankThreshold(tiers, tierQuery) {
@@ -643,7 +737,7 @@ export function computeMemberDailyTarget(threshold, now = new Date()) {
   return clubFansPerDay / CLUB_MEMBER_COUNT;
 }
 
-export async function resolveClubTargetInfo(guildId, circleId, circleData) {
+export async function resolveClubTargetInfo(guildId, circleId, circleData, options = {}) {
   // Targets are global per circle so DMs / other guilds see the same values.
   const settings = getCircleTargetSettings(circleId);
 
@@ -659,7 +753,7 @@ export async function resolveClubTargetInfo(guildId, circleId, circleData) {
 
   if (!settings.targetTier) return null;
 
-  const tiers = await getRankThresholds();
+  const tiers = await getRankThresholds({ priority: options.priority });
   const threshold = findRankThreshold(tiers, settings.targetTier);
   if (!threshold) return null;
 
@@ -1403,7 +1497,7 @@ export async function buildLeaderboardPackage(circleId, options = {}) {
     throw new Error('uma.moe returned no active members; keeping the previous leaderboard.');
   }
   syncGuildClubName(circleId, data?.circle?.name);
-  const targetInfo = await resolveClubTargetInfo(guildId, circleId, data);
+  const targetInfo = await resolveClubTargetInfo(guildId, circleId, data, { priority });
   const columnVisibility = guildId ? getGuildClubSettings(guildId, circleId) : null;
   const embed = buildLeaderboardEmbed(data, targetInfo, columnVisibility);
   let image = null;
@@ -1472,7 +1566,7 @@ export async function loadClubReportInput(guildId, circleId) {
   const data = await fetchCircleData(circleId, { maxAgeMs: 10 * 60 * 1000, priority: 'low' });
   const members = data?.members || [];
   const cutoff = getActiveCutoffMs(members);
-  const targetInfo = await resolveClubTargetInfo(guildId, circleId, data);
+  const targetInfo = await resolveClubTargetInfo(guildId, circleId, data, { priority: 'low' });
   return {
     circle: data?.circle || {},
     members: members.filter((m) => isMemberActive(m, cutoff)),

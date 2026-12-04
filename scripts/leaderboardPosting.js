@@ -15,13 +15,17 @@ export function findLeaderboardBoard(guildId, circleId) {
   ) ?? null;
 }
 
-/** Redraw the club's board now so a settings change shows without waiting for the cron. */
-export async function refreshAutoLeaderboard(guildId, circleId) {
+/**
+ * Redraw the club's board now so a settings change shows without waiting for the cron.
+ * Pass `priority: 'cron'` when nobody is waiting on the result (dashboard saves), so the redraw
+ * queues behind slash commands instead of next to them.
+ */
+export async function refreshAutoLeaderboard(guildId, circleId, { priority } = {}) {
   const entry = findLeaderboardBoard(guildId, circleId);
   if (!entry) return;
 
   try {
-    const pkg = await buildLeaderboardPackage(circleId, { guildId });
+    const pkg = await buildLeaderboardPackage(circleId, { guildId, priority });
     await editChannelMessage(entry.channelId, entry.messageId, leaderboardMessagePayload(pkg));
     updateLeaderboardChannelState(guildId, circleId, {
       lastUpdatedAt: Date.now(),
