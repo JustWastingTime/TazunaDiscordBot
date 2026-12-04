@@ -56,7 +56,7 @@ import {
   runClubSettingsComponentAction,
   runClubSettingsModalSubmit,
 } from './clubSettingsUi.js';
-import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
+import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueBreakdown, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
 
 const CLUB_SLOW_REPLY_MS = Math.max(1000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
@@ -1869,7 +1869,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
             if (answered) return;
             console.warn(
               `[slow] /${name} in guild ${req.body.guild_id ?? 'DM'} still running after ${CLUB_SLOW_REPLY_MS / 1000}s; `
-                + `uma.moe queue ${JSON.stringify(getUmaQueueStats())}`,
+                + `uma.moe queue ${JSON.stringify(getUmaQueueStats())} ${JSON.stringify(getUmaQueueBreakdown())}`,
             );
             waitingNote = editOriginalResponse(token, {
               content: '⏳ Still waiting on uma.moe. The answer will show up here when it arrives.',

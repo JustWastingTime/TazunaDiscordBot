@@ -74,3 +74,11 @@ test('when uma.moe is busy a recent copy of the club is served instead of an err
   // Without an older copy the error still reaches the caller.
   await assert.rejects(service.fetchCircleData('333'), (error) => error.busy === true);
 });
+
+test('the give-up log names what used the budget', () => {
+  const breakdown = service.getUmaQueueBreakdown();
+  assert.equal(breakdown.startedByPriority.normal, 4);
+  assert.equal(breakdown.startedByPriority.high, 1);
+  assert.equal(breakdown.startedByEndpoint['normal /api/v4/filler/:id'], 3);
+  assert.deepEqual(breakdown.running, []);
+});

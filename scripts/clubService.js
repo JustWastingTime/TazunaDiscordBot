@@ -48,13 +48,16 @@ const UMA_WINDOW_MS = Math.max(1000, Number(process.env.UMA_WINDOW_MS || 60_000)
 const UMA_DEFAULT_COOLDOWN_MS = 60_000;
 const PRIORITIES = ['high', 'normal', 'cron', 'low'];
 const umaQueues = { high: [], normal: [], cron: [], low: [] };
+// Each start: { at, priority, path }, so a stuck queue can be explained from the logs.
 const umaRecentStarts = [];
 let umaActive = 0;
+// Requests running now, with when they started (a slot held far past the fetch timeout is a leak).
+const umaInFlight = new Set();
 let umaPumpTimer = null;
 let umaRateLimitedUntil = 0;
 
 function pruneRecentStarts(now) {
-  while (umaRecentStarts.length && now - umaRecentStarts[0] >= UMA_WINDOW_MS) umaRecentStarts.shift();
+  while (umaRecentStarts.length && now - umaRecentStarts[0].at >= UMA_WINDOW_MS) umaRecentStarts.shift();
 }
 
 /** Requests started in the last 60 seconds (shown in the 429 log to reveal uma.moe's real limit). */
@@ -110,14 +113,14 @@ function pumpUmaQueue() {
     const waiter = nextQueued(umaRecentStarts.length);
     if (!waiter) break;
     umaActive += 1;
-    umaRecentStarts.push(now);
+    umaRecentStarts.push({ at: now, priority: waiter.priority(), path: waiter.path });
     waiter.resolve();
   }
   // Anything still queued is waiting for budget (not for a free slot, which release() handles):
   // wake up when the oldest start leaves the 60-second window.
   const queued = PRIORITIES.some((priority) => umaQueues[priority].length);
   if (queued && umaActive < UMA_MAX_CONCURRENT && umaRecentStarts.length) {
-    schedulePump(umaRecentStarts[0] + UMA_WINDOW_MS - now);
+    schedulePump(umaRecentStarts[0].at + UMA_WINDOW_MS - now);
   }
 }
 
@@ -134,7 +137,8 @@ function queueBusyError(priority, waitedMs) {
   );
   error.busy = true;
   console.warn(
-    `[uma.moe] ${priority} request gave up after waiting ${Math.round(waitedMs / 1000)}s in the queue: ${JSON.stringify(stats)}`,
+    `[uma.moe] ${priority} request gave up after waiting ${Math.round(waitedMs / 1000)}s in the queue: ${JSON.stringify(stats)} `
+      + JSON.stringify(getUmaQueueBreakdown()),
   );
   return error;
 }
@@ -160,6 +164,8 @@ function acquireUmaSlot(priority, url, ticket = null) {
       reject(queueBusyError(level, Date.now() - queuedAt));
     };
     const waiter = {
+      path: umaPath(url),
+      priority: () => level,
       resolve: () => {
         clearTimeout(waiter.timer);
         if (ticket) ticket.promote = () => {};
@@ -167,7 +173,9 @@ function acquireUmaSlot(priority, url, ticket = null) {
         if (waited >= UMA_QUEUE_SLOW_LOG_MS) {
           console.warn(`[uma.moe] ${level} request waited ${Math.round(waited / 1000)}s in the queue: ${url}`);
         }
-        resolve();
+        const slot = { since: Date.now(), priority: level, path: waiter.path };
+        umaInFlight.add(slot);
+        resolve(slot);
       },
       reject: (error) => {
         clearTimeout(waiter.timer);
@@ -197,7 +205,8 @@ function acquireUmaSlot(priority, url, ticket = null) {
   });
 }
 
-function releaseUmaSlot() {
+function releaseUmaSlot(slot) {
+  umaInFlight.delete(slot);
   umaActive -= 1;
   pumpUmaQueue();
 }
@@ -216,6 +225,35 @@ function retryAfterMs(res) {
   if (Number.isFinite(seconds)) return Math.max(1000, seconds * 1000);
   const at = Date.parse(header);
   return Number.isFinite(at) ? Math.max(1000, at - Date.now()) : UMA_DEFAULT_COOLDOWN_MS;
+}
+
+/** '/api/v4/circles' style path of a uma.moe URL, without ids, for grouping in logs. */
+function umaPath(url) {
+  try {
+    return new URL(url).pathname.replace(/\/\d+(?=\/|$)/g, '/:id');
+  } catch {
+    return String(url);
+  }
+}
+
+/**
+ * What used the last minute's budget, by priority and endpoint, and how long the running requests
+ * have held their slots. Logged when a request gives up, to show what is filling the queue.
+ */
+export function getUmaQueueBreakdown(now = Date.now()) {
+  pruneRecentStarts(now);
+  const byPriority = {};
+  const byPath = {};
+  for (const start of umaRecentStarts) {
+    byPriority[start.priority] = (byPriority[start.priority] || 0) + 1;
+    const key = `${start.priority} ${start.path}`;
+    byPath[key] = (byPath[key] || 0) + 1;
+  }
+  return {
+    startedByPriority: byPriority,
+    startedByEndpoint: byPath,
+    running: [...umaInFlight].map((slot) => `${slot.priority} ${slot.path} ${Math.round((now - slot.since) / 1000)}s`),
+  };
 }
 
 /** Snapshot of the uma.moe request queue, for logging slow commands. */
@@ -241,11 +279,11 @@ export async function fetchUmaJson(url, options = {}) {
     );
   }
   if (isUmaRateLimited()) throw rateLimitedError();
-  await acquireUmaSlot(options.priority, url, options.ticket);
+  const slot = await acquireUmaSlot(options.priority, url, options.ticket);
   try {
     return await requestUmaJson(url);
   } finally {
-    releaseUmaSlot();
+    releaseUmaSlot(slot);
   }
 }
 
