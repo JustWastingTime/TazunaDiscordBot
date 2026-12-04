@@ -1459,8 +1459,7 @@ export function renderClubLeaderboardImage(circleId, data, targetInfo, now = new
     dataAsOf,
   });
   const movement = trackRankMovement(circleId, rows, clubDayKey(now));
-  const targetLabel = targetInfo?.kind === 'manual' ? 'manual' : (targetInfo?.tierRangeLabel ?? targetInfo?.tierLabel ?? null);
-  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, targetLabel, now, dataAsOf, nameTag, tagColor });
+  const buffer = renderLeaderboardPng({ circle: data.circle || {}, rows, movement, dailyTarget, now, dataAsOf, nameTag, tagColor });
   return { buffer, filename: LEADERBOARD_IMAGE_NAME, mime: 'image/png' };
 }
 

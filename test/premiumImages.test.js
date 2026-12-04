@@ -88,6 +88,29 @@ describe('image leaderboard layout', () => {
     assert.ok(!plain.includes('<tspan'));
   });
 
+  test('the header shows the target figures, the club rank big with its change, and last month', () => {
+    const rows = img.buildLeaderboardRows([member('1', 'A', 10)], { stats, dailyTarget: 1_000_000, now: JUNE_7 });
+    const circle = { name: 'Club', live_rank: 47, yesterday_rank: 52, yesterday_points: 5, last_month_rank: 61 };
+    const svg = img.buildLeaderboardSvg({ circle, rows, dailyTarget: 1_000_000, now: JUNE_7 });
+    const text = svg.replace(/<[^>]+>/g, '');
+    assert.match(text, /Target 1\.00M\/day\.Expected by today \d+\.\d\dM/);
+    assert.ok(!/per member|active/.test(text));
+    assert.match(svg, /font-size="92" font-weight="700" text-anchor="end">#47</);
+    assert.match(svg, /fill="#4ade80" font-size="34" font-weight="700">5</);
+    assert.match(text, /Last month #61/);
+  });
+
+  test('club rank change needs a real tally from yesterday', () => {
+    assert.equal(img.clubRankChange({ live_rank: 47, yesterday_rank: 52, yesterday_points: 5 }), 5);
+    assert.equal(img.clubRankChange({ live_rank: 60, yesterday_rank: 52, yesterday_points: 5 }), -8);
+    // Early in a month uma.moe's yesterday snapshot is empty and its rank is junk.
+    assert.equal(img.clubRankChange({ live_rank: 19, yesterday_rank: 1047, yesterday_points: 0 }), null);
+    assert.equal(img.clubRankChange({ live_rank: 19 }), null);
+    const svg = img.buildLeaderboardSvg({ circle: { name: 'Club', live_rank: 19 }, rows: [], now: JUNE_7 });
+    assert.ok(svg.includes('>#19<'));
+    assert.ok(!svg.includes('Last month'));
+  });
+
   test('a long name keeps its tag and shortens the rest', () => {
     const segs = img.nameSegments('Matikanefukukitaru@BUNS', '@BUNS', 250);
     assert.ok(segs.reduce((w, seg) => w + img.textWidth(seg.text, 28, seg.tag), 0) <= 250);
