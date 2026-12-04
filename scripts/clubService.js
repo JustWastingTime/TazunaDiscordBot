@@ -18,6 +18,8 @@ const ACTIVE_LAG_TOLERANCE_MS = 2 * 60 * 60 * 1000;
 const MIN_ACTIVE_RATIO_FOR_FILTER = 0.75;
 
 const UMA_FETCH_TIMEOUT_MS = Math.max(1000, Number(process.env.UMA_FETCH_TIMEOUT_MS || 15_000));
+// Covers the retry after a dropped connection (two attempts plus the pause) with a little room.
+const UMA_HARD_DEADLINE_MS = 2 * UMA_FETCH_TIMEOUT_MS + 5_000;
 
 export function getUmaApiKey() {
   return String(process.env.UMA_API_KEY || process.env.UMA_MOE_API_KEY || '').trim();
@@ -280,20 +282,38 @@ export async function fetchUmaJson(url, options = {}) {
   }
   if (isUmaRateLimited()) throw rateLimitedError();
   const slot = await acquireUmaSlot(options.priority, url, options.ticket);
+  // A hard deadline on top of the fetch's own timeout: if a request ever hangs past it (a stalled
+  // body, an abort that never fires), the slot is still released. Three hung requests used to hold
+  // every slot, so nothing else could start and every command failed or waited forever.
+  let deadline;
+  const hardLimit = new Promise((_, reject) => {
+    deadline = setTimeout(() => {
+      console.warn(`[uma.moe] request still running after ${UMA_HARD_DEADLINE_MS / 1000}s; releasing its slot: ${umaPath(url)}`);
+      reject(new Error(`uma.moe did not respond within ${UMA_FETCH_TIMEOUT_MS / 1000}s.`));
+    }, UMA_HARD_DEADLINE_MS);
+  });
   try {
-    return await requestUmaJson(url);
+    return await Promise.race([requestUmaJson(url), hardLimit]);
   } finally {
+    clearTimeout(deadline);
     releaseUmaSlot(slot);
   }
 }
 
 async function requestUmaJson(url) {
   let res;
+  let timer = null;
   for (let attempt = 1; ; attempt += 1) {
+    // A plain timer on our own controller (it keeps the signal alive until it fires), covering the
+    // body read too.
+    const controller = new AbortController();
+    timer = setTimeout(() => controller.abort(new DOMException('uma.moe timeout', 'TimeoutError')), UMA_FETCH_TIMEOUT_MS);
+    timer.unref?.();
     try {
-      res = await fetch(url, { headers: getUmaHeaders(), signal: AbortSignal.timeout(UMA_FETCH_TIMEOUT_MS) });
+      res = await fetch(url, { headers: getUmaHeaders(), signal: controller.signal });
       break;
     } catch (error) {
+      clearTimeout(timer);
       if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
         throw new Error(`uma.moe did not respond within ${UMA_FETCH_TIMEOUT_MS / 1000}s.`);
       }
@@ -346,7 +366,16 @@ async function requestUmaJson(url) {
     }
     throw new Error(`uma.moe API returned ${res.status}`);
   }
-  return res.json();
+  try {
+    return await res.json();
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      throw new Error(`uma.moe did not respond within ${UMA_FETCH_TIMEOUT_MS / 1000}s.`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function getCircleApiUrl(circleId) {
