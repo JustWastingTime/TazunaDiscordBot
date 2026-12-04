@@ -30,6 +30,8 @@ const DEFAULT_SITE = {
   premium: false,
   // Club name tag players add to their in-game name (e.g. "@BUNS"); colored on image boards.
   nameTag: '',
+  // One color for the tag on every club's image board (#rrggbb). Empty = each club's card color.
+  nameTagColor: '',
   // Empty means "no overrides": resolveFeatures() decides from the premium entitlement.
   // Baked-in false values here would be indistinguishable from a deliberate opt-out.
   features: {},

@@ -1424,12 +1424,16 @@ export async function buildLeaderboardPackage(circleId, options = {}) {
   };
 }
 
-/** The server's club tag (Staff Settings → Site) and this club's card color, for the image board. */
-function clubNameTagStyle(guildId, circleId) {
+/**
+ * The server's club tag (Staff Settings → Site) and its color for the image board: the network's
+ * tag color when set (same on every club), else this club's card color.
+ */
+export function clubNameTagStyle(guildId, circleId) {
   try {
-    const nameTag = getSite(guildId).nameTag || null;
+    const site = getSite(guildId);
+    const nameTag = site.nameTag || null;
     if (!nameTag) return {};
-    const tagColor = getClubSettingsMap(guildId)[String(circleId)]?.cardColor || null;
+    const tagColor = site.nameTagColor || getClubSettingsMap(guildId)[String(circleId)]?.cardColor || null;
     return { nameTag, tagColor };
   } catch {
     return {};

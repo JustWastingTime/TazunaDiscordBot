@@ -832,10 +832,17 @@ export function mountDashboard(app) {
           }
           patch.slug = req.body.slug;
         }
-        const tagBefore = getSite(ctx.guildId).nameTag || '';
+        const before = getSite(ctx.guildId);
         if (req.body.nameTag !== undefined) patch.nameTag = normalizeNameTag(req.body.nameTag);
+        if (req.body.nameTagColor !== undefined) {
+          const color = String(req.body.nameTagColor || '').trim().toLowerCase();
+          if (color && !/^#[0-9a-f]{6}$/.test(color)) return res.status(400).json({ error: 'Pick a tag color.' });
+          patch.nameTagColor = color;
+        }
         const site = await saveSite(ctx.guildId, patch);
-        if ((site.nameTag || '') !== tagBefore && isPremiumGuild(ctx.guildId)) {
+        const tagChanged = (site.nameTag || '') !== (before.nameTag || '')
+          || (site.nameTag && (site.nameTagColor || '') !== (before.nameTagColor || ''));
+        if (tagChanged && isPremiumGuild(ctx.guildId)) {
           // The tag is drawn on every club's image board: redraw them all.
           for (const club of listGuildDashboardClubs(ctx.guildId)) void refreshAutoLeaderboard(ctx.guildId, club.circleId);
         }
@@ -844,6 +851,7 @@ export function mountDashboard(app) {
           siteName: genericSiteName(site.siteName) ? '' : site.siteName,
           applyWebhookUrl: site.applyWebhookUrl || '',
           nameTag: site.nameTag || '',
+          nameTagColor: site.nameTagColor || '',
           slug: site.slug || null,
           path: `/g/${site.slug || ctx.guildId}`,
         });
@@ -962,8 +970,11 @@ export function mountDashboard(app) {
       const targetChanged = previous
         && (previous.targetTier !== targetPatch.targetTier || previous.manualTarget !== targetPatch.manualTarget);
       if (targetChanged) updateGuildClubSettings(ctx.guildId, circleId, targetPatch);
-      if (targetChanged || ((settings.cardColor || null) !== colorBefore && getSite(ctx.guildId).nameTag && isPremiumGuild(ctx.guildId))) {
-        // The image board shows the target, and draws the club tag in the card color.
+      const tagSite = getSite(ctx.guildId);
+      const tagRecolored = (settings.cardColor || null) !== colorBefore && tagSite.nameTag && !tagSite.nameTagColor && isPremiumGuild(ctx.guildId);
+      if (targetChanged || tagRecolored) {
+        // The image board shows the target; without a network tag color, it draws the club tag
+        // in the card color.
         void refreshAutoLeaderboard(ctx.guildId, circleId);
       }
       res.json({ circleId, ...settings, name: req.body.name });
