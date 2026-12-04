@@ -1660,16 +1660,25 @@ export async function loadClubReportInput(guildId, circleId) {
  * image format), the text embed otherwise.
  * `attachments` is always set so switching between the two replaces the old content cleanly.
  */
-export function leaderboardMessagePayload(pkg) {
+/**
+ * Small grey "Last updated 5 minutes ago" line for the auto-updating board. Discord renders the
+ * timestamp in each reader's own time zone and keeps the relative text ticking by itself.
+ */
+export function leaderboardUpdatedLine(at = Date.now()) {
+  return `-# Last updated <t:${Math.floor(Number(at) / 1000)}:R>`;
+}
+
+export function leaderboardMessagePayload(pkg, updatedAt = Date.now()) {
+  const content = leaderboardUpdatedLine(updatedAt);
   if (pkg.image) {
     return {
-      content: '',
+      content,
       embeds: [],
       attachments: [{ id: 0, filename: pkg.image.filename }],
       files: [pkg.image],
     };
   }
-  return { content: '', embeds: [pkg.embed], attachments: [] };
+  return { content, embeds: [pkg.embed], attachments: [] };
 }
 
 export async function resolveLeaderboardFromCircleId(circleId, options = {}) {

@@ -166,6 +166,7 @@ describe('leaderboard message payload', () => {
     assert.deepEqual(payload.embeds, []);
     assert.deepEqual(payload.attachments, [{ id: 0, filename: 'leaderboard.png' }]);
     assert.equal(payload.files.length, 1);
+    assert.match(payload.content, /^-# Last updated <t:\d+:R>$/);
   });
 
   test('free boards send the embed and clear any old image', () => {
