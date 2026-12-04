@@ -133,4 +133,18 @@ describe('club name tag', () => {
     const cleared = await call('PUT', `/api/clubs?guild=${GUILD_A}`, { site: true, nameTag: '' }, asSiteOwner);
     assert.equal(cleared.body.nameTag, '');
   });
+
+  test('one tag color for the whole network, else each club\'s card color', async () => {
+    const { clubNameTagStyle } = await import('../scripts/clubService.js');
+    const bad = await call('PUT', `/api/clubs?guild=${GUILD_A}`, { site: true, nameTagColor: 'pink' }, asSiteOwner);
+    assert.equal(bad.status, 400);
+    const res = await call('PUT', `/api/clubs?guild=${GUILD_A}`, { site: true, nameTag: '@BUNS', nameTagColor: '#FF7EB6' }, asSiteOwner);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.nameTagColor, '#ff7eb6');
+    assert.deepEqual(clubNameTagStyle(GUILD_A, '123'), { nameTag: '@BUNS', tagColor: '#ff7eb6' });
+    assert.deepEqual(clubNameTagStyle(GUILD_A, '456'), { nameTag: '@BUNS', tagColor: '#ff7eb6' });
+    const cleared = await call('PUT', `/api/clubs?guild=${GUILD_A}`, { site: true, nameTag: '', nameTagColor: '' }, asSiteOwner);
+    assert.equal(cleared.body.nameTagColor, '');
+    assert.deepEqual(clubNameTagStyle(GUILD_A, '123'), {});
+  });
 });
