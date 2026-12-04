@@ -79,7 +79,7 @@ const C = {
 const W = 1600;
 const PAD = 36;
 const GAP = 40;
-const HEADER_H = 150;
+const HEADER_H = 176;
 const TABLE_HEAD_H = 46;
 const ROW_H = 54;
 const FOOTER_H = 52;
@@ -130,13 +130,6 @@ function commas(n) {
   return Math.trunc(Number(n) || 0).toLocaleString('en-US');
 }
 
-/** Rough display width: CJK and other wide characters count double. */
-function displayWidth(text) {
-  let w = 0;
-  for (const ch of text) w += /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 2 : 1;
-  return w;
-}
-
 /**
  * In-game names often use full-width symbols (＠ ！ ＃ ～ and full-width letters/digits). Only the
  * CJK fallback font has those glyphs, so they render wide and in a different face. Draw them as
@@ -147,17 +140,6 @@ export function halfwidthSymbols(text) {
     .replace(/[\uFF01-\uFF5E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
     .replace(/\u3000/g, ' ')
     .replace(/[\u301C\uFF5E]/g, '~');
-}
-
-function truncate(text, maxWidth) {
-  const name = halfwidthSymbols(text).trim() || 'Unknown';
-  if (displayWidth(name) <= maxWidth) return name;
-  let out = '';
-  for (const ch of name) {
-    if (displayWidth(out + ch) > maxWidth - 1) break;
-    out += ch;
-  }
-  return `${out}…`;
 }
 
 // ── Club name tag (e.g. "@BUNS") ──────────────────────────────────────────────
@@ -407,6 +389,34 @@ function formatJst(iso) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} JST`;
 }
 
+function finiteRank(value) {
+  const n = Number(value);
+  return value != null && Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * Places the club moved since uma.moe's last daily tally (positive = up), or null when unknown.
+ * Early in a month uma.moe reports `yesterday_points` as 0 and `yesterday_rank` from that empty
+ * snapshot, so no change is shown then (same rule as the public site's club cards).
+ */
+export function clubRankChange(circle = {}) {
+  const now = finiteRank(circle.live_rank) ?? finiteRank(circle.monthly_rank);
+  const before = finiteRank(circle.yesterday_rank);
+  const yesterdayPoints = Number(circle.yesterday_points);
+  if (now == null || before == null || !(yesterdayPoints > 0)) return null;
+  return before - now;
+}
+
+function clubRankChangeSvg(change, x, cy) {
+  if (change === 0) return `<rect x="${x}" y="${cy - 3}" width="24" height="6" rx="3" fill="${C.faint}"/>`;
+  const up = change > 0;
+  const color = up ? C.up : C.down;
+  const tri = up
+    ? `M${x} ${cy + 10} l13 -20 l13 20 z`
+    : `M${x} ${cy - 10} l13 20 l13 -20 z`;
+  return `<path d="${tri}" fill="${color}"/><text x="${x + 34}" y="${cy + 12}" fill="${color}" font-size="34" font-weight="700">${Math.abs(change)}</text>`;
+}
+
 function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace, nameTag, tagColor }) {
   const parts = [];
   const height = TABLE_HEAD_H + slots * ROW_H;
@@ -454,9 +464,9 @@ function tableColumnSvg({ left, top, slots, startIdx, rows, movement, showPace, 
  * `nameTag` is the server's club tag (e.g. "@BUNS"): drawn in the club's color inside names, with a
  * count of who wears it in the header, to nudge the rest of the club to add it.
  * @param {{ circle: object, rows: object[], movement?: Map<string, number>, dailyTarget?: number|null,
- *   targetLabel?: string|null, now?: Date, nameTag?: string|null, tagColor?: string|null }} input
+ *   now?: Date, nameTag?: string|null, tagColor?: string|null }} input
  */
-export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map(), dailyTarget = null, targetLabel = null, now = new Date(), dataAsOf = null, nameTag = null, tagColor = null }) {
+export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map(), dailyTarget = null, now = new Date(), dataAsOf = null, nameTag = null, tagColor = null }) {
   const tag = normalizeNameTag(nameTag);
   const tagFill = readableTagColor(tagColor);
   const showPace = dailyTarget != null;
@@ -466,27 +476,52 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
   const height = tableTop + TABLE_HEAD_H + perColumn * ROW_H + FOOTER_H;
   const elapsedDays = paceElapsedDays(now, dataAsOf);
 
-  const rank = circle.live_rank ?? circle.monthly_rank;
-  const meta = [
-    rank != null ? `Rank #${commas(rank)}` : null,
-    circle.last_month_rank != null ? `Last month #${commas(circle.last_month_rank)}` : null,
-    `${rows.length}/${CLUB_SIZE} active`,
-  ].filter(Boolean).join('  ·  ');
-
-  const targetLine = showPace
-    ? `Target ${compact(dailyTarget)}/day per member${targetLabel ? ` (${targetLabel})` : ''}  ·  Expected by today ${compact(dailyTarget * elapsedDays)}`
-    : 'No fan target set. Admins can set one with /club settings.';
-
   const parts = [];
   parts.push(`<rect width="${W}" height="${height}" fill="${C.bg}"/>`);
   parts.push(`<rect x="0" y="0" width="${W}" height="6" fill="${C.accent}"/>`);
-  parts.push(`<text x="${PAD}" y="80" fill="${C.text}" font-size="54" font-weight="700">${esc(truncate(circle.name || 'Club', 26))}</text>`);
-  parts.push(`<text x="${W - PAD}" y="78" fill="${C.text}" font-size="30" font-weight="700" text-anchor="end">${esc(meta)}</text>`);
-  parts.push(`<text x="${PAD}" y="126" fill="${showPace ? C.muted : C.faint}" font-size="24">${esc(targetLine)}</text>`);
-  if (tag && rows.length) {
-    const wearing = rows.filter((row) => findNameTag(row.name, tag)).length;
-    parts.push(`<text x="${W - PAD}" y="126" fill="${C.muted}" font-size="24" text-anchor="end">`
+
+  // Right: the club's rank, big, with its change since uma.moe's last daily tally, and last
+  // month's rank under it.
+  const rank = finiteRank(circle.live_rank) ?? finiteRank(circle.monthly_rank);
+  let rankBlockW = 0;
+  if (rank != null) {
+    const rankText = `#${commas(rank)}`;
+    const rankW = textWidth(rankText, 92, true);
+    const rankLeft = W - PAD - rankW;
+    parts.push(`<text x="${W - PAD}" y="104" fill="${C.text}" font-size="92" font-weight="700" text-anchor="end">${esc(rankText)}</text>`);
+    rankBlockW = rankW;
+    const change = clubRankChange(circle);
+    if (change != null) {
+      const changeW = change === 0 ? 24 : 34 + textWidth(String(Math.abs(change)), 34, true);
+      const x = rankLeft - 22 - changeW;
+      parts.push(clubRankChangeSvg(change, x, 74));
+      rankBlockW += 22 + changeW;
+    }
+    const lastMonth = finiteRank(circle.last_month_rank);
+    if (lastMonth != null) {
+      parts.push(`<text x="${W - PAD}" y="148" fill="${C.muted}" font-size="26" text-anchor="end">Last month <tspan fill="${C.text}" font-weight="700">#${commas(lastMonth)}</tspan></text>`);
+    }
+  }
+
+  // Left: club name (with how many wear the club tag), then the target line.
+  const wearing = tag && rows.length ? rows.filter((row) => findNameTag(row.name, tag)).length : null;
+  const tagW = wearing != null ? textWidth(`${tag} ${wearing}/${rows.length}`, 28, true) + 24 : 0;
+  const nameRoom = W - 2 * PAD - (rankBlockW ? rankBlockW + 48 : 0) - tagW;
+  const clubName = fitWidth(halfwidthSymbols(circle.name || 'Club').trim() || 'Club', nameRoom, 54, true);
+  parts.push(`<text x="${PAD}" y="80" fill="${C.text}" font-size="54" font-weight="700">${esc(clubName)}</text>`);
+  if (wearing != null) {
+    const x = PAD + textWidth(clubName, 54, true) + 24;
+    parts.push(`<text x="${x}" y="80" fill="${C.muted}" font-size="28">`
       + `<tspan fill="${tagFill}" font-weight="700">${esc(tag)}</tspan> ${wearing}/${rows.length}</text>`);
+  }
+
+  if (showPace) {
+    // Labels quiet, numbers loud: the two figures are what people check.
+    const num = (value) => `<tspan fill="${C.accent}" font-size="40" font-weight="700">${esc(compact(value))}</tspan>`;
+    parts.push(`<text x="${PAD}" y="144" fill="${C.muted}" font-size="28">`
+      + `Target ${num(dailyTarget)}/day.<tspan dx="18">Expected by today</tspan> ${num(dailyTarget * elapsedDays)}</text>`);
+  } else {
+    parts.push(`<text x="${PAD}" y="140" fill="${C.faint}" font-size="24">No fan target set. Admins can set one with /club settings.</text>`);
   }
 
   for (let c = 0; c < 2; c += 1) {
