@@ -17,6 +17,7 @@ import { isCurrentMemberOf, withoutCurrentMembers } from './applicantMembership.
 import {
   getAllLeaderboardChannels,
   getGuildClubSettings,
+  getGuildClubs,
   isGuildClubRegistered,
   isPremiumGuild,
   listRegisteredGuildIds,
@@ -61,6 +62,7 @@ import {
   hydrateClubTargets,
   listGuildDashboardClubs,
   resolveUmaProfile,
+  tierForRankGrade,
   withPlannedMemberCounts,
 } from './dashboardUma.js';
 import {
@@ -941,6 +943,13 @@ export function mountDashboard(app) {
       }
       const circleId = String(req.query.circleId || req.body.circleId || '');
       const colorBefore = getClubSettingsMap(ctx.guildId)[circleId]?.cardColor || null;
+      const previous = getGuildClubs(ctx.guildId).find((club) => String(club.circleId) === circleId);
+      const dynamic = req.body.dynamicRequirement === true;
+      // Follow the club rank picked above; a club with no rank badge keeps the tier it follows.
+      const followTier = dynamic ? (tierForRankGrade(req.body.rankGrade) || previous?.targetTier || null) : null;
+      if (dynamic && !followTier) {
+        return res.status(400).json({ error: 'Pick a club rank to follow its uma.moe threshold.' });
+      }
       const settings = await upsertClubSettings(ctx.guildId, circleId, {
         dailyTarget: req.body.dailyTarget,
         severeRatio: req.body.severeRatio,
@@ -952,9 +961,20 @@ export function mountDashboard(app) {
         cardColor2: req.body.cardColor2 || null,
         name: req.body.name,
       });
+      // The requirement is the bot's own club target too (what /leaderboard and the posted board
+      // use), so the dashboard and Discord can never show two different numbers.
+      const daily = Math.trunc(Number(req.body.dailyTarget));
+      const targetPatch = dynamic
+        ? { targetTier: followTier, manualTarget: null }
+        : { targetTier: null, manualTarget: Number.isFinite(daily) && daily > 0 ? daily : null };
+      const targetChanged = previous
+        && (previous.targetTier !== targetPatch.targetTier || previous.manualTarget !== targetPatch.manualTarget);
+      if (targetChanged) updateGuildClubSettings(ctx.guildId, circleId, targetPatch);
       const tagSite = getSite(ctx.guildId);
-      if ((settings.cardColor || null) !== colorBefore && tagSite.nameTag && !tagSite.nameTagColor && isPremiumGuild(ctx.guildId)) {
-        // Without a network tag color, the club tag on the image board is drawn in the card color.
+      const tagRecolored = (settings.cardColor || null) !== colorBefore && tagSite.nameTag && !tagSite.nameTagColor && isPremiumGuild(ctx.guildId);
+      if (targetChanged || tagRecolored) {
+        // The image board shows the target; without a network tag color, it draws the club tag
+        // in the card color.
         void refreshAutoLeaderboard(ctx.guildId, circleId, { priority: 'cron' });
       }
       res.json({ circleId, ...settings, name: req.body.name });
