@@ -844,7 +844,7 @@ export function mountDashboard(app) {
           || (site.nameTag && (site.nameTagColor || '') !== (before.nameTagColor || ''));
         if (tagChanged && isPremiumGuild(ctx.guildId)) {
           // The tag is drawn on every club's image board: redraw them all.
-          for (const club of listGuildDashboardClubs(ctx.guildId)) void refreshAutoLeaderboard(ctx.guildId, club.circleId);
+          for (const club of listGuildDashboardClubs(ctx.guildId)) void refreshAutoLeaderboard(ctx.guildId, club.circleId, { priority: 'cron' });
         }
         return res.json({
           theme: site.theme,
@@ -907,7 +907,7 @@ export function mountDashboard(app) {
         } else {
           const after = getGuildClubSettings(ctx.guildId, circleId);
           const redraw = ['showTotal', 'showAvg', 'showToday', 'leaderboardFormat'].some((key) => before[key] !== after[key]);
-          if (redraw) void refreshAutoLeaderboard(ctx.guildId, circleId);
+          if (redraw) void refreshAutoLeaderboard(ctx.guildId, circleId, { priority: 'cron' });
         }
         const saved = getGuildClubSettings(ctx.guildId, circleId);
         return res.json({
@@ -975,7 +975,7 @@ export function mountDashboard(app) {
       if (targetChanged || tagRecolored) {
         // The image board shows the target; without a network tag color, it draws the club tag
         // in the card color.
-        void refreshAutoLeaderboard(ctx.guildId, circleId);
+        void refreshAutoLeaderboard(ctx.guildId, circleId, { priority: 'cron' });
       }
       res.json({ circleId, ...settings, name: req.body.name });
     } catch (error) {

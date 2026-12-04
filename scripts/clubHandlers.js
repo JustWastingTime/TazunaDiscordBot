@@ -23,6 +23,7 @@ import {
   buildAllLeaderboardPageButtons,
   buildAllLeaderboardPageResponse,
   buildClubDatasets,
+  commandCircleMaxAgeMs,
   buildLeaderboardSelectRow,
   buildProfileEmbed,
   buildProfileEmbedForViewerId,
@@ -41,7 +42,7 @@ import {
   resolveLeaderboardFromCircleId,
   resolveProfileFromPick,
 } from './clubService.js';
-import { hashLeaderboardContent } from './clubLeaderboardCron.js';
+import { hashLeaderboardContent, hourlyRefreshMinute } from './clubLeaderboardCron.js';
 import { sendChannelMessage } from './quizDiscord.js';
 import { isBotOwner, isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { dashboardPublicUrl } from './dashboardRoutes.js';
@@ -233,12 +234,13 @@ export function handleClubComponent(customId, values) {
 
 export async function runClubComponentAction(action, context = {}) {
   if (action.kind === 'profile_pick') {
-    const embed = await resolveProfileFromPick(action.value);
+    const embed = await resolveProfileFromPick(action.value, { guildId: context.guildId ?? null });
     return { embeds: [embed], components: [] };
   }
   if (action.kind === 'leaderboard_pick') {
     const embed = await resolveLeaderboardFromCircleId(action.value, {
       guildId: context.guildId ?? null,
+      maxAgeMs: commandCircleMaxAgeMs(context.guildId ?? null),
     });
     return { embeds: [embed], components: [] };
   }
@@ -428,6 +430,7 @@ async function sendLinkedProfileFollowup(sendFollowup, {
 
   const { embed, resolvedCircle } = await buildProfileEmbedForViewerId(link.viewerId, {
     circleIdHint: link.circleId || undefined,
+    maxAgeMs: commandCircleMaxAgeMs(guildId),
     festa: {
       gambaCoins: link.gambaCoins,
       gambaWr: link.gambaWr,
@@ -497,7 +500,7 @@ export async function handleProfile(req) {
             return;
           }
 
-          const datasets = await buildClubDatasets(guildClubs.map((c) => c.circleId));
+          const datasets = await buildClubDatasets(guildClubs.map((c) => c.circleId), { maxAgeMs: commandCircleMaxAgeMs(guildId) });
           const candidates = findTrainerCandidates(nameArg, datasets);
           if (!candidates.length) {
             await sendFollowup({
@@ -574,7 +577,7 @@ export async function handleLeaderboard(req) {
           }
 
           if (isAllClubsLeaderboardQuery(clubNameArg)) {
-            const { embeds } = await buildAllLeaderboardPackage(guildClubs);
+            const { embeds } = await buildAllLeaderboardPackage(guildClubs, { maxAgeMs: commandCircleMaxAgeMs(guildId) });
             const totalPages = embeds.length;
             await sendFollowup({
               embeds: [embeds[0]],
@@ -595,13 +598,13 @@ export async function handleLeaderboard(req) {
           }
 
           if (matches.length === 1) {
-            const pkg = await buildLeaderboardPackage(matches[0].circleId, { guildId });
+            const pkg = await buildLeaderboardPackage(matches[0].circleId, { guildId, maxAgeMs: commandCircleMaxAgeMs(guildId) });
             const { content: _unused, ...payload } = leaderboardMessagePayload(pkg);
             await sendFollowup({ ...payload, textFallback: pkg.embed });
             return;
           }
 
-          const datasets = await buildClubDatasets(matches.map((c) => c.circleId));
+          const datasets = await buildClubDatasets(matches.map((c) => c.circleId), { maxAgeMs: commandCircleMaxAgeMs(guildId) });
           const circleDataById = new Map(datasets.map((d) => [String(d.circleId), d]));
           await sendFollowup({
             content: `Multiple clubs match \`${clubNameArg}\`. Choose one:`,
@@ -619,7 +622,7 @@ export async function handleLeaderboard(req) {
           return;
         }
 
-        const pkg = await buildLeaderboardPackage(link.circleId, { guildId });
+        const pkg = await buildLeaderboardPackage(link.circleId, { guildId, maxAgeMs: commandCircleMaxAgeMs(guildId) });
         const { content: _unused, ...payload } = leaderboardMessagePayload(pkg);
         await sendFollowup({ ...payload, textFallback: pkg.embed });
       } catch (err) {
@@ -630,18 +633,19 @@ export async function handleLeaderboard(req) {
   };
 }
 
-function describeRefreshSchedule(guildId, circleData) {
+function describeRefreshSchedule(guildId, circleId, circleData) {
   const top100 = isTop100Circle(circleData?.circle);
   if (!top100) {
     const rank = circleData?.circle?.live_rank ?? circleData?.circle?.monthly_rank;
     if (typeof rank === 'number' && rank >= 101 && rank <= 10000) {
-      return 'every hour at **:15 UTC** (for ranks #101-#10000)';
+      const minute = String(hourlyRefreshMinute(String(circleId))).padStart(2, '0');
+      return `every hour at **:${minute} UTC** (for ranks #101-#10000)`;
     }
     return 'hourly when **uma.moe** publishes new fan data';
   }
   return isPremiumGuild(guildId)
     ? 'every **5 minutes** (premium server)'
-    : 'every **15 minutes** (premium servers get 5 minutes, see `/premium`)';
+    : 'every **30 minutes** (premium servers get 5 minutes, see `/premium`)';
 }
 
 export async function handleSetLeaderboardChannel(req) {
@@ -677,7 +681,7 @@ export async function handleSetLeaderboardChannel(req) {
           embedHash: hashLeaderboardContent(pkg.embed, { image: Boolean(pkg.image) }),
         });
 
-        const schedule = describeRefreshSchedule(guildId, pkg.data);
+        const schedule = describeRefreshSchedule(guildId, circleId, pkg.data);
         await sendFollowup({
           flags: InteractionResponseFlags.EPHEMERAL,
           content:
@@ -725,7 +729,7 @@ export async function handleSetPremium(req) {
   return ephemeral(
     enabled
       ? `✅ This server now has **premium**: image leaderboards (5-minute refresh for top-100), the monthly club report, mine alarms, signups and the club dashboard.${dashLine}`
-      : '✅ Premium removed. Top-100 clubs on this server will update every 15 minutes. The web dashboard is disabled.',
+      : '✅ Premium removed. Top-100 clubs on this server will update every 30 minutes. The web dashboard is disabled.',
   );
 }
 
