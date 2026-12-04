@@ -13,7 +13,6 @@ const STANDARD_TOP100_INTERVAL_MS = 30 * 60 * 1000;
 const NON_TOP100_POLL_MS = 60 * 60 * 1000;
 const HOURLY_RANK_MIN = 101;
 const HOURLY_RANK_MAX = 10000;
-const HOURLY_UPDATE_MINUTE_UTC = 15;
 const TICK_MS = 60 * 1000;
 const EDIT_STAGGER_MS = 2500;
 const CIRCLE_CACHE_TTL_MS = 3 * 60 * 1000;
@@ -74,9 +73,20 @@ function leaderboardCacheKey(guildId, circleId) {
   return guildId ? `${guildId}:${circleId}` : String(circleId);
 }
 
-function lastHourlySlotMs(now) {
+/**
+ * The minute past each hour (UTC) when this club's hourly refresh comes due. Every club gets its
+ * own fixed minute from a hash of its id, so the hourly boards spread evenly over the hour instead
+ * of all coming due at :15 and queueing a wall of uma.moe requests. Keyed on the club alone, so
+ * servers that post the same club share one fetch.
+ */
+export function hourlyRefreshMinute(circleId) {
+  const hash = crypto.createHash('sha256').update(`hourly:${circleId}`).digest();
+  return hash.readUInt32BE(0) % 60;
+}
+
+function lastHourlySlotMs(now, minute) {
   const slot = new Date(now);
-  slot.setUTCMinutes(HOURLY_UPDATE_MINUTE_UTC, 0, 0);
+  slot.setUTCMinutes(minute, 0, 0);
   if (slot.getTime() > now) slot.setUTCHours(slot.getUTCHours() - 1);
   return slot.getTime();
 }
@@ -92,7 +102,10 @@ function isPackageFresh(cached, now, entry = null) {
     if (entry && !isDueForTop100(entry, now, getTop100IntervalMs(entry.guildId))) return true;
     return age < CIRCLE_CACHE_TTL_MS;
   }
-  if (isHourlyRankBandCircle(cached.data?.circle)) return cached.fetchedAt >= lastHourlySlotMs(now);
+  if (isHourlyRankBandCircle(cached.data?.circle)) {
+    const minute = entry ? hourlyRefreshMinute(entry.circleId) : 0;
+    return cached.fetchedAt >= lastHourlySlotMs(now, minute);
+  }
   return age < NON_TOP100_CACHE_TTL_MS;
 }
 
@@ -159,10 +172,9 @@ function isHourlyRankBandCircle(circle) {
 }
 
 function isDueForHourlyRankBand(entry, now) {
-  // Due once per hourly slot (from :15 UTC). This used to be :15 only, so a board whose fetch
-  // finished at :16 or later was skipped for the whole hour.
+  // Due once an hour, from the club's own minute (see hourlyRefreshMinute).
   if (!entry.lastUpdatedAt) return true;
-  return entry.lastUpdatedAt < lastHourlySlotMs(now);
+  return entry.lastUpdatedAt < lastHourlySlotMs(now, hourlyRefreshMinute(entry.circleId));
 }
 
 function isDueForNonTop100(entry, now, pkg) {
@@ -333,7 +345,7 @@ export function startLeaderboardCron() {
   }
 
   console.log(
-    'Leaderboard cron started (tick every 60s, premium top-100: 5m, standard top-100: 30m, ranks 101-10000: hourly at :15 UTC, others: hourly when uma.moe data changes).',
+    'Leaderboard cron started (tick every 60s, premium top-100: 5m, standard top-100: 30m, ranks 101-10000: hourly, each club at its own minute, others: hourly when uma.moe data changes).',
   );
   setInterval(() => {
     runLeaderboardTick().catch((err) => console.error('Leaderboard cron tick failed:', err));

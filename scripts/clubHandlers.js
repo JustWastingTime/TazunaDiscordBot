@@ -42,7 +42,7 @@ import {
   resolveLeaderboardFromCircleId,
   resolveProfileFromPick,
 } from './clubService.js';
-import { hashLeaderboardContent } from './clubLeaderboardCron.js';
+import { hashLeaderboardContent, hourlyRefreshMinute } from './clubLeaderboardCron.js';
 import { sendChannelMessage } from './quizDiscord.js';
 import { isBotOwner, isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { dashboardPublicUrl } from './dashboardRoutes.js';
@@ -633,12 +633,13 @@ export async function handleLeaderboard(req) {
   };
 }
 
-function describeRefreshSchedule(guildId, circleData) {
+function describeRefreshSchedule(guildId, circleId, circleData) {
   const top100 = isTop100Circle(circleData?.circle);
   if (!top100) {
     const rank = circleData?.circle?.live_rank ?? circleData?.circle?.monthly_rank;
     if (typeof rank === 'number' && rank >= 101 && rank <= 10000) {
-      return 'every hour at **:15 UTC** (for ranks #101-#10000)';
+      const minute = String(hourlyRefreshMinute(String(circleId))).padStart(2, '0');
+      return `every hour at **:${minute} UTC** (for ranks #101-#10000)`;
     }
     return 'hourly when **uma.moe** publishes new fan data';
   }
@@ -680,7 +681,7 @@ export async function handleSetLeaderboardChannel(req) {
           embedHash: hashLeaderboardContent(pkg.embed, { image: Boolean(pkg.image) }),
         });
 
-        const schedule = describeRefreshSchedule(guildId, pkg.data);
+        const schedule = describeRefreshSchedule(guildId, circleId, pkg.data);
         await sendFollowup({
           flags: InteractionResponseFlags.EPHEMERAL,
           content:
