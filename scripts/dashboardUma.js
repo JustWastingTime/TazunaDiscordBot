@@ -38,9 +38,8 @@ export function listGuildDashboardClubs(guildId) {
   const max = getDashboardMaxClubs();
   return registered.map((club) => {
     const extra = extras[String(club.circleId)] || {};
-    const dailyTarget = extra.dailyTarget != null
-      ? Number(extra.dailyTarget)
-      : (typeof club.manualTarget === 'number' ? club.manualTarget : 0);
+    const target = sharedClubTarget(club, extra);
+    const dailyTarget = target.dailyTarget;
     return {
       circleId: String(club.circleId),
       name: String(club.circleName || extra.name || club.circleId),
@@ -51,7 +50,8 @@ export function listGuildDashboardClubs(guildId) {
       promotionEnabled: extra.promotionEnabled !== false,
       rankGrade: extra.rankGrade ?? null,
       ...savedCardColors(extra),
-      dynamicRequirement: extra.dynamicRequirement === true,
+      dynamicRequirement: target.dynamic,
+      targetTier: target.tier,
       storedDailyTarget: Number.isFinite(dailyTarget) ? dailyTarget : 0,
       showTotal: club.showTotal !== false,
       showAvg: club.showAvg !== false,
@@ -73,10 +73,35 @@ const RANK_GRADE_TO_TIER = {
   b: 'B',
 };
 
+/** uma.moe tier name ('S+') for a dashboard rank grade ('splus'), or null. */
+export function tierForRankGrade(grade) {
+  return RANK_GRADE_TO_TIER[String(grade || '').toLowerCase()] || null;
+}
+
+/**
+ * A club's daily target, from the one setting the bot and the dashboard share: the bot's
+ * per-circle target (/club settings in Discord, or Requirements on the dashboard). A manual
+ * number wins, then a uma.moe tier to follow. Clubs with neither fall back to what older
+ * dashboards stored on their own.
+ */
+function sharedClubTarget(club, extra) {
+  const stored = Number(extra.dailyTarget);
+  const fallback = Number.isFinite(stored) && extra.dailyTarget != null ? stored : 0;
+  if (typeof club.manualTarget === 'number') {
+    return { dailyTarget: club.manualTarget, dynamic: false, tier: null };
+  }
+  if (club.targetTier) {
+    return { dailyTarget: fallback, dynamic: true, tier: String(club.targetTier) };
+  }
+  const tier = extra.dynamicRequirement === true ? tierForRankGrade(extra.rankGrade) : null;
+  return { dailyTarget: fallback, dynamic: Boolean(tier), tier };
+}
+
 export async function applyDynamicDailyTargets(clubs) {
   const next = clubs.map((club) => ({
     ...club,
     dynamicRequirement: club.dynamicRequirement === true,
+    targetTier: club.targetTier || (club.dynamicRequirement === true ? tierForRankGrade(club.rankGrade) : null),
     storedDailyTarget: Number.isFinite(Number(club.storedDailyTarget))
       ? Number(club.storedDailyTarget)
       : club.dailyTarget,
@@ -86,8 +111,7 @@ export async function applyDynamicDailyTargets(clubs) {
     const tiers = await getRankThresholds();
     return next.map((club) => {
       if (!club.dynamicRequirement) return club;
-      const tierName = RANK_GRADE_TO_TIER[String(club.rankGrade || '').toLowerCase()];
-      const threshold = tierName ? findRankThreshold(tiers, tierName) : null;
+      const threshold = club.targetTier ? findRankThreshold(tiers, club.targetTier) : null;
       const live = threshold ? computeMemberDailyTarget(threshold) : null;
       const dailyTarget = live != null && live > 0
         ? Math.max(1, Math.round(live))
