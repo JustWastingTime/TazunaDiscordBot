@@ -6,7 +6,12 @@ import {
   updateLeaderboardChannelState,
   removeLeaderboardChannel,
 } from './clubDatabase.js';
-import { buildLeaderboardPackage, getUmaApiKey, leaderboardMessagePayload } from './clubService.js';
+import {
+  buildLeaderboardPackage,
+  getUmaApiKey,
+  leaderboardMessagePayload,
+  leaderboardUpdatedLine,
+} from './clubService.js';
 
 const PREMIUM_TOP100_INTERVAL_MS = 5 * 60 * 1000;
 const STANDARD_TOP100_INTERVAL_MS = 30 * 60 * 1000;
@@ -233,8 +238,8 @@ function collectDueChannels(channels, now, packagesByCircle) {
   return due;
 }
 
-async function editLeaderboardMessage(entry, pkg) {
-  await editChannelMessage(entry.channelId, entry.messageId, leaderboardMessagePayload(pkg));
+async function editLeaderboardMessage(entry, pkg, now) {
+  await editChannelMessage(entry.channelId, entry.messageId, leaderboardMessagePayload(pkg, now));
 }
 
 async function processDueChannel(entry, pkg, now) {
@@ -243,13 +248,16 @@ async function processDueChannel(entry, pkg, now) {
     entry.lastEmbedHash === pkg.contentHash &&
     getSyncedCircleUpdatedMs(entry) >= (getCircleUpdatedMs(pkg.data?.circle) ?? 0);
 
-  if (unchanged) {
-    updateLeaderboardChannelState(entry.guildId, entry.circleId, { lastUpdatedAt: now });
-    return;
-  }
-
   try {
-    await editLeaderboardMessage(entry, pkg);
+    if (unchanged) {
+      // Nothing new to draw, so only bump the "Last updated" line. Leaving out embeds and
+      // attachments keeps the current image or embed as it is, with no re-upload.
+      await editChannelMessage(entry.channelId, entry.messageId, { content: leaderboardUpdatedLine(now) });
+      updateLeaderboardChannelState(entry.guildId, entry.circleId, { lastUpdatedAt: now });
+      return;
+    }
+
+    await editLeaderboardMessage(entry, pkg, now);
     updateLeaderboardChannelState(entry.guildId, entry.circleId, {
       lastUpdatedAt: now,
       lastEmbedHash: pkg.contentHash,
@@ -262,6 +270,10 @@ async function processDueChannel(entry, pkg, now) {
       console.warn(`Leaderboard message or channel missing for guild ${entry.guildId} club ${entry.circleId}, removing channel.`);
       removeLeaderboardChannel(entry.guildId, entry.circleId);
       return;
+    }
+    if (unchanged) {
+      // The board is still correct; try the timestamp again next time instead of every tick.
+      updateLeaderboardChannelState(entry.guildId, entry.circleId, { lastUpdatedAt: now });
     }
     console.error(
       `Failed to update leaderboard guild ${entry.guildId} circle ${entry.circleId} message ${entry.messageId}:`,
