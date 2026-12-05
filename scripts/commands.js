@@ -813,40 +813,44 @@ const BIRTHDAY_COMMAND = {
       options: [
         { type: 4, name: 'month', description: 'Your birth month', required: true, choices: MONTH_CHOICES },
         { type: 4, name: 'day', description: 'Day of the month (leave empty to share only the month)', required: false, min_value: 1, max_value: 31 },
-        { type: 3, name: 'oshi', description: 'Your oshi uma, who will wish you happy birthday', required: false, autocomplete: true },
       ],
-    },
-    {
-      type: 1,
-      name: 'oshi',
-      description: 'Pick the uma who wishes you happy birthday (type none for Tazuna)',
-      options: [
-        { type: 3, name: 'uma', description: 'Uma name', required: true, autocomplete: true },
-      ],
-    },
-    {
-      type: 1,
-      name: 'view',
-      description: 'See your saved birthday and oshi',
     },
     {
       type: 1,
       name: 'list',
-      description: "This month's birthdays in this server",
+      description: 'Birthdays in this server for a month',
       options: [
-        { type: 4, name: 'month', description: 'Another month', required: false, choices: MONTH_CHOICES },
+        { type: 4, name: 'month', description: 'Which month (default: this month)', required: false, choices: MONTH_CHOICES },
       ],
     },
     {
       type: 1,
       name: 'privacy',
-      description: 'Hide yourself from /birthday list, or stop wishes in this server',
+      description: 'Hide your birthday from the list',
       options: [
-        { type: 5, name: 'show_in_list', description: 'Show you in /birthday list', required: false },
-        { type: 5, name: 'wish_me_here', description: 'Wish you in this server', required: false },
+        { type: 5, name: 'hide', description: 'True to hide, False to show again', required: true },
       ],
     },
   ],
+};
+
+const OSHI_COMMAND = {
+  name: 'oshi',
+  description: 'Pick your oshi uma (she wishes you happy birthday)',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
+  options: [
+    { type: 3, name: 'uma', description: 'Uma name (type none to clear; leave empty to see yours)', required: false, autocomplete: true },
+  ],
+};
+
+const SET_BIRTHDAY_CHANNEL_COMMAND = {
+  name: 'setbirthdaychannel',
+  description: 'Use this channel for birthday wishes and the monthly birthday list (admin, premium)',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
 };
 
 const ALL_COMMANDS = [
@@ -875,6 +879,8 @@ const ALL_COMMANDS = [
   SET_APPLICATION_CHANNEL_COMMAND,
   SIGNUP_COMMAND,
   BIRTHDAY_COMMAND,
+  OSHI_COMMAND,
+  SET_BIRTHDAY_CHANNEL_COMMAND,
 ];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);

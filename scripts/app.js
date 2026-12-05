@@ -65,7 +65,7 @@ const CLUB_GIVE_UP_MS = Math.max(CLUB_SLOW_REPLY_MS + 1000, Number(process.env.C
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { addGambaCoins, ensureQuizUser, isPremiumGuild, listAllGuildClubs, listMonthlyReportTargets, withWalletLock } from './clubDatabase.js';
 import { payoutLineFor, runClubPayoutTick } from './clubPayouts.js';
-import { fetchGuildMember, sendChannelMessage } from './quizDiscord.js';
+import { deleteChannelMessage, editChannelMessage, fetchGuildMember, sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
   PREMIUM_INFO_ID,
@@ -939,7 +939,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       }
     }
 
-    if (data.name === 'birthday') {
+    if (data.name === 'oshi') {
       return res.send({
         type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
         data: { choices: birthdayAutocomplete(data) },
@@ -1780,7 +1780,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
 
     if (isBirthdayCommand(name)) {
       try {
-        return res.send(dispatchBirthdayCommand(req));
+        return res.send(await dispatchBirthdayCommand(req));
       } catch (err) {
         console.error('birthday command failed:', err);
         return res.send({
@@ -3110,6 +3110,8 @@ export function startServer() {
     startBirthdayCron({
       isPremium: isPremiumGuild,
       send: sendChannelMessage,
+      edit: editChannelMessage,
+      remove: deleteChannelMessage,
       isMember: async (guildId, userId) => {
         try {
           return Boolean(await fetchGuildMember(guildId, userId));

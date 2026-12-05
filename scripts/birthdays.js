@@ -5,14 +5,20 @@
 // first 24 hours; staff change it from the dashboard. A member may also pick an oshi uma, who then
 // says the birthday line instead of Tazuna.
 //
-// Every few minutes the tick looks at each premium server with a birthday channel:
-//  - members with a full date get their own post on the day, at midnight in the server's time zone
-//  - members who gave only the month share one post on the 1st of that month
+// Days are counted in Japan time (UTC+9) on every server.
+//
+// Each premium server can have a birthday channel (/setbirthdaychannel or the dashboard). Every
+// few minutes the tick keeps it tidy:
+//  - on the 1st, last month's board and wishes are deleted and a new board (this month's
+//    birthdays) is posted at the top
+//  - members with a full date get their own post on the day, at midnight JST
+//  - members who gave only the month share one post on the 1st
 // Each member gets the GambaCoin gift once a year, however many servers they get wished in.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { DATA_DIR } from './dataDir.js';
+import { getOshi, oshiThumbnail } from './oshi.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STORE_PATH = path.join(DATA_DIR, 'birthdays.json');
@@ -36,7 +42,8 @@ export const MONTH_NAMES = [
 /** Days in each month, counting February 29 so leap-day birthdays can be saved. */
 const MAX_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-export const DEFAULT_SETTINGS = Object.freeze({ enabled: true, channelId: null, utcOffset: 0 });
+/** Every server counts days in Japan time. */
+export const BIRTHDAY_UTC_OFFSET = 9;
 
 /** Tazuna's own lines, for members with no oshi (or an oshi with no lines yet). */
 export const TAZUNA_LINES = [
@@ -111,7 +118,7 @@ function isLeapYear(year) {
 }
 
 /** The calendar date at a UTC offset in hours (e.g. 7 for UTC+7). */
-export function localDate(now, utcOffset = 0) {
+export function localDate(now, utcOffset = BIRTHDAY_UTC_OFFSET) {
   const shifted = new Date(now.getTime() + Number(utcOffset || 0) * 60 * 60 * 1000);
   return { year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate() };
 }
@@ -125,25 +132,6 @@ export function isBirthdayOn(record, date) {
   return record.month === date.month && record.day === date.day;
 }
 
-/** Offsets offered for a server's time zone: UTC-12 to UTC+14 in hours. */
-export function normalizeUtcOffset(value) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return null;
-  const rounded = Math.round(n * 2) / 2;
-  if (rounded < -12 || rounded > 14) return null;
-  return rounded;
-}
-
-export function formatUtcOffset(offset) {
-  const n = Number(offset) || 0;
-  if (n === 0) return 'UTC';
-  const sign = n > 0 ? '+' : '-';
-  const abs = Math.abs(n);
-  const hours = Math.floor(abs);
-  const minutes = Math.round((abs - hours) * 60);
-  return `UTC${sign}${hours}${minutes ? `:${String(minutes).padStart(2, '0')}` : ''}`;
-}
-
 // ── Members ───────────────────────────────────────────────────────────────────
 
 function publicRecord(discordUserId, user) {
@@ -155,7 +143,7 @@ function publicRecord(discordUserId, user) {
     day: user.day ?? null,
     setAt: user.setAt ?? null,
     fixUsed: Boolean(user.fixUsed),
-    oshi: user.oshi || null,
+    oshi: getOshi(discordUserId),
     showInList: user.showInList !== false,
     guildIds: Array.isArray(user.guildIds) ? [...user.guildIds] : [],
     editedAt: user.editedAt ?? null,
@@ -223,23 +211,11 @@ export function registerBirthday({ discordUserId, guildId, month, day = null, di
   });
 }
 
-/** Set or clear (null) a member's oshi uma. Anyone can change their oshi any time. */
-export function setOshi(discordUserId, oshi, { displayName = null } = {}) {
+/** Hide from (or show again in) /birthday list and the channel board. */
+export function setBirthdayHidden(discordUserId, hidden) {
   return mutate((store) => {
     const user = userEntry(store, discordUserId);
-    if (displayName) user.displayName = displayName;
-    user.oshi = oshi || null;
-    return publicRecord(discordUserId, user);
-  });
-}
-
-/** Show or hide in /birthday list, and get or stop wishes in one server. Only the fields given change. */
-export function setBirthdayPrivacy(discordUserId, guildId, { showInList, wishHere } = {}) {
-  return mutate((store) => {
-    const user = userEntry(store, discordUserId);
-    if (typeof showInList === 'boolean') user.showInList = showInList;
-    if (wishHere === true) addGuild(user, guildId);
-    if (wishHere === false) user.guildIds = user.guildIds.filter((id) => id !== String(guildId));
+    user.showInList = !hidden;
     return publicRecord(discordUserId, user);
   });
 }
@@ -292,7 +268,6 @@ export function getGuildBirthdaySettings(guildId) {
   return {
     enabled: saved.enabled !== false,
     channelId: saved.channelId ? String(saved.channelId) : null,
-    utcOffset: normalizeUtcOffset(saved.utcOffset) ?? DEFAULT_SETTINGS.utcOffset,
   };
 }
 
@@ -303,21 +278,12 @@ export function updateGuildBirthdaySettings(guildId, patch = {}) {
     const entry = store.guilds[key] || {};
     if (typeof patch.enabled === 'boolean') entry.enabled = patch.enabled;
     if (patch.channelId !== undefined) entry.channelId = patch.channelId ? String(patch.channelId) : null;
-    if (patch.utcOffset !== undefined) {
-      const offset = normalizeUtcOffset(patch.utcOffset);
-      if (offset === null) throw Object.assign(new Error('Pick a time zone from UTC-12 to UTC+14.'), { statusCode: 400 });
-      entry.utcOffset = offset;
-    }
     store.guilds[key] = entry;
-    return {
-      enabled: entry.enabled !== false,
-      channelId: entry.channelId || null,
-      utcOffset: normalizeUtcOffset(entry.utcOffset) ?? DEFAULT_SETTINGS.utcOffset,
-    };
+    return { enabled: entry.enabled !== false, channelId: entry.channelId || null };
   });
 }
 
-// ── Oshi and quotes ───────────────────────────────────────────────────────────
+// ── Quotes ───────────────────────────────────────────────────────────
 
 let quotesCache = null;
 let quotesMtime = 0;
@@ -335,43 +301,6 @@ export function loadBirthdayQuotes() {
     quotesCache ||= {};
   }
   return quotesCache;
-}
-
-/** Every uma name once, from character.json rows. */
-export function oshiNames(characters = []) {
-  const names = new Set();
-  for (const row of characters) {
-    const name = String(row?.character_name || '').trim();
-    if (name) names.add(name);
-  }
-  return [...names].sort((a, b) => a.localeCompare(b));
-}
-
-/** Match what a member typed to an uma name (case and punctuation don't matter). */
-export function resolveOshi(input, characters = []) {
-  const flat = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const q = flat(input);
-  if (!q) return null;
-  const names = oshiNames(characters);
-  return names.find((name) => flat(name) === q)
-    || names.find((name) => flat(name).startsWith(q))
-    || null;
-}
-
-export function oshiAutocompleteChoices(query, characters = []) {
-  const q = String(query || '').trim().toLowerCase();
-  const names = oshiNames(characters);
-  const starts = names.filter((name) => name.toLowerCase().startsWith(q));
-  const contains = names.filter((name) => !name.toLowerCase().startsWith(q) && name.toLowerCase().includes(q));
-  return [...starts, ...contains].slice(0, 25).map((name) => ({ name, value: name }));
-}
-
-/** The uma's portrait for the embed: the original outfit if there is one. */
-export function oshiThumbnail(oshi, characters = []) {
-  if (!oshi) return null;
-  const rows = characters.filter((row) => row?.character_name === oshi && row.thumbnail);
-  const original = rows.find((row) => row.type === 'Original') || rows[0];
-  return original?.thumbnail || null;
 }
 
 function hashString(text) {
@@ -447,6 +376,137 @@ export function buildMonthMessages({ month, year, members, coins = MONTH_ONLY_CO
   return messages;
 }
 
+// ── Channel board ─────────────────────────────────────────────────────────────
+
+/** "2026-12": the board's month. */
+export function monthKeyOf(date) {
+  return `${date.year}-${String(date.month).padStart(2, '0')}`;
+}
+
+/** The embed at the top of the birthday channel: this month's birthdays (hidden members left out). */
+export function buildBoardMessage(guildId, today) {
+  const month = today.month;
+  const short = MONTH_NAMES[month - 1].slice(0, 3);
+  const members = listGuildBirthdays(guildId).filter((m) => m.month === month && m.showInList);
+  const dated = members.filter((m) => m.day).map((m) => {
+    const isToday = isBirthdayOn(m, today);
+    return `${isToday ? '🎉 ' : ''}**${short} ${m.day}** · <@${m.discordUserId}>${m.oshi ? ` · ${m.oshi}` : ''}${isToday ? ' · **today!**' : ''}`;
+  });
+  const monthOnly = members.filter((m) => !m.day).map((m) => `<@${m.discordUserId}>${m.oshi ? ` · ${m.oshi}` : ''}`);
+  const parts = [];
+  if (dated.length) parts.push(dated.join('\n'));
+  if (monthOnly.length) parts.push(`**Sometime in ${MONTH_NAMES[month - 1]}**\n${monthOnly.join('\n')}`);
+  return {
+    embeds: [{
+      title: `🎂 ${MONTH_NAMES[month - 1]} birthdays`,
+      description: (parts.join('\n\n') || 'No birthdays this month yet.').slice(0, 4000),
+      color: BIRTHDAY_COLOR,
+      footer: { text: 'Save yours with /birthday set · Pick your uma with /oshi · Days count in Japan time (UTC+9)' },
+    }],
+    allowed_mentions: { parse: [] },
+  };
+}
+
+function boardHash(payload) {
+  return String(hashString(JSON.stringify(payload.embeds)));
+}
+
+function saveBoard(guildId, board) {
+  mutate((store) => {
+    const key = String(guildId);
+    store.guilds[key] ||= {};
+    store.guilds[key].board = board;
+  });
+}
+
+function getBoard(guildId) {
+  const board = loadBirthdayStore().guilds[String(guildId)]?.board;
+  return board && typeof board === 'object' ? { wishMessageIds: [], ...board } : null;
+}
+
+/**
+ * Keep the board at the top of the birthday channel current. On a new month (or a new channel)
+ * last month's board and wishes are deleted first, so the new board is the first message.
+ */
+async function syncBoardUnlocked(guildId, now, deps) {
+  const settings = getGuildBirthdaySettings(guildId);
+  if (!settings.enabled || !settings.channelId || !deps.isPremium(guildId)) return { action: 'skip' };
+  const today = localDate(now);
+  const monthKey = monthKeyOf(today);
+  const payload = buildBoardMessage(guildId, today);
+  const hash = boardHash(payload);
+  const board = getBoard(guildId);
+
+  if (board?.messageId && board.channelId === settings.channelId && board.monthKey === monthKey) {
+    if (board.hash === hash) return { action: 'unchanged' };
+    try {
+      await deps.edit(board.channelId, board.messageId, payload);
+      saveBoard(guildId, { ...board, hash });
+      return { action: 'edited' };
+    } catch (err) {
+      if (err?.status !== 404) throw err;
+      // Someone deleted the board: post it again below.
+    }
+  }
+
+  if (board?.channelId) {
+    if (board.messageId) await deps.remove(board.channelId, board.messageId);
+    // Last month's wishes go too, to keep the channel clean. On a channel change they stay.
+    if (board.channelId === settings.channelId && board.monthKey !== monthKey) {
+      for (const id of board.wishMessageIds || []) await deps.remove(board.channelId, id);
+    }
+  }
+  const keepWishes = board?.channelId === settings.channelId && board?.monthKey === monthKey;
+  const posted = await deps.send(settings.channelId, payload);
+  saveBoard(guildId, {
+    channelId: settings.channelId,
+    monthKey,
+    messageId: posted?.id ? String(posted.id) : null,
+    hash,
+    wishMessageIds: keepWishes ? board.wishMessageIds || [] : [],
+  });
+  return { action: 'posted' };
+}
+
+function recordWishMessage(guildId, channelId, monthKey, messageId) {
+  if (!messageId) return;
+  mutate((store) => {
+    const board = store.guilds[String(guildId)]?.board;
+    if (!board || board.channelId !== channelId || board.monthKey !== monthKey) return;
+    board.wishMessageIds = [...(board.wishMessageIds || []), String(messageId)];
+  });
+}
+
+// One job at a time per server, so the tick and a refresh never post two boards.
+const guildQueues = new Map();
+function inGuildQueue(guildId, fn) {
+  const key = String(guildId);
+  const run = (guildQueues.get(key) || Promise.resolve()).then(fn);
+  guildQueues.set(key, run.then(() => undefined, () => undefined));
+  return run;
+}
+
+let postingDeps = null;
+
+/** Set how the bot posts (Discord calls). Done once at startup; tests pass fakes. */
+export function configureBirthdayPosting(deps) {
+  postingDeps = deps;
+}
+
+export function syncBirthdayBoard(guildId, now = new Date(), deps = postingDeps) {
+  if (!deps) return Promise.resolve({ action: 'skip' });
+  return inGuildQueue(guildId, () => syncBoardUnlocked(guildId, now, deps));
+}
+
+/** Refresh the board after a change (register, edit, privacy, channel). Never throws. */
+export function requestBoardRefresh(guildIds) {
+  const ids = Array.isArray(guildIds) ? guildIds : [guildIds];
+  return Promise.all(ids.filter(Boolean).map((id) => syncBirthdayBoard(id).catch((err) => {
+    console.warn(`[birthdays] board refresh failed in ${id}: ${err.message}`);
+    return { action: 'error' };
+  })));
+}
+
 // ── Daily tick ────────────────────────────────────────────────────────────────
 
 /** Pay this year's gift once. Returns the coins paid now (0 if paid already). */
@@ -476,91 +536,108 @@ function dropGuild(discordUserId, guildId) {
   });
 }
 
+async function wishGuild(guildId, now, deps, summary) {
+  const { isPremium, send, isMember = async () => null, credit, characters = [] } = deps;
+  const settings = getGuildBirthdaySettings(guildId);
+  if (!settings.enabled || !settings.channelId || !isPremium(guildId)) return;
+
+  try {
+    const board = await syncBoardUnlocked(guildId, now, deps);
+    if (board.action === 'posted') summary.boards += 1;
+  } catch (err) {
+    summary.errors.push(`board in ${guildId}: ${err.message}`);
+  }
+
+  const today = localDate(now);
+  const monthKey = monthKeyOf(today);
+  const done = loadBirthdayStore().posted[String(today.year)]?.[guildId] || { users: {}, months: {} };
+  const members = listGuildBirthdays(guildId);
+
+  // Drops members who left the server. Unknown (null) counts as still there.
+  const stillHere = async (member) => {
+    try {
+      const here = await isMember(guildId, member.discordUserId);
+      if (here === false) {
+        dropGuild(member.discordUserId, guildId);
+        return false;
+      }
+    } catch { /* keep them if Discord can't say */ }
+    return true;
+  };
+
+  const payAndCredit = async (member, coins, kind) => {
+    const paid = claimGift(member.discordUserId, today.year, coins, kind, now);
+    if (paid > 0) {
+      try {
+        await credit(member.discordUserId, paid, member.displayName);
+        summary.coins += paid;
+      } catch (err) {
+        summary.errors.push(`credit ${member.discordUserId}: ${err.message}`);
+      }
+    }
+    return paid;
+  };
+
+  const post = async (payload, label) => {
+    try {
+      const sent = await send(settings.channelId, payload);
+      recordWishMessage(guildId, settings.channelId, monthKey, sent?.id);
+      return true;
+    } catch (err) {
+      summary.errors.push(`${label} in ${guildId}: ${err.message}`);
+      return false;
+    }
+  };
+
+  // Month-only members first on the 1st, so the group post sits right under the board.
+  const monthSlot = String(today.month).padStart(2, '0');
+  if (today.day === 1 && !done.months?.[monthSlot]) {
+    markPosted(today.year, guildId, (entry) => { entry.months[monthSlot] = new Date(now).toISOString(); });
+    const due = [];
+    for (const member of members) {
+      if (member.day || member.month !== today.month) continue;
+      if (await stillHere(member)) due.push(member);
+    }
+    if (due.length) {
+      let paidCount = 0;
+      for (const member of due) if (await payAndCredit(member, MONTH_ONLY_COINS, 'month')) paidCount += 1;
+      // The footer says "each" only when everyone got the gift here (not already this year elsewhere).
+      const coins = paidCount === due.length ? MONTH_ONLY_COINS : 0;
+      for (const payload of buildMonthMessages({ month: today.month, year: today.year, members: due, coins })) {
+        if (await post(payload, 'month post')) summary.monthPosts += 1;
+      }
+    }
+  }
+
+  for (const member of members) {
+    if (!isBirthdayOn(member, today) || done.users?.[member.discordUserId]) continue;
+    if (!(await stillHere(member))) continue;
+    const coins = await payAndCredit(member, FULL_DATE_COINS, 'date');
+    markPosted(today.year, guildId, (entry) => { entry.users[member.discordUserId] = new Date(now).toISOString(); });
+    if (await post(buildWishMessage({ ...member, coins, year: today.year, characters }), `wish ${member.discordUserId}`)) {
+      summary.wished += 1;
+    }
+  }
+}
+
 /**
- * Post today's wishes in every premium server with a birthday channel, and pay gifts.
+ * Keep every premium server's birthday channel current: the board, today's wishes and gifts.
  * @param {Date} now
  * @param {{
  *   isPremium: (guildId: string) => boolean,
- *   send: (channelId: string, payload: object) => Promise<unknown>,
+ *   send: (channelId: string, payload: object) => Promise<{ id?: string }|null>,
+ *   edit: (channelId: string, messageId: string, payload: object) => Promise<unknown>,
+ *   remove: (channelId: string, messageId: string) => Promise<unknown>,
  *   isMember?: (guildId: string, userId: string) => Promise<boolean|null>,
  *   credit: (userId: string, coins: number, displayName: string|null) => Promise<unknown>|unknown,
  *   characters?: object[],
  * }} deps
  */
-export async function runBirthdayTick(now = new Date(), deps) {
-  const { isPremium, send, isMember = async () => null, credit, characters = [] } = deps;
-  const store = loadBirthdayStore();
-  const summary = { wished: 0, monthPosts: 0, coins: 0, errors: [] };
-
-  for (const [guildId, raw] of Object.entries(store.guilds)) {
-    const settings = getGuildBirthdaySettings(guildId);
-    if (!settings.enabled || !settings.channelId || !raw) continue;
-    if (!isPremium(guildId)) continue;
-    const today = localDate(now, settings.utcOffset);
-    const done = store.posted[String(today.year)]?.[guildId] || { users: {}, months: {} };
-    const members = listGuildBirthdays(guildId);
-
-    // Drops members who left the server. Unknown (null) counts as still there.
-    const stillHere = async (member) => {
-      try {
-        const here = await isMember(guildId, member.discordUserId);
-        if (here === false) {
-          dropGuild(member.discordUserId, guildId);
-          return false;
-        }
-      } catch { /* keep them if Discord can't say */ }
-      return true;
-    };
-
-    const payAndCredit = async (member, coins, kind) => {
-      const paid = claimGift(member.discordUserId, today.year, coins, kind, now);
-      if (paid > 0) {
-        try {
-          await credit(member.discordUserId, paid, member.displayName);
-          summary.coins += paid;
-        } catch (err) {
-          summary.errors.push(`credit ${member.discordUserId}: ${err.message}`);
-        }
-      }
-      return paid;
-    };
-
-    for (const member of members) {
-      if (!isBirthdayOn(member, today) || done.users?.[member.discordUserId]) continue;
-      if (!(await stillHere(member))) continue;
-      const coins = await payAndCredit(member, FULL_DATE_COINS, 'date');
-      markPosted(today.year, guildId, (entry) => { entry.users[member.discordUserId] = new Date(now).toISOString(); });
-      try {
-        await send(settings.channelId, buildWishMessage({ ...member, coins, year: today.year, characters }));
-        summary.wished += 1;
-      } catch (err) {
-        summary.errors.push(`wish ${member.discordUserId} in ${guildId}: ${err.message}`);
-      }
-    }
-
-    const monthKey = String(today.month).padStart(2, '0');
-    if (today.day === 1 && !done.months?.[monthKey]) {
-      markPosted(today.year, guildId, (entry) => { entry.months[monthKey] = new Date(now).toISOString(); });
-      const due = [];
-      for (const member of members) {
-        if (member.day || member.month !== today.month) continue;
-        if (await stillHere(member)) due.push(member);
-      }
-      if (due.length) {
-        let paidCount = 0;
-        for (const member of due) if (await payAndCredit(member, MONTH_ONLY_COINS, 'month')) paidCount += 1;
-        // The footer says "each" only when everyone got the gift here (not already this year elsewhere).
-        const coins = paidCount === due.length ? MONTH_ONLY_COINS : 0;
-        for (const payload of buildMonthMessages({ month: today.month, year: today.year, members: due, coins })) {
-          try {
-            await send(settings.channelId, payload);
-            summary.monthPosts += 1;
-          } catch (err) {
-            summary.errors.push(`month post in ${guildId}: ${err.message}`);
-          }
-        }
-      }
-    }
+export async function runBirthdayTick(now = new Date(), deps = postingDeps) {
+  const summary = { wished: 0, monthPosts: 0, boards: 0, coins: 0, errors: [] };
+  if (!deps) return summary;
+  for (const guildId of Object.keys(loadBirthdayStore().guilds)) {
+    await inGuildQueue(guildId, () => wishGuild(guildId, now, deps, summary));
   }
   return summary;
 }
@@ -568,14 +645,15 @@ export async function runBirthdayTick(now = new Date(), deps) {
 const TICK_MS = 5 * 60 * 1000;
 
 export function startBirthdayCron(deps) {
+  configureBirthdayPosting(deps);
   let running = false;
   const tick = async () => {
     if (running) return;
     running = true;
     try {
       const summary = await runBirthdayTick(new Date(), deps);
-      if (summary.wished || summary.monthPosts) {
-        console.log(`[birthdays] wished ${summary.wished}, month posts ${summary.monthPosts}, coins ${summary.coins}`);
+      if (summary.wished || summary.monthPosts || summary.boards) {
+        console.log(`[birthdays] wished ${summary.wished}, month posts ${summary.monthPosts}, boards ${summary.boards}, coins ${summary.coins}`);
       }
       for (const error of summary.errors) console.warn(`[birthdays] ${error}`);
     } catch (err) {

@@ -89,6 +89,7 @@ import {
   getGuildBirthdaySettings,
   listGuildBirthdays,
   loadBirthdayStore,
+  requestBoardRefresh,
   staffClearBirthday,
   staffSetBirthday,
   updateGuildBirthdaySettings,
@@ -860,7 +861,6 @@ export function mountDashboard(app) {
       if (body.settings && typeof body.settings === 'object') {
         const patch = {};
         if (typeof body.settings.enabled === 'boolean') patch.enabled = body.settings.enabled;
-        if (body.settings.utcOffset !== undefined) patch.utcOffset = body.settings.utcOffset;
         if (body.settings.channelId !== undefined) {
           const channel = body.settings.channelId ? String(body.settings.channelId) : '';
           if (channel) {
@@ -876,6 +876,7 @@ export function mountDashboard(app) {
           patch.channelId = channel || null;
         }
         updateGuildBirthdaySettings(ctx.guildId, patch);
+        await requestBoardRefresh(ctx.guildId);
         return res.json(birthdayPayload(ctx.guildId));
       }
       if (body.member && typeof body.member === 'object') {
@@ -890,6 +891,7 @@ export function mountDashboard(app) {
             editorId: ctx.user.discordId,
           });
         if (!result.ok) return res.status(400).json({ error: result.error });
+        void requestBoardRefresh(result.record.guildIds);
         return res.json(birthdayPayload(ctx.guildId));
       }
       if (body.test === true) {

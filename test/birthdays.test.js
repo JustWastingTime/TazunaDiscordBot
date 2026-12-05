@@ -13,12 +13,14 @@ const EPHEMERAL = 64;
 let t;
 let bd;
 let db;
+let oshi;
 const posts = [];
 
 before(async () => {
   t = await startTestServer();
   bd = await import('../scripts/birthdays.js');
   db = await import('../scripts/clubDatabase.js');
+  oshi = await import('../scripts/oshi.js');
   const offline = globalThis.fetch;
   globalThis.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url ?? String(input);
@@ -71,6 +73,7 @@ describe('dates', () => {
     const now = new Date('2026-03-13T18:30:00Z');
     assert.deepEqual(bd.localDate(now, 0), { year: 2026, month: 3, day: 13 });
     assert.deepEqual(bd.localDate(now, 7), { year: 2026, month: 3, day: 14 });
+    assert.deepEqual(bd.localDate(new Date('2026-03-13T15:00:00Z')), { year: 2026, month: 3, day: 14 }, 'days count in JST by default');
   });
 });
 
@@ -81,13 +84,12 @@ describe('/birthday', () => {
     assert.equal(bd.getBirthday('810000000000000001')?.month ?? null, null);
   });
 
-  test('saves a birthday and an oshi, then locks after one fix', async () => {
+  test('saves a birthday, then locks after one fix', async () => {
     const user = '810000000000000002';
-    let body = await send(slashCommand('birthday', sub('set', [opt('month', 3), opt('day', 14), opt('oshi', 'special week', 3)]), { guildId: GUILD, userId: user }));
+    let body = await send(slashCommand('birthday', sub('set', [opt('month', 3), opt('day', 14)]), { guildId: GUILD, userId: user }));
     assert.equal(body.data.flags, EPHEMERAL);
     assert.match(body.data.content, /March 14/);
-    assert.match(body.data.content, /Special Week/);
-    assert.equal(bd.getBirthday(user).oshi, 'Special Week');
+    assert.match(body.data.content, /\/oshi/);
     assert.ok(db.hasGambaWallet(user), 'a wallet is made for the gift');
 
     body = await send(slashCommand('birthday', sub('set', [opt('month', 3), opt('day', 15)]), { guildId: GUILD, userId: user }));
@@ -95,6 +97,18 @@ describe('/birthday', () => {
     body = await send(slashCommand('birthday', sub('set', [opt('month', 7)]), { guildId: GUILD, userId: user }));
     assert.match(body.data.content, /locked/);
     assert.deepEqual([bd.getBirthday(user).month, bd.getBirthday(user).day], [3, 15]);
+  });
+
+  test('/oshi picks, shows and clears an oshi', async () => {
+    const user = '810000000000000002';
+    let body = await send(slashCommand('oshi', [opt('uma', 'special week', 3)], { guildId: GUILD, userId: user }));
+    assert.match(body.data.content, /Special Week/);
+    assert.equal(bd.getBirthday(user).oshi, 'Special Week');
+    body = await send(slashCommand('oshi', [], { guildId: GUILD, userId: user }));
+    assert.match(body.data.content, /Your oshi is \*\*Special Week/);
+    body = await send(slashCommand('oshi', [opt('uma', 'not an uma', 3)], { guildId: GUILD, userId: user }));
+    assert.match(body.data.content, /couldn’t find/);
+    assert.equal(bd.getBirthday(user).oshi, 'Special Week');
   });
 
   test('no fix after 24 hours', () => {
@@ -113,7 +127,7 @@ describe('/birthday', () => {
   });
 
   test('oshi autocomplete lists uma names once each', async () => {
-    const body = await send(autocomplete('birthday', 'uma', 'gold', { subcommand: 'oshi' }));
+    const body = await send(autocomplete('oshi', 'uma', 'gold'));
     const names = body.data.choices.map((c) => c.name);
     assert.ok(names.includes('Gold Ship'));
     assert.equal(new Set(names).size, names.length);
@@ -124,10 +138,23 @@ describe('/birthday', () => {
     bd.registerBirthday({ discordUserId: hidden, guildId: GUILD, month: 3, day: 2 });
     let body = await send(slashCommand('birthday', sub('list', [opt('month', 3)]), { guildId: GUILD }));
     assert.match(body.data.embeds[0].description, new RegExp(hidden));
-    await send(slashCommand('birthday', sub('privacy', [opt('show_in_list', false, 5)]), { guildId: GUILD, userId: hidden }));
+    await send(slashCommand('birthday', sub('privacy', [opt('hide', true, 5)]), { guildId: GUILD, userId: hidden }));
     body = await send(slashCommand('birthday', sub('list', [opt('month', 3)]), { guildId: GUILD }));
     assert.doesNotMatch(body.data.embeds[0].description, new RegExp(hidden));
     assert.deepEqual(body.data.allowed_mentions, { parse: [] });
+  });
+});
+
+describe('/setbirthdaychannel', () => {
+  test('a Tazuna admin sets this channel', async () => {
+    const body = await send({ ...slashCommand('setbirthdaychannel', [], { guildId: OTHER_PREMIUM, userId: OWNER_ID }), channel_id: OTHER_CHANNEL });
+    assert.match(body.data.content, /birthday channel/);
+    assert.equal(bd.getGuildBirthdaySettings(OTHER_PREMIUM).channelId, OTHER_CHANNEL);
+  });
+
+  test('free servers get the upsell', async () => {
+    const body = await send({ ...slashCommand('setbirthdaychannel', [], { guildId: FREE_GUILD, userId: OWNER_ID }), channel_id: OTHER_CHANNEL });
+    assert.match(body.data.embeds[0].title, /premium feature/);
   });
 });
 
@@ -138,12 +165,12 @@ describe('dashboard', () => {
     return { status: res.status, body: await res.json() };
   };
 
-  test('staff set the channel, off switch and time zone', async () => {
+  test('staff set the channel and off switch', async () => {
     let res = await call('PUT', { settings: { channelId: OTHER_CHANNEL } });
     assert.equal(res.status, 400, 'a channel from another server is refused');
-    res = await call('PUT', { settings: { channelId: CHANNEL, utcOffset: 7, enabled: true } });
+    res = await call('PUT', { settings: { channelId: CHANNEL, enabled: true } });
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.settings, { enabled: true, channelId: CHANNEL, utcOffset: 7 });
+    assert.deepEqual(res.body.settings, { enabled: true, channelId: CHANNEL });
   });
 
   test('staff see and edit members, and can clear one', async () => {
@@ -174,30 +201,36 @@ describe('daily tick', () => {
     const dated = '820000000000000001';
     const monthOnly = '820000000000000002';
     const left = '820000000000000003';
-    bd.updateGuildBirthdaySettings(GUILD, { channelId: CHANNEL, utcOffset: 0, enabled: true });
-    bd.updateGuildBirthdaySettings(OTHER_PREMIUM, { channelId: OTHER_CHANNEL, utcOffset: 0, enabled: true });
-    bd.updateGuildBirthdaySettings(FREE_GUILD, { channelId: OTHER_CHANNEL, utcOffset: 0, enabled: true });
+    bd.updateGuildBirthdaySettings(GUILD, { channelId: CHANNEL, enabled: true });
+    bd.updateGuildBirthdaySettings(OTHER_PREMIUM, { channelId: OTHER_CHANNEL, enabled: true });
+    bd.updateGuildBirthdaySettings(FREE_GUILD, { channelId: OTHER_CHANNEL, enabled: true });
     bd.registerBirthday({ discordUserId: dated, guildId: GUILD, month: 8, day: 1 });
     bd.registerBirthday({ discordUserId: dated, guildId: OTHER_PREMIUM, month: 8, day: 1 });
-    bd.setOshi(dated, 'Gold Ship');
+    oshi.setOshi(dated, 'Gold Ship');
     bd.registerBirthday({ discordUserId: monthOnly, guildId: GUILD, month: 8 });
     bd.registerBirthday({ discordUserId: left, guildId: GUILD, month: 8 });
 
     const sent = [];
     const credits = [];
+    let nextId = 1;
     const deps = {
       isPremium: (g) => db.isPremiumGuild(g),
-      send: async (channelId, payload) => { sent.push({ channelId, payload }); },
+      send: async (channelId, payload) => { sent.push({ channelId, payload }); return { id: String(nextId++) }; },
+      edit: async () => {},
+      remove: async () => {},
       isMember: async (_g, u) => u !== left,
       credit: (u, coins) => { credits.push([u, coins]); },
       characters: [{ character_name: 'Gold Ship', type: 'Original', thumbnail: 'https://example.test/gs.png' }],
     };
-    const now = new Date('2026-08-01T00:10:00Z');
+    const now = new Date('2026-07-31T15:10:00Z'); // Aug 1, 00:10 JST
     const summary = await bd.runBirthdayTick(now, deps);
     assert.equal(summary.wished, 2, 'own post in both premium servers');
     assert.equal(summary.monthPosts, 1);
     assert.deepEqual(credits.sort(), [[dated, 500], [monthOnly, 300]].sort());
 
+    const boards = sent.filter((s) => s.payload.embeds[0].title === '🎂 August birthdays');
+    assert.equal(boards.length, 2, 'a board in each premium channel');
+    assert.equal(sent[0].payload.embeds[0].title, '🎂 August birthdays', 'the board is posted first');
     const wishes = sent.filter((s) => s.payload.embeds[0].title.includes('Happy birthday!'));
     assert.equal(wishes[0].payload.embeds[0].author.name, 'Gold Ship has a message for you');
     assert.equal(wishes[0].payload.embeds[0].thumbnail.url, 'https://example.test/gs.png');
@@ -208,14 +241,42 @@ describe('daily tick', () => {
     assert.match(group.payload.content, new RegExp(monthOnly));
     assert.doesNotMatch(group.payload.content, new RegExp(left));
     assert.ok(!bd.getBirthday(left).guildIds.includes(GUILD), 'members who left are dropped');
-    assert.ok(!sent.some((s) => s.channelId === OTHER_CHANNEL && s.payload.content.includes(monthOnly)));
+    assert.ok(!sent.some((s) => s.channelId === OTHER_CHANNEL && (s.payload.content || '').includes(monthOnly)));
 
     // Later the same day: nothing new.
     sent.length = 0;
     credits.length = 0;
-    await bd.runBirthdayTick(new Date('2026-08-01T12:00:00Z'), deps);
+    await bd.runBirthdayTick(new Date('2026-08-01T12:00:00Z'), deps); // still Aug 1 in JST
     assert.equal(sent.length, 0);
     assert.equal(credits.length, 0);
+  });
+
+  test('on the 1st, last month’s board and wishes are deleted and a new board is posted', async () => {
+    const removed = [];
+    const edited = [];
+    let nextId = 100;
+    const deps = {
+      isPremium: () => true,
+      send: async () => ({ id: String(nextId++) }),
+      edit: async (channelId, messageId) => { edited.push(messageId); },
+      remove: async (channelId, messageId) => { removed.push(messageId); },
+      credit: () => {},
+    };
+    const before = bd.loadBirthdayStore().guilds[GUILD].board;
+    assert.equal(before.monthKey, '2026-08');
+    assert.ok(before.wishMessageIds.length >= 2, 'wishes are remembered for clean-up');
+
+    // A change mid-month edits the board in place.
+    bd.registerBirthday({ discordUserId: '820000000000000020', guildId: GUILD, month: 8, day: 20, displayName: 'New' });
+    await bd.syncBirthdayBoard(GUILD, new Date('2026-08-10T03:00:00Z'), deps);
+    assert.deepEqual(edited, [before.messageId]);
+
+    await bd.runBirthdayTick(new Date('2026-08-31T15:05:00Z'), deps); // Sep 1 JST
+    assert.ok(removed.includes(before.messageId));
+    for (const id of before.wishMessageIds) assert.ok(removed.includes(id));
+    const after = bd.loadBirthdayStore().guilds[GUILD].board;
+    assert.equal(after.monthKey, '2026-09');
+    assert.notEqual(after.messageId, before.messageId);
   });
 
   test('turned off or no channel means no posts', async () => {
@@ -225,17 +286,19 @@ describe('daily tick', () => {
     const sent = [];
     await bd.runBirthdayTick(new Date('2026-09-09T05:00:00Z'), {
       isPremium: () => true,
-      send: async (c, p) => { sent.push(p); },
+      send: async (c, p) => { sent.push(p); return { id: 'x' }; },
+      edit: async () => {},
+      remove: async () => {},
       credit: () => {},
     });
-    assert.equal(sent.filter((p) => p.content.includes(user)).length, 0);
+    assert.equal(sent.filter((p) => (p.content || '').includes(user)).length, 0);
     bd.updateGuildBirthdaySettings(GUILD, { enabled: true });
   });
 
   test('every uma in character.json has birthday lines', async () => {
     const { default: cache } = await import('../scripts/githubCache.js');
     const quotes = bd.loadBirthdayQuotes();
-    const missing = bd.oshiNames(cache.characters).filter((name) => !quotes[name]?.length);
+    const missing = oshi.oshiNames(cache.characters).filter((name) => !quotes[name]?.length);
     assert.deepEqual(missing, []);
   });
 });
