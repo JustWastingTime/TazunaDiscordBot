@@ -1,0 +1,29 @@
+{
+  "id": "champions-cup-2026",
+  "name": "Champions Cup 2026",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-05T19:50:00.000Z",
+  "endsAt": "2026-12-06T06:40:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "Walzer Schall", "ageSex": "7H", "jockey": "A.Saito", "odds": 36.1 },
+    { "number": 2, "name": "Don in the Mood", "ageSex": "4H", "jockey": "K.Ogino", "odds": 36.5 },
+    { "number": 3, "name": "Tenka Jo", "ageSex": "5M", "jockey": "K.Ikezoe", "odds": 102.2 },
+    { "number": 4, "name": "Pyromancer", "ageSex": "3C", "jockey": "C.Lemaire", "odds": 22.2 },
+    { "number": 5, "name": "Silver Ratio", "ageSex": "3C", "jockey": "C.Demuro", "odds": 6.8 },
+    { "number": 6, "name": "Kazu Tanja", "ageSex": "5H", "jockey": "O.Tayama", "odds": 193.9 },
+    { "number": 7, "name": "Ramjet", "ageSex": "5H", "jockey": "K.Miura", "odds": 45.3 },
+    { "number": 8, "name": "Perriere", "ageSex": "6H", "jockey": "Y.Take", "odds": 20.4 },
+    { "number": 9, "name": "Battle Cry", "ageSex": "7H", "jockey": "Y.Hara", "odds": 131.3 },
+    { "number": 10, "name": "Lord Couronne", "ageSex": "5H", "jockey": "K.Yokoyama", "odds": 11.1 },
+    { "number": 11, "name": "Mikki Fight", "ageSex": "5H", "jockey": "K.Tosaki", "odds": 2.1 },
+    { "number": 12, "name": "Wilson Tesoro", "ageSex": "7H", "jockey": "Y.Kawada", "odds": 8.3 },
+    { "number": 13, "name": "W Heart Bond", "ageSex": "5M", "jockey": "R.Sakai", "odds": 5.7 },
+    { "number": 14, "name": "Hapi", "ageSex": "7H", "jockey": "M.Iwata", "odds": 87.2 },
+    { "number": 15, "name": "Le Valet d'Coeur", "ageSex": "4G", "jockey": "Y.Ishikawa", "odds": 50.5 },
+    { "number": 16, "name": "Meursault", "ageSex": "5H", "jockey": "K.Matsuyama", "odds": 27.3 }
+  ]
+}
