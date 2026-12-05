@@ -18,6 +18,7 @@ import {
 } from 'discord-interactions';
 import { scheduleColors, truncate, buildSupporterEmbed, buildSupporterComponents, buildSupporterEventEmbed, buildSkillEmbed, buildSkillComponents, parseSkillNavCustomId, getColor, getCustomEmoji, parseEmojiForDropdown, buildEventEmbed, buildUmaEmbed, buildUmaComponents, buildRaceEmbed, buildCMEmbed, buildMapEmbed, capitalize, buildResourceEmbed, buildEpithetEmbed, buildEpithetListPayload, EPITHET_PAGINATION_ID_PREFIX, DiscordRequest } from './utils.js';
 import cache, { updateCache } from './githubCache.js';
+import { handleHelpCommand, handleHelpComponent, helpAutocompleteChoices, isHelpCommand, isHelpComponent } from './helpHandlers.js';
 import { buildTextFallback, shouldRetryAsText } from './discordFollowup.js';
 import { renderCourseMapPng } from './courseMapRenderer.js';
 import {
@@ -869,6 +870,13 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    if (data.name === 'help' && focus.optionName === 'command') {
+      return res.send({
+        type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
+        data: { choices: helpAutocompleteChoices(focus.value) },
+      });
+    }
+
     if (data.name === 'map' && focus.optionName === 'name') {
       const choices = buildMapCatalogAutocompleteChoices(focus.value, cache.maps, cache.customraces);
       return res.send({
@@ -1601,6 +1609,11 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    // "help" command: built from the command list + scripts/commandDocs.js
+    if (isHelpCommand(name)) {
+      return res.send(handleHelpCommand(req));
+    }
+
     // "premium" command
     if (name === 'premium') {
       return res.send(buildPremiumInfoResponse(req.body.guild_id || null));
@@ -2067,6 +2080,10 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           },
         });
       }
+    }
+
+    if (isHelpComponent(custom_id)) {
+      return res.send(handleHelpComponent(custom_id, values));
     }
 
     if (custom_id === PREMIUM_INFO_ID) {

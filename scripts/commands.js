@@ -1,8 +1,27 @@
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { InstallGlobalCommands, InstallGuildCommands } from './utils.js';
+
+// Every command is also documented in scripts/commandDocs.js, which /help and the
+// dashboard's /help page read. test/commandDocs.test.js fails when one is missing.
+const HELP_COMMAND = {
+  name: 'help',
+  description: 'How to use Tazuna: every command, for players and for club staff',
+  options: [
+    {
+      type: 3,
+      name: 'command',
+      description: 'A command to explain, e.g. club leaderboard',
+      required: false,
+      autocomplete: true,
+    },
+  ],
+  type: 1,
+  integration_types: [0, 1],
+  contexts: [0, 1, 2],
+};
 
 const SUPPORTER_COMMAND = {
   name: 'supporter',
@@ -857,6 +876,7 @@ const ALL_COMMANDS = [
   SUPPORTER_COMMAND,
   SKILL_COMMAND,
   UMA_COMMAND,
+  HELP_COMMAND,
   RACE_COMMAND,
   CM_COMMAND,
   MAP_COMMAND,
@@ -883,17 +903,29 @@ const ALL_COMMANDS = [
   SET_BIRTHDAY_CHANNEL_COMMAND,
 ];
 
-InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
+export { ALL_COMMANDS };
 
-const ownerGuildId = String(process.env.BOT_OWNER_GUILD_ID || '').trim();
-if (ownerGuildId) {
-  InstallGuildCommands(process.env.APP_ID, ownerGuildId, [
-    GAMBACOIN_OWNER_COMMAND,
-    GAMBA_OWNER_COMMAND,
-    SETCM_COMMAND,
-  ]);
-} else {
-  console.warn(
-    'BOT_OWNER_GUILD_ID is not set — owner-only /gambacoin award, /gamba event post|refresh|settle, and /setcm will not register.',
-  );
+// Owner-only commands, registered on the owner's server only. Not shown in /help.
+export const OWNER_GUILD_COMMANDS = [
+  GAMBACOIN_OWNER_COMMAND,
+  GAMBA_OWNER_COMMAND,
+  SETCM_COMMAND,
+];
+
+function registerCommands() {
+  InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
+
+  const ownerGuildId = String(process.env.BOT_OWNER_GUILD_ID || '').trim();
+  if (ownerGuildId) {
+    InstallGuildCommands(process.env.APP_ID, ownerGuildId, OWNER_GUILD_COMMANDS);
+  } else {
+    console.warn(
+      'BOT_OWNER_GUILD_ID is not set — owner-only /gambacoin award, /gamba event post|refresh|settle, and /setcm will not register.',
+    );
+  }
+}
+
+// `npm run register` runs this file; importing it (for /help) must not register anything.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  registerCommands();
 }

@@ -166,7 +166,7 @@ export function listPublicTenants() {
 
 /** Root path segments the web app owns; a network URL name can never take one. */
 export const RESERVED_SLUGS = new Set([
-  'api', 'assets', 'g', 'staff', 'apply', 'tourney', 'interactions', 'admin', 'gamba',
+  'api', 'assets', 'g', 'staff', 'apply', 'tourney', 'interactions', 'admin', 'gamba', 'help',
   // Served by app.js after the dashboard mounts; a slug must never shadow them.
   'terms', 'privacy',
 ]);

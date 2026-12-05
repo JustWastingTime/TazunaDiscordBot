@@ -95,6 +95,7 @@ import {
   updateGuildBirthdaySettings,
 } from './birthdays.js';
 import { mountGamba } from './gambaRoutes.js';
+import { buildHelpCatalog } from './commandDocs.js';
 import { mountBrackets } from './bracketRoutes.js';
 import { buildMemberProfile, warmNetworkTenure } from './clubTenure.js';
 import { isDiscordWebhookUrl, notifyApplicationWebhook } from './applyNotify.js';
@@ -430,6 +431,13 @@ export function mountDashboard(app) {
   api.use(express.json({ limit: '256kb' }));
 
   api.get('/health', (_req, res) => res.json({ ok: true, dashboard: true }));
+
+  // Player and staff guide for the dashboard's /help page. Built from the live
+  // command list + scripts/commandDocs.js, the same data /help uses in Discord.
+  api.get('/public/commands', (_req, res) => {
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(buildHelpCatalog());
+  });
 
   api.get('/public/tenants', async (_req, res) => {
     try {
@@ -1184,12 +1192,12 @@ export function mountDashboard(app) {
     // admin.html) so link previews describe that section, not the clubs.
     // Older dashboard builds lack them, so fall back to index.html.
     const pageFor = (reqPath) => {
-      const section = ['gamba', 'admin'].find((name) => reqPath === `/${name}` || reqPath.startsWith(`/${name}/`));
+      const section = ['gamba', 'admin', 'help'].find((name) => reqPath === `/${name}` || reqPath.startsWith(`/${name}/`));
       const file = section ? path.join(dist, `${section}.html`) : null;
       return file && fs.existsSync(file) ? file : path.join(dist, 'index.html');
     };
     app.use(express.static(dist));
-    app.get(['/g/:tenant', '/staff', '/tourney', '/apply', '/admin', '/admin/*', '/gamba', '/gamba/*'], (req, res) => {
+    app.get(['/g/:tenant', '/staff', '/tourney', '/apply', '/admin', '/admin/*', '/gamba', '/gamba/*', '/help'], (req, res) => {
       res.sendFile(pageFor(req.path));
     });
     app.use((req, res, next) => {
