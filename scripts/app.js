@@ -56,7 +56,7 @@ import {
   runClubSettingsComponentAction,
   runClubSettingsModalSubmit,
 } from './clubSettingsUi.js';
-import { fetchCircleData, getActiveCutoffMs, getUmaApiKey, getUmaQueueBreakdown, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
+import { fetchCircleData, getActiveCutoffMs, getRankThresholds, getUmaApiKey, getUmaQueueBreakdown, getUmaQueueStats, isMemberActive, loadClubReportInput } from './clubService.js';
 
 const CLUB_SLOW_REPLY_MS = Math.max(1000, Number(process.env.CLUB_SLOW_REPLY_MS || 45_000));
 // A club command that still has no answer after this gets an error instead of "Still waiting"
@@ -3072,6 +3072,7 @@ export function startServer() {
           listGuildClubs: listAllGuildClubs,
           isPremium: isPremiumGuild,
           loadClub: loadClubReportInput,
+          getTiers: () => getRankThresholds({ priority: 'low' }),
         }),
         payoutLine: payoutLineFor,
       });
