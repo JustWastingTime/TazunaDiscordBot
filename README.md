@@ -9,29 +9,17 @@ The bot is currently hosted on a $15 per month server. Please consider donating 
 
 ## ⭐ Commands
 
-Here are the features of the bot. Some of them are still a Work in Progress.  
+Run `/help` in Discord, or open the **/help** page on the dashboard site. Both are
+built from the bot's own command list, so they always match what Discord shows.
+There is a guide for players and one for club staff.
 
-`/uma` - Looks up information on a specific uma. Shows their unique skill, aptitudes and skills. Able to accept some common aliases as input. Also able to lookup variants such as McQueen Anime.  
-Accepts name as a parameter. Can also accept nickname + type
+### Adding or changing a command
 
-`/skill` - Looks up information on a specific skill and explained in a more detailed explanation than the vague descriptions in game.  
-Accepts name as a parameter
-
-`/supporter` - Looks up information on a specific Supporter Card. Able to accept rarity as input; if you're looking for Kitasan Black SSR, you can type /supporter Kitasan SSR and it will work. Also able to limit the result to a specific Limit Break.  
-Accepts name and limit break as a parameter
-
-`/race` - Looks up information on a specific race. Can filter by year and grade  
-Accepts name, year and grade as a parameter
-
-`/cm` - Looks up information on a specific Champion's Meeting  
-Accepts name as a parameter
-
-`/resource` - Shows the links to nifty uma tools such as stamina calculator, banner timeline, etc.
-
-`/epithet` - Lists specific epithets and their conditions. For example, use `/epithet mile` to see only mile related epithets. Can also do `/epithet mant mile` to filter the epithet list to Trackblazer scenario only.
-
-`/qp` - Shows a quick picture guide on a specific topic such as race bonus and hammers value or racing penalty in trackblazer.
-
+1. Define it in `scripts/commands.js` (and add it to `ALL_COMMANDS`).
+2. Explain it in `scripts/commandDocs.js`: who it is for, its category, a longer
+   explanation and an example. `/help` and the web page pick it up from there.
+3. `npm test` fails if a command or subcommand has no entry, so nothing ships undocumented.
+4. `npm run register` to push the new command list to Discord.
 
 ## 🧪 Tests
 
