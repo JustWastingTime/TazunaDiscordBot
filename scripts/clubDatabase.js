@@ -781,6 +781,41 @@ export function addGambaCoins(discordUserId, amount) {
   return { link: normalizeUserRecord(user, key), added: delta };
 }
 
+/**
+ * Discord user id -> wallet for every wallet linked to an uma.moe trainer, keyed by viewer id.
+ * One read of user-links.json, for jobs that match a whole club roster.
+ */
+export function mapLinkedWalletsByViewerId() {
+  const store = loadUserLinks();
+  const byViewer = new Map();
+  for (const [discordUserId, link] of Object.entries(store)) {
+    const viewerId = link?.viewerId != null ? String(link.viewerId).trim() : '';
+    if (!viewerId || byViewer.has(viewerId)) continue;
+    byViewer.set(viewerId, normalizeUserRecord(link, discordUserId));
+  }
+  return byViewer;
+}
+
+/**
+ * Add coins to many wallets with one read and one write. Unknown users and non-positive
+ * amounts are skipped. Returns what was actually credited.
+ * @param {{ discordUserId: string, amount: number }[]} credits
+ */
+export function creditGambaCoinsBatch(credits) {
+  const store = loadUserLinks();
+  const credited = [];
+  for (const { discordUserId, amount } of credits) {
+    const key = String(discordUserId);
+    const user = store[key];
+    const delta = Math.trunc(amount);
+    if (!user || !Number.isFinite(delta) || delta <= 0) continue;
+    user.gambaCoins = (user.gambaCoins ?? 0) + delta;
+    credited.push({ discordUserId: key, amount: delta, balance: user.gambaCoins });
+  }
+  if (credited.length) saveUserLinks(store);
+  return credited;
+}
+
 export const BEG_DONATION_AMOUNTS = [5, 10, 25, 50];
 
 export function listGambaWalletUsers() {

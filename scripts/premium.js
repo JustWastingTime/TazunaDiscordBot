@@ -38,6 +38,7 @@ export const PREMIUM_COLOR = 0xF5B400;
 export const PREMIUM_PERKS = [
   '🖼️ **Image leaderboards** with pace and rank changes, refreshed every **5 minutes** for top-100 clubs (free: text table, 30 minutes)',
   '📊 **Monthly club report** on the 1st: top contributors, who missed the target, roster changes',
+  '🪙 **Monthly GambaCoin payout** for linked club members: more for a higher club rank tier, for beating the target, and for the club top 10',
   '⛏️ **Mine alarms**: shared mines board and personal mine timers',
   '📝 **Timed signups** for events and tournaments',
   '📊 **Club dashboard**: planner, applications, applicants and tournament picks',
