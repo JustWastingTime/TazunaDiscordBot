@@ -274,6 +274,14 @@ export async function runMonthlyReportTick(now, deps) {
   if (!isReportWindow(now)) return { sent: 0 };
   const { listBoards, isPremium, loadClub, sendMessage, teaserEnabled = true, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = deps;
   const period = reportPeriod(now);
+  // Pay premium clubs first so their reports can say what was paid.
+  if (deps.runPayouts) {
+    try {
+      await deps.runPayouts(now);
+    } catch (err) {
+      console.warn('Monthly report: club payouts failed:', err.message);
+    }
+  }
   const store = loadStore();
   let sent = 0;
 
@@ -303,8 +311,9 @@ export async function runMonthlyReportTick(now, deps) {
     try {
       if (premium) {
         const buffer = renderMonthlyReportPng(report, period.label);
+        const payoutLine = deps.payoutLine?.(circleId, period.key) || '';
         await sendMessage(board.channelId, {
-          content: `📊 **${period.label} report** for **${report.clubName}**`,
+          content: `📊 **${period.label} report** for **${report.clubName}**${payoutLine ? `\n${payoutLine}` : ''}`,
           attachments: [{ id: 0, filename: REPORT_FILENAME }],
           files: [{ buffer, filename: REPORT_FILENAME, mime: 'image/png' }],
         });

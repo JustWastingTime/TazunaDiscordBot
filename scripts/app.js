@@ -63,7 +63,8 @@ const CLUB_SLOW_REPLY_MS = Math.max(1000, Number(process.env.CLUB_SLOW_REPLY_MS 
 // forever. If the answer arrives later it still replaces the error.
 const CLUB_GIVE_UP_MS = Math.max(CLUB_SLOW_REPLY_MS + 1000, Number(process.env.CLUB_GIVE_UP_MS || 4 * 60_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
-import { isPremiumGuild, listMonthlyReportTargets } from './clubDatabase.js';
+import { isPremiumGuild, listAllGuildClubs, listMonthlyReportTargets } from './clubDatabase.js';
+import { payoutLineFor, runClubPayoutTick } from './clubPayouts.js';
 import { sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
@@ -3066,6 +3067,13 @@ export function startServer() {
         sendMessage: sendChannelMessage,
         // Free servers get a one-line teaser on the 1st. MONTHLY_REPORT_TEASER=off disables it.
         teaserEnabled: process.env.MONTHLY_REPORT_TEASER !== 'off',
+        // GambaCoin payout for clubs on premium servers, once per club and member each month.
+        runPayouts: (now) => runClubPayoutTick(now, {
+          listGuildClubs: listAllGuildClubs,
+          isPremium: isPremiumGuild,
+          loadClub: loadClubReportInput,
+        }),
+        payoutLine: payoutLineFor,
       });
     } else {
       console.warn('UMA_API_KEY is missing — /register, /profile, and club leaderboards will fail until it is set.');
