@@ -813,6 +813,65 @@ const SET_APPLICATION_CHANNEL_COMMAND = {
   contexts: [0],
 };
 
+const MONTH_CHOICES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+].map((name, i) => ({ name, value: i + 1 }));
+
+const BIRTHDAY_COMMAND = {
+  name: 'birthday',
+  description: 'Birthday wishes and GambaCoins from Tazuna (premium servers)',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
+  options: [
+    {
+      type: 1,
+      name: 'set',
+      description: 'Save your birthday (month only is fine; the year is never asked)',
+      options: [
+        { type: 4, name: 'month', description: 'Your birth month', required: true, choices: MONTH_CHOICES },
+        { type: 4, name: 'day', description: 'Day of the month (leave empty to share only the month)', required: false, min_value: 1, max_value: 31 },
+      ],
+    },
+    {
+      type: 1,
+      name: 'list',
+      description: 'Birthdays in this server for a month',
+      options: [
+        { type: 4, name: 'month', description: 'Which month (default: this month)', required: false, choices: MONTH_CHOICES },
+      ],
+    },
+    {
+      type: 1,
+      name: 'privacy',
+      description: 'Hide your birthday from the list',
+      options: [
+        { type: 5, name: 'hide', description: 'True to hide, False to show again', required: true },
+      ],
+    },
+  ],
+};
+
+const OSHI_COMMAND = {
+  name: 'oshi',
+  description: 'Pick your oshi uma (she wishes you happy birthday)',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
+  options: [
+    { type: 3, name: 'uma', description: 'Uma name (type none to clear; leave empty to see yours)', required: false, autocomplete: true },
+  ],
+};
+
+const SET_BIRTHDAY_CHANNEL_COMMAND = {
+  name: 'setbirthdaychannel',
+  description: 'Use this channel for birthday wishes and the monthly birthday list (admin, premium)',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
+};
+
 const ALL_COMMANDS = [
   SUPPORTER_COMMAND,
   SKILL_COMMAND,
@@ -839,6 +898,9 @@ const ALL_COMMANDS = [
   STOP_TIMER_COMMAND,
   SET_APPLICATION_CHANNEL_COMMAND,
   SIGNUP_COMMAND,
+  BIRTHDAY_COMMAND,
+  OSHI_COMMAND,
+  SET_BIRTHDAY_CHANNEL_COMMAND,
 ];
 
 export { ALL_COMMANDS };

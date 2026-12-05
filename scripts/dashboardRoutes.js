@@ -78,6 +78,22 @@ import {
   siteUrl,
 } from './dashboardAuth.js';
 import { mountAdmin } from './adminRoutes.js';
+import cache from './githubCache.js';
+import { sendChannelMessage } from './quizDiscord.js';
+import {
+  FIX_WINDOW_MS,
+  FULL_DATE_COINS,
+  MONTH_ONLY_COINS,
+  buildWishMessage,
+  getBirthday,
+  getGuildBirthdaySettings,
+  listGuildBirthdays,
+  loadBirthdayStore,
+  requestBoardRefresh,
+  staffClearBirthday,
+  staffSetBirthday,
+  updateGuildBirthdaySettings,
+} from './birthdays.js';
 import { mountGamba } from './gambaRoutes.js';
 import { buildHelpCatalog } from './commandDocs.js';
 import { mountBrackets } from './bracketRoutes.js';
@@ -808,6 +824,104 @@ export function mountDashboard(app) {
         console.warn(`[dashboard] could not list channels for ${ctx.guildId}: ${error.message}`);
         res.json({ channels: [], error: 'Could not load this server’s channels from Discord. Is the bot still in the server?' });
       }
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  // Birthday wishes: where and when they're posted, and the members' saved birthdays.
+  const birthdayPayload = (guildId) => {
+    const year = String(new Date().getUTCFullYear());
+    const paid = loadBirthdayStore().paid[year] || {};
+    return {
+      settings: getGuildBirthdaySettings(guildId),
+      members: listGuildBirthdays(guildId).map((m) => ({
+        discordId: m.discordUserId,
+        displayName: m.displayName,
+        month: m.month,
+        day: m.day,
+        oshi: m.oshi,
+        showInList: m.showInList,
+        setAt: m.setAt,
+        editedAt: m.editedAt,
+        giftThisYear: Boolean(paid[m.discordUserId]),
+      })),
+      coins: { fullDate: FULL_DATE_COINS, monthOnly: MONTH_ONLY_COINS },
+      fixWindowHours: Math.round(FIX_WINDOW_MS / 3600000),
+    };
+  };
+
+  api.get('/birthdays', async (req, res) => {
+    try {
+      const ctx = await requireManager(req, res);
+      if (!ctx) return;
+      res.json(birthdayPayload(ctx.guildId));
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  api.put('/birthdays', async (req, res) => {
+    try {
+      const ctx = await requireManager(req, res);
+      if (!ctx) return;
+      const body = req.body || {};
+      if (body.settings && typeof body.settings === 'object') {
+        const patch = {};
+        if (typeof body.settings.enabled === 'boolean') patch.enabled = body.settings.enabled;
+        if (body.settings.channelId !== undefined) {
+          const channel = body.settings.channelId ? String(body.settings.channelId) : '';
+          if (channel) {
+            if (!/^\d{5,25}$/.test(channel)) return res.status(400).json({ error: 'Pick a channel for birthday wishes.' });
+            let known = null;
+            try {
+              known = new Set((await listPostableChannels(ctx.guildId)).map((ch) => ch.id));
+            } catch {
+              known = null;
+            }
+            if (known && !known.has(channel)) return res.status(400).json({ error: 'That channel is not a text channel in this server.' });
+          }
+          patch.channelId = channel || null;
+        }
+        updateGuildBirthdaySettings(ctx.guildId, patch);
+        await requestBoardRefresh(ctx.guildId);
+        return res.json(birthdayPayload(ctx.guildId));
+      }
+      if (body.member && typeof body.member === 'object') {
+        const discordUserId = String(body.member.discordId || '');
+        const result = body.member.clear
+          ? staffClearBirthday({ guildId: ctx.guildId, discordUserId, editorId: ctx.user.discordId })
+          : staffSetBirthday({
+            guildId: ctx.guildId,
+            discordUserId,
+            month: body.member.month,
+            day: body.member.day || null,
+            editorId: ctx.user.discordId,
+          });
+        if (!result.ok) return res.status(400).json({ error: result.error });
+        void requestBoardRefresh(result.record.guildIds);
+        return res.json(birthdayPayload(ctx.guildId));
+      }
+      if (body.test === true) {
+        const settings = getGuildBirthdaySettings(ctx.guildId);
+        if (!settings.channelId) return res.status(400).json({ error: 'Pick a birthday channel first.' });
+        const oshi = getBirthday(ctx.user.discordId)?.oshi || null;
+        try {
+          await sendChannelMessage(settings.channelId, buildWishMessage({
+            discordUserId: ctx.user.discordId,
+            oshi,
+            coins: FULL_DATE_COINS,
+            year: new Date().getUTCFullYear(),
+            characters: cache.characters,
+            test: true,
+          }));
+        } catch (error) {
+          console.warn(`[dashboard] birthday test post failed in ${ctx.guildId}: ${error.message}`);
+          return res.status(400).json({ error: 'Tazuna couldn’t post there. Check that the bot can see the channel and send messages in it.' });
+        }
+        return res.json({ ok: true });
+      }
+      res.status(400).json({ error: 'Nothing to change.' });
     } catch (error) {
       jsonError(res, error);
     }

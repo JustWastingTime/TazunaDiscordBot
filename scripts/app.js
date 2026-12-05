@@ -64,9 +64,9 @@ const CLUB_SLOW_REPLY_MS = Math.max(1000, Number(process.env.CLUB_SLOW_REPLY_MS 
 // forever. If the answer arrives later it still replaces the error.
 const CLUB_GIVE_UP_MS = Math.max(CLUB_SLOW_REPLY_MS + 1000, Number(process.env.CLUB_GIVE_UP_MS || 4 * 60_000));
 import { startMonthlyReportCron } from './monthlyReport.js';
-import { isPremiumGuild, listAllGuildClubs, listMonthlyReportTargets } from './clubDatabase.js';
+import { addGambaCoins, ensureQuizUser, isPremiumGuild, listAllGuildClubs, listMonthlyReportTargets, withWalletLock } from './clubDatabase.js';
 import { payoutLineFor, runClubPayoutTick } from './clubPayouts.js';
-import { sendChannelMessage } from './quizDiscord.js';
+import { deleteChannelMessage, editChannelMessage, fetchGuildMember, sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
   PREMIUM_INFO_ID,
@@ -123,6 +123,8 @@ import {
   isSignupCommand,
 } from './signupHandlers.js';
 import { startSignupCron } from './signupCron.js';
+import { birthdayAutocomplete, dispatchBirthdayCommand, isBirthdayCommand } from './birthdayHandlers.js';
+import { startBirthdayCron } from './birthdays.js';
 import {
   dispatchMineAlarmCommand,
   handleMineAlarmClick,
@@ -943,6 +945,13 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           data: { choices: [] },
         });
       }
+    }
+
+    if (data.name === 'oshi') {
+      return res.send({
+        type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
+        data: { choices: birthdayAutocomplete(data) },
+      });
     }
 
     if (data.name === 'guide' && focus.optionName === 'name') {
@@ -1779,6 +1788,18 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       const gambaResult = await dispatchGambaCommand(req);
       if (gambaResult) {
         return res.send(gambaResult);
+      }
+    }
+
+    if (isBirthdayCommand(name)) {
+      try {
+        return res.send(await dispatchBirthdayCommand(req));
+      } catch (err) {
+        console.error('birthday command failed:', err);
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { flags: InteractionResponseFlags.EPHEMERAL, content: '❌ Something went wrong saving your birthday.' },
+        });
       }
     }
 
@@ -3102,6 +3123,26 @@ export function startServer() {
     });
     startEventCron();
     startSignupCron();
+    // Birthday wishes and gifts on premium servers with a birthday channel.
+    startBirthdayCron({
+      isPremium: isPremiumGuild,
+      send: sendChannelMessage,
+      edit: editChannelMessage,
+      remove: deleteChannelMessage,
+      isMember: async (guildId, userId) => {
+        try {
+          return Boolean(await fetchGuildMember(guildId, userId));
+        } catch (err) {
+          if (err.status === 404) return false;
+          return null;
+        }
+      },
+      credit: (userId, coins, displayName) => withWalletLock(() => {
+        ensureQuizUser(userId, displayName || 'Trainer');
+        return addGambaCoins(userId, coins);
+      }),
+      characters: cache.characters,
+    });
     startMineAlarmCron();
     resumeMineAlarmsOnBoot().catch((err) => {
       console.error('Failed to resume mine alarms:', err.message);

@@ -107,6 +107,11 @@ function buildMessageBody(payload) {
   return { json, files: files || [] };
 }
 
+/** A guild member, or throws (status 404 when they are not in the server). */
+export async function fetchGuildMember(guildId, userId) {
+  return discordFetch(`guilds/${guildId}/members/${userId}`, { method: 'GET' });
+}
+
 export async function sendChannelMessage(channelId, payload) {
   const { json, files } = buildMessageBody(payload);
 
