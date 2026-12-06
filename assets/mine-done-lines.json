@@ -149,11 +149,30 @@
   },
   "El Condor Pasa": {
     "done": "After that solo training session, I'm better! Faster! Stronger! Strongest, even! And I'll prove it to you right now!",
-    "lines": []
+    "lines": [
+      "I'm up early, at school—nothing can stop me! Buenos díaaas! Ahhh, what a beautiful breeze this morning!",
+      "Okay, let's shout our greetings towards the blazing sun to start the day! Bueeenos díaaas!",
+      "Buenas tardes! As the world's strongest, I'll tackle any training you've got for me today!",
+      "Qué? My homework? Tomorrow I have to submit uno, dos, tres... Grass! Where are you?!",
+      "Lately, the days have been getting shorter. Buuuuut! The condor shall fly, even in the darkness!",
+      "If I wanna prove myself as the world's strongest, then I gotta beat Suzuka first! I'll make sure I send her flying out of the ring!",
+      "Papa passed this mask down to me. It's the burning passion within it that's made me the world's strongest racer!",
+      "I was doing my morning practice until just now... Ack, it's almost starting time! I haven't trained enough yet!",
+      "*Yaaawn...* I may be the strongest, but I can't win against the sleepies. I'll sleep now to recharge for tomorrow!"
+    ]
   },
   "Fine Motion": {
     "done": "And that wraps up my training! I could really use a bowl of ramen after all that hard work. Care to join me?",
-    "lines": []
+    "lines": [
+      "Hello there! Let's make this day an occasion to remember! ♪",
+      "I've gotten the hang of doing my morning routine without a maid. Hehe, I'd say I'm looking quite *fine* today!",
+      "I always like to get a little afternoon exercise in. I know—how about we do some football—soccer passes together?",
+      "Today was a wonderful day. ♪ I hope you found it enjoyable as well—and that tomorrow will be every bit as lovely.",
+      "Whew... It's so hot out. I've visited my fair share of countries, but Japan definitely wins for most humid.",
+      "Father graciously gave me permission to run, so I can't go betraying his trust with sloppy results. I want to bring home wins I can be proud of! ♪",
+      "On my morning run, there was a patch of dew-tipped clovers glittering in the misty sunlight. It reminded me of the castle garden back home. ♪",
+      "Let's give today's afternoon training our best! We can make some special memories today—I just have to put in the legwork to make it happen!"
+    ]
   },
   "Fuji Kiseki": {
     "done": "In addition to the fruits of my solo training, I'd like to show you a little surprise. Ready to be amazed?",
