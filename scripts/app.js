@@ -66,7 +66,7 @@ const CLUB_GIVE_UP_MS = Math.max(CLUB_SLOW_REPLY_MS + 1000, Number(process.env.C
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { addGambaCoins, ensureQuizUser, isPremiumGuild, listAllGuildClubs, listMonthlyReportTargets, withWalletLock } from './clubDatabase.js';
 import { payoutLineFor, runClubPayoutTick } from './clubPayouts.js';
-import { deleteChannelMessage, deletePersonaMessage, editChannelMessage, fetchGuildMember, sendAsPersona, sendChannelMessage } from './quizDiscord.js';
+import { crosspostMessage, deleteChannelMessage, deletePersonaMessage, editChannelMessage, fetchGuildMember, sendAsPersona, sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
   PREMIUM_INFO_ID,
@@ -124,6 +124,19 @@ import {
 } from './signupHandlers.js';
 import { startSignupCron } from './signupCron.js';
 import { birthdayAutocomplete, dispatchBirthdayCommand, isBirthdayCommand } from './birthdayHandlers.js';
+import {
+  buildPostedMessage,
+  buildPreviewMessage,
+  currentDraft,
+  handleAnnounceCommand,
+  handleAnnounceComponent,
+  handleAnnounceModal,
+  isAnnounceCommand,
+  isAnnounceComponent,
+  isAnnounceModal,
+  postAnnouncement,
+  postStartupPreview,
+} from './announcements.js';
 import { startBirthdayCron } from './birthdays.js';
 import {
   dispatchMineAlarmCommand,
@@ -1609,6 +1622,11 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    // "announce" (owner): review the changelog announcement before it goes out
+    if (isAnnounceCommand(name)) {
+      return res.send(handleAnnounceCommand(req));
+    }
+
     // "help" command: built from the command list + scripts/commandDocs.js
     if (isHelpCommand(name)) {
       return res.send(handleHelpCommand(req));
@@ -2080,6 +2098,28 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           },
         });
       }
+    }
+
+    if (isAnnounceComponent(custom_id)) {
+      const result = handleAnnounceComponent(req);
+      if (!result?.deferredPost) return res.send(result);
+      res.send({ type: InteractionResponseType.DEFERRED_UPDATE_MESSAGE });
+      (async () => {
+        let payload;
+        try {
+          const outcome = await postAnnouncement({ sendMessage: sendChannelMessage, crosspost: crosspostMessage });
+          if (outcome.status === 'posted') payload = buildPostedMessage(outcome.messageId);
+          else if (outcome.status === 'busy') payload = { content: 'Already posting, give it a second.', embeds: [], components: [] };
+          else payload = { content: 'Nothing was waiting to post.', embeds: [], components: [] };
+        } catch (err) {
+          console.error('[announce] Post failed:', err);
+          payload = buildPreviewMessage(currentDraft(), {
+            intro: `❌ Could not post (${String(err?.message || err).slice(0, 200)}).`,
+          });
+        }
+        await editOriginalResponse(token, payload).catch((err) => console.error('[announce] Edit failed:', err));
+      })();
+      return;
     }
 
     if (isHelpComponent(custom_id)) {
@@ -2868,6 +2908,10 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
   if (type === InteractionType.MODAL_SUBMIT) {
     const { custom_id, components } = data;
 
+    if (isAnnounceModal(custom_id)) {
+      return res.send(handleAnnounceModal(req));
+    }
+
     // ── Application modal ──
     if (isApplicationModalSubmit(custom_id)) {
       try {
@@ -3151,6 +3195,9 @@ export function startServer() {
       console.error('Failed to resume mine alarms:', err.message);
     });
     upsertStartupNotice();
+    // New changelog lines since the last restart: show G a preview card with Post / Edit.
+    postStartupPreview({ channelId: BUG_REPORT_CHANNEL_ID, sendMessage: sendChannelMessage })
+      .catch((err) => console.error('[announce] Startup preview failed:', err.message));
   });
 }
 

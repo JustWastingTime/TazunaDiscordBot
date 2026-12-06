@@ -134,6 +134,11 @@ export async function sendChannelMessage(channelId, payload) {
   });
 }
 
+/** Publish a message in an Announcement channel to the servers that follow it. */
+export async function crosspostMessage(channelId, messageId) {
+  return discordFetch(`channels/${channelId}/messages/${messageId}/crosspost`, { method: 'POST' });
+}
+
 export async function editChannelMessage(channelId, messageId, payload) {
   const { json, files } = buildMessageBody(payload);
 

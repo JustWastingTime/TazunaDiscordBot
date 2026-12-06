@@ -370,6 +370,7 @@ export const COMMAND_DOCS = {
   // ── Owner only (never shown) ─────────────────────────────────────────────
   'club setpremium': { audience: 'owner' },
   refreshcache: { audience: 'owner' },
+  announce: { audience: 'owner' },
 };
 
 const OPTION_TYPES = {
