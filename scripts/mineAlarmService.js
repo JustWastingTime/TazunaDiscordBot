@@ -261,12 +261,12 @@ export function mineNoticePersona(userId, characters = cache.characters) {
 /** The done notice. When the oshi posts it, her own "done with training" line comes first, as a quote. */
 export function buildDoneNotice(userId, { awarded = 0, deleteAt, line = null } = {}) {
   const rewardLine = awarded
-    ? ` (+**${MINE_ALARM_COIN_REWARD}** GambaCoins)`
+    ? ` (+**${MINE_ALARM_COIN_REWARD}** GambaCoins).`
     : '';
   const quote = line ? `${line.split('\n').map((l) => `> ${l}`).join('\n')}\n` : '';
   return {
     content:
-      `${quote}<@${userId}> your mines are done${rewardLine}! Restart below, or this message disappears ` +
+      `${quote}<@${userId}> your uma is back from independent training!${rewardLine} Message disappears ` +
       `<t:${Math.floor(deleteAt / 1000)}:R>.`,
     components: [restartButtonRow(userId)],
     allowed_mentions: { users: [String(userId)] },
