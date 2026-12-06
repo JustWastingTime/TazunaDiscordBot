@@ -1,4 +1,4 @@
-// The "your mines are done" notice comes from the member's oshi uma when they have one.
+// The "your uma is back" mine notice comes from the member's oshi uma when they have one.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -72,7 +72,7 @@ test('a member with an oshi hears from the uma, with the Restart button and a pi
   assert.equal(post.body.username, 'Twin Turbo');
   assert.equal(post.body.avatar_url, 'https://gametora.com/images/umamusume/characters/icons/chr_icon_1066.png');
   assert.match(post.body.content, /^> ALL DONE! I did my training/);
-  assert.match(post.body.content, new RegExp(`\\n<@${WITH_OSHI}> your mines are done \\(\\+\\*\\*10\\*\\* GambaCoins\\)`));
+  assert.match(post.body.content, new RegExp(`\\n<@${WITH_OSHI}> your uma is back from independent training! \\(\\+\\*\\*10\\*\\* GambaCoins\\)\\. Message disappears <t:\\d+:R>\\.$`));
   assert.equal(post.body.components[0].components[0].custom_id, `mine_restart:${WITH_OSHI}`);
   assert.deepEqual(post.body.allowed_mentions, { users: [WITH_OSHI] });
   assert.equal(notice.asPersona, true);
@@ -99,7 +99,7 @@ test('without Manage Webhooks, Tazuna posts the oshi member\'s notice instead', 
   storage.saveGuildMineState(GUILD, state);
   calls.length = 0;
   await mines.processDueMineAlarms();
-  const post = calls.find((c) => c.method === 'POST' && c.url === `channels/${other}/messages` && /mines are done/.test(c.body?.content));
+  const post = calls.find((c) => c.method === 'POST' && c.url === `channels/${other}/messages` && /back from independent training/.test(c.body?.content));
   assert.ok(post);
   assert.doesNotMatch(post.body.content, /^>/, 'Tazuna does not read out the uma\'s line');
   const notice = Object.values(storage.getGuildMineState(GUILD).notices).find((n) => n.channelId === other);
