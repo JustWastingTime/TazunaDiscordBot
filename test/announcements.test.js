@@ -5,7 +5,6 @@ import path from 'node:path';
 import { OWNER_ID, outboundRequests, slashCommand, startTestServer } from './helpers.js';
 
 const CHANNEL_MESSAGE = 4;
-const DEFERRED_UPDATE = 6;
 const UPDATE_MESSAGE = 7;
 const MODAL = 9;
 const EPHEMERAL = 64;
@@ -176,10 +175,12 @@ describe('/announce and its buttons', () => {
     assert.equal(ann.currentDraft().text, '**Tazuna update**\n- Birthdays are out!');
   });
 
-  test('Post is acknowledged right away and leaves the entries pending when Discord refuses', async () => {
+  test('Post takes the buttons away at once, so a second click cannot happen', async () => {
     resetState();
     const reply = await send(component('announce:post'));
-    assert.equal(reply.type, DEFERRED_UPDATE);
+    assert.equal(reply.type, UPDATE_MESSAGE);
+    assert.match(reply.data.content, /^Posting to <#1579164213446836385>/);
+    assert.deepEqual(reply.data.components, []);
     // Tests have no network, so the post fails, the message is edited back to the preview
     // with the error, and nothing is marked done.
     const deadline = Date.now() + 15_000;
@@ -189,5 +190,51 @@ describe('/announce and its buttons', () => {
     assert.ok(outboundRequests.some((r) => r.url.includes('/channels/1579164213446836385/messages')));
     assert.ok(outboundRequests.some((r) => r.url.endsWith('/messages/@original') && r.method === 'PATCH'));
     assert.ok(ann.currentDraft());
+  });
+});
+
+describe('when nothing is waiting', () => {
+  test('a state file from the first version still says where the last update went', () => {
+    resetState();
+    fs.mkdirSync(t.dataDir, { recursive: true });
+    fs.writeFileSync(path.join(t.dataDir, 'announcements.json'), JSON.stringify({
+      done: { a: { postedAt: '2026-12-06T19:38:00.000Z', messageId: '999' }, b: { postedAt: '2026-12-06T19:38:00.000Z', messageId: '999' } },
+      previewed: ['a', 'b'],
+      draft: null,
+    }));
+    const last = ann.lastOutcome();
+    assert.deepEqual(last.ids.sort(), ['a', 'b']);
+    assert.match(ann.describeLast(last), /posted in <#1579164213446836385> <t:\d+:R>: https:\/\/discord\.com\/channels\/\d+\/1579164213446836385\/999/);
+
+    const card = ann.buildPreviewMessage(null);
+    assert.match(card.content, /Nothing new to post\. The last update was posted/);
+    assert.deepEqual(card.components[0].components.map((c) => c.label), ['Write one', 'Bring back the last update']);
+  });
+
+  test('Bring back the last update puts it up for review again with the text it had', async () => {
+    resetState();
+    ann.saveDraftText('**Tazuna update**\n- Edited words', ENTRIES);
+    await ann.postAnnouncement({ entries: ENTRIES, sendMessage: async () => ({ id: 'm9' }) });
+    assert.equal(ann.currentDraft(ENTRIES), null);
+    assert.equal(ann.lastOutcome().messageId, 'm9');
+
+    const draft = ann.restoreLast(ENTRIES);
+    assert.deepEqual(draft.ids, ['a', 'b']);
+    assert.equal(draft.text, '**Tazuna update**\n- Edited words');
+  });
+
+  test('a skipped update says so', () => {
+    resetState();
+    ann.skipPending(ENTRIES);
+    assert.match(ann.describeLast(ann.lastOutcome()), /set to not post/);
+  });
+
+  test('pressing Post with nothing waiting shows what happened last instead of a dead end', async () => {
+    resetState();
+    const entries = ann.loadChangelog();
+    ann.skipPending(entries);
+    const reply = await send(component('announce:post'));
+    assert.equal(reply.type, UPDATE_MESSAGE);
+    assert.match(reply.data.content, /Nothing new to post\. The last update was set to not post/);
   });
 });
