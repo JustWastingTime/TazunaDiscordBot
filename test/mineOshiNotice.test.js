@@ -113,36 +113,22 @@ test('every uma you can pick as oshi has a done line, quoted line by line', () =
   assert.deepEqual(missing, []);
   const notice = mines.buildDoneNotice('1', { deleteAt: 0, line: lines['Admire Vega'].done });
   assert.match(notice.content, /^> Subject: Done with solo training\n> Please forward/);
-  const whens = new Set(['', 'Morning', 'Afternoon', 'Evening', 'Night', 'Spring', 'Summer', 'Autumn', 'Winter']);
   for (const [name, entry] of Object.entries(lines)) {
     if (name.startsWith('_')) continue;
-    for (const l of entry.lines) assert.ok(whens.has(l.when) && l.text.trim() && !/<\/?i>/i.test(l.text), `${name}: ${l.text}`);
+    for (const l of entry.lines) assert.ok(typeof l === 'string' && l.trim() && !/<\/?i>/i.test(l), `${name}: ${l}`);
   }
 });
 
-test('extra lines only show when they fit the time and season in Japan', () => {
-  const entry = {
-    done: 'Done with training!',
-    lines: [
-      { when: '', text: 'Any time' },
-      { when: 'Morning', text: 'Good morning' },
-      { when: 'Autumn', text: 'Sweet potato stand' },
-      { when: 'Summer', text: 'So hot' },
-    ],
-  };
-  // 2026-12-06 23:00 UTC = Dec 7, 8 AM in Japan: morning, winter.
-  const now = Date.UTC(2026, 11, 6, 23, 0);
+test('the oshi says her training line half the time, otherwise a random picked line', () => {
+  const entry = { done: 'Done with training!', lines: ['Sweet potato stand', 'So hot'] };
   const seen = new Set();
   for (const first of [0.1, 0.9]) {
     for (let i = 0; i < 10; i += 1) {
       const rolls = [first, i / 10];
-      seen.add(mines.pickMineLine(entry, { now, random: () => rolls.shift() }));
+      seen.add(mines.pickMineLine(entry, { random: () => rolls.shift() }));
     }
   }
-  assert.deepEqual([...seen].sort(), ['Any time', 'Done with training!', 'Good morning']);
-  // Oct 15, 3 PM in Japan: the autumn line can come up.
-  const autumn = Date.UTC(2026, 9, 15, 6, 0);
-  assert.equal(mines.pickMineLine(entry, { now: autumn, random: () => 0.99 }), 'Sweet potato stand');
-  // An uma with only her training line always says it.
-  assert.equal(mines.pickMineLine({ done: 'Zzz', lines: [] }, { now, random: () => 0.99 }), 'Zzz');
+  assert.deepEqual([...seen].sort(), ['Done with training!', 'So hot', 'Sweet potato stand']);
+  // An uma with no picked lines always says her training line.
+  assert.equal(mines.pickMineLine({ done: 'Zzz', lines: [] }, { random: () => 0.99 }), 'Zzz');
 });

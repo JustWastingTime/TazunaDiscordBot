@@ -220,7 +220,7 @@ async function handleTimerExpired(guildId, userId, timer) {
 const DONE_LINES_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'mine-done-lines.json');
 let doneLines = null;
 
-/** By uma name: { done: her in-game "done with training" line, lines: [{ when, text }] home screen lines }. */
+/** By uma name: { done: her in-game "done with training" line, lines: home screen lines G picked }. */
 export function loadMineDoneLines() {
   if (!doneLines) {
     try {
@@ -233,47 +233,28 @@ export function loadMineDoneLines() {
   return doneLines;
 }
 
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
-
-/** Which tagged lines fit right now, in Japan time: '' (any time), the time of day and the season. */
-export function lineSlotsAt(now = Date.now()) {
-  const jst = new Date(now + JST_OFFSET_MS);
-  const hour = jst.getUTCHours();
-  const month = jst.getUTCMonth() + 1;
-  const time = hour >= 5 && hour < 11 ? 'Morning'
-    : hour >= 11 && hour < 17 ? 'Afternoon'
-      : hour >= 17 && hour < 22 ? 'Evening'
-        : 'Night';
-  const season = month >= 3 && month <= 5 ? 'Spring'
-    : month >= 6 && month <= 8 ? 'Summer'
-      : month >= 9 && month <= 11 ? 'Autumn'
-        : 'Winter';
-  return new Set(['', time, season]);
-}
-
 /**
  * The oshi's line for a done notice: half the time her in-game "done with training" line,
- * otherwise one of her home screen lines that fits the time of day and season.
+ * otherwise a random one of her home screen lines that G picked.
  */
-export function pickMineLine(entry, { now = Date.now(), random = Math.random } = {}) {
+export function pickMineLine(entry, { random = Math.random } = {}) {
   if (!entry) return null;
   if (typeof entry === 'string') return entry.trim() || null;
   const done = typeof entry.done === 'string' && entry.done.trim() ? entry.done.trim() : null;
-  const slots = lineSlotsAt(now);
   const pool = (Array.isArray(entry.lines) ? entry.lines : [])
-    .filter((l) => typeof l?.text === 'string' && l.text.trim() && slots.has(l.when || ''));
+    .filter((l) => typeof l === 'string' && l.trim());
   if (!pool.length || (done && random() < 0.5)) return done;
-  return pool[Math.floor(random() * pool.length) % pool.length].text.trim();
+  return pool[Math.floor(random() * pool.length) % pool.length].trim();
 }
 
 /** Who posts a member's done notice: their oshi uma ({ username, avatarUrl, line }), or null for Tazuna. */
-export function mineNoticePersona(userId, characters = cache.characters, now = Date.now()) {
+export function mineNoticePersona(userId, characters = cache.characters) {
   const oshi = getOshi(userId);
   if (!oshi) return null;
   return {
     username: oshi,
     avatarUrl: oshiThumbnail(oshi, characters),
-    line: pickMineLine(loadMineDoneLines()[oshi], { now }),
+    line: pickMineLine(loadMineDoneLines()[oshi]),
   };
 }
 
