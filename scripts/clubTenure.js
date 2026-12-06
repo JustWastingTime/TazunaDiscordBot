@@ -249,3 +249,26 @@ export function buildProfileBadges(guildId, viewerId, { monthly = null, currentC
     later: () => { if (ownClub) void warmClubMonths(ownClub); },
   };
 }
+
+/**
+ * Badges for the /profile Fun stuff page. With the trainer's uma.moe club history (`monthly`) the
+ * months their stints need are fetched now if missing (waiting a few seconds, the rest in the
+ * background, like the dashboard profile); without it, only the stored months count.
+ * @returns {Promise<object|null>} null outside a server or without registered clubs
+ */
+export async function buildProfileBadgesFull(guildId, viewerId, { monthly = null, currentCircleId = null, ...options } = {}) {
+  if (!Array.isArray(monthly) || !monthly.length) {
+    const built = buildProfileBadges(guildId, viewerId, { currentCircleId });
+    built?.later();
+    return built?.badges ?? null;
+  }
+  if (!guildId || !viewerId) return null;
+  const registered = getGuildClubs(guildId).map((club) => ({
+    id: String(club.circleId),
+    name: club.circleName || String(club.circleId),
+  }));
+  if (!registered.length) return null;
+  const summary = summarizeNetworkTenure(monthly, registered, { currentCircleId });
+  const badges = await buildTrainerBadges(String(viewerId), summary, options);
+  return { networkMonths: summary.networkMonths, ...badges };
+}

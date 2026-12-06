@@ -603,19 +603,16 @@ export async function buildProfileEmbedForViewerId(viewerId, options = {}) {
       ? buildTrainerRanks(circle, members, viewerId)
       : {};
 
-  const embed = buildProfileEmbed({
-    member,
-    circle:
-      circle ??
-      (profile.circleName
-        ? { name: profile.circleName, circle_id: resolvedCircleId }
-        : null),
-    ranks,
-    festa: festaData,
-  });
+  const shownCircle = circle ??
+    (profile.circleName
+      ? { name: profile.circleName, circle_id: resolvedCircleId }
+      : null);
+  const embed = buildProfileEmbed({ member, circle: shownCircle, ranks });
 
   return {
     embed,
+    member,
+    festa: festaData,
     viewerId: String(viewerId),
     monthly: profile.monthly || [],
     currentCircleId: profile.circleId ?? null,
@@ -1119,7 +1116,11 @@ export function buildUnlinkedProfileEmbed(link) {
   return embed;
 }
 
-export function buildProfileEmbed({ member, circle, ranks = {}, festa = null }) {
+/**
+ * Page 1 of /profile: the trainer's fans (total, monthly, daily average, with club ranks) and the
+ * fan chart. The fun stuff (coins, bets, quiz, oshi, badges) is on page 2, buildProfileFunEmbed.
+ */
+export function buildProfileEmbed({ member, circle, ranks = {} }) {
   const fanStats = getMemberFanStats(member.daily_fans);
   const dailyAvg = Math.round(fanStats.monthlyGain / fanStats.averageDays);
   const viewerId = String(member.viewer_id ?? '');
@@ -1151,28 +1152,6 @@ export function buildProfileEmbed({ member, circle, ranks = {}, festa = null }) 
         value: `${formatIntWithCommas(dailyAvg)}${formatRankSuffix(ranks?.dailyAvg)}`,
         inline: true,
       },
-      {
-        name: '🎰 GambaCoins',
-        value: formatFestField(festa?.gambaCoins),
-        inline: true,
-      },
-      {
-        name: '🎲 Gamba WR',
-        value: formatFestField(festa?.gambaWr),
-        inline: true,
-      },
-      {
-        name: '🧠 Quiz Accuracy',
-        value: formatFestField(festa?.quizAccuracy),
-        inline: true,
-      },
-      ...(festa
-        ? buildGambleProfileFields({
-            openTickets: festa.openTickets,
-            openParlays: festa.openParlays,
-            betHistory: festa.betHistory,
-          })
-        : []),
     ],
   };
 
@@ -1214,6 +1193,36 @@ export function buildProfileEmbed({ member, circle, ranks = {}, festa = null }) 
     };
   }
 
+  return embed;
+}
+
+/**
+ * Page 2 of /profile: oshi, GambaCoins, gamba win rate, quiz accuracy, open tickets, last results
+ * and badges. `badges` is { caption, imageUrl } from the badge strip, when there are any.
+ */
+export function buildProfileFunEmbed({ member, festa = null, oshi = null, oshiThumbnail = null, badges = null }) {
+  const viewerId = String(member?.viewer_id ?? '');
+  const embed = {
+    color: 0xF1C40F,
+    title: `${member?.trainer_name || 'Trainer'} — Trainer Profile`,
+    url: viewerId ? `https://uma.moe/profile/${viewerId}` : undefined,
+    description: oshi ? `💖 **Oshi:** ${oshi}\n\u200b` : undefined,
+    fields: [
+      { name: '🎰 GambaCoins', value: formatFestField(festa?.gambaCoins), inline: true },
+      { name: '🎲 Gamba WR', value: formatFestField(festa?.gambaWr), inline: true },
+      { name: '🧠 Quiz Accuracy', value: formatFestField(festa?.quizAccuracy), inline: true },
+      ...(festa
+        ? buildGambleProfileFields({
+            openTickets: festa.openTickets,
+            openParlays: festa.openParlays,
+            betHistory: festa.betHistory,
+          })
+        : []),
+    ],
+  };
+  if (oshiThumbnail) embed.thumbnail = { url: oshiThumbnail };
+  if (badges?.caption) embed.fields.push({ name: '🎖️ Badges', value: badges.caption, inline: false });
+  if (badges?.imageUrl) embed.image = { url: badges.imageUrl };
   return embed;
 }
 

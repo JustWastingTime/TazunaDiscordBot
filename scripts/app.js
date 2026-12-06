@@ -50,7 +50,9 @@ import {
   isClubCommand,
   resolveAutocompleteFocus,
   runClubComponentAction,
+  runProfilePick,
 } from './clubHandlers.js';
+import { parseProfilePageButton, profilePageResponse } from './profilePages.js';
 import {
   parseClubSettingsComponent,
   parseClubSettingsModal,
@@ -2277,7 +2279,44 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       }
     }
 
-    const clubAction = handleClubComponent(custom_id, values);
+    // /profile page buttons and the name-match menu: answered with a deferred update and an edit,
+    // because the Fun stuff page carries the badge image as a file.
+    const profilePage = parseProfilePageButton(custom_id);
+    const clubAction = profilePage ? null : handleClubComponent(custom_id, values);
+    if (profilePage || clubAction?.kind === 'profile_pick') {
+      const componentUserId = req.body.member?.user?.id || req.body.user?.id;
+      const owner = profilePage ? profilePage.ownerUserId : clubAction.ownerUserId;
+      if (owner && owner !== componentUserId) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: {
+            flags: InteractionResponseFlags.EPHEMERAL,
+            content: profilePage
+              ? '❌ Only the person who ran this /profile can flip its pages. Run `/profile` to get your own.'
+              : '❌ That menu belongs to someone else.',
+          },
+        });
+      }
+      res.send({ type: InteractionResponseType.DEFERRED_UPDATE_MESSAGE });
+      (async () => {
+        const guildId = req.body.guild_id ?? null;
+        try {
+          if (profilePage) {
+            await editOriginalResponse(token, await profilePageResponse(profilePage, { guildId }));
+          } else {
+            const { payload } = await runProfilePick(clubAction, { guildId });
+            await editOriginalResponse(token, payload);
+          }
+        } catch (err) {
+          console.error('Profile page failed:', err);
+          if (!profilePage) {
+            await editOriginalResponse(token, { content: `❌ ${err.message}` }).catch(() => {});
+          }
+        }
+      })();
+      return;
+    }
+
     if (clubAction) {
       const componentUserId = req.body.member?.user?.id || req.body.user?.id;
       if (clubAction.ownerUserId && clubAction.ownerUserId !== componentUserId) {
