@@ -401,7 +401,7 @@ export function buildBoardMessage(guildId, today) {
       title: `🎂 ${MONTH_NAMES[month - 1]} birthdays`,
       description: (parts.join('\n\n') || 'No birthdays this month yet.').slice(0, 4000),
       color: BIRTHDAY_COLOR,
-      footer: { text: 'Save yours with /birthday set · Pick your uma with /oshi · Days count in Japan time (UTC+9)' },
+      footer: { text: 'Save yours with /birthday set · Pick your uma with /oshi' },
     }],
     allowed_mentions: { parse: [] },
   };
