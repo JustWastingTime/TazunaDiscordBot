@@ -313,3 +313,26 @@ export async function buildTrainerBadges(umaId, summary, options = {}) {
     medalsPending: pending,
   };
 }
+
+/**
+ * Every stored medal the trainer holds in these clubs, newest first. Unlike `medalsFor`, this
+ * needs no club history: a trainer in a club month's top three was in that club that month.
+ * @param {{ id: string, name?: string }[]} clubs
+ */
+export function medalsInClubs(umaId, clubs) {
+  const store = loadStore();
+  const months = [];
+  for (const club of clubs || []) {
+    const entry = store.circles[String(club.id)];
+    for (const key of Object.keys(entry?.months || {})) {
+      const { year, month } = parseMonthKey(key);
+      months.push({ circleId: String(club.id), circleName: club.name || entry.name || String(club.id), year, month });
+    }
+  }
+  return medalsFor(umaId, months);
+}
+
+/** Fills one club's missing finished months in the background (used after a /profile reply). */
+export function warmClubMonths(circleId, options = {}) {
+  return warmClubMedals(`club ${circleId}`, [{ id: String(circleId) }], options);
+}
