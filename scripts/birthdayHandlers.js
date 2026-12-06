@@ -2,7 +2,7 @@
 import { InteractionResponseFlags, InteractionResponseType } from 'discord-interactions';
 import cache from './githubCache.js';
 import { isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
-import { ensureQuizUser, isPremiumGuild } from './clubDatabase.js';
+import { ensureQuizUser, getGuildClubs, getUserLink, isPremiumGuild, isUmaLinked } from './clubDatabase.js';
 import { premiumUpsell } from './premium.js';
 import {
   BIRTHDAY_COLOR,
@@ -85,10 +85,30 @@ export function birthdayAutocomplete(data) {
   return oshiAutocompleteChoices(focused.value, cache.characters);
 }
 
+/**
+ * Only members /registered to one of this server's clubs may save a birthday here, so nobody
+ * joins a server just to collect the birthday coins. Returns a refusal message, or null.
+ */
+export function clubMembershipRefusal(guildId, discordUserId) {
+  const clubs = getGuildClubs(guildId);
+  const link = getUserLink(discordUserId);
+  if (!clubs.length) return '❌ This server has no clubs registered yet, so birthdays can’t be saved here.';
+  if (!link || !isUmaLinked(link) || !link.circleId) {
+    return '❌ Birthdays are for members of this server’s clubs. Link your trainer with `/register` first, then try again.';
+  }
+  if (!clubs.some((club) => String(club.circleId) === String(link.circleId))) {
+    const club = link.circleName ? `**${link.circleName}**` : 'your club';
+    return `❌ Birthdays here are for members of ${clubs.map((c) => `**${c.circleName || c.circleId}**`).join(', ')}. Your trainer is registered to ${club}.\n-# Moved clubs recently? Run \`/profile\` to refresh it, then try again.`;
+  }
+  return null;
+}
+
 function handleSet(req, values) {
   const guildId = req.body.guild_id;
   const userId = userIdOf(req);
   if (!isPremiumGuild(guildId)) return premiumUpsell('Birthday wishes');
+  const refusal = clubMembershipRefusal(guildId, userId);
+  if (refusal) return ephemeral(refusal);
   const displayName = displayNameOf(req);
 
   const result = registerBirthday({
