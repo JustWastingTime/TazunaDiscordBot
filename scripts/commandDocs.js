@@ -229,7 +229,7 @@ export const COMMAND_DOCS = {
     category: 'birthdays',
     premium: true,
     details:
-      'Picks your oshi uma, who says your birthday message and tells you (with her in-game "done with training" line) when your mines are done. Start typing and pick her from the list. Leave `uma` empty to see your current oshi, or type **none** to clear it and have Tazuna say them.',
+      'Picks your oshi uma, who says your birthday message and tells you when your mines are done (with one of her lines from the game). Start typing and pick her from the list. Leave `uma` empty to see your current oshi, or type **none** to clear it and have Tazuna say them.',
     examples: ['/oshi uma:Kitasan Black', '/oshi', '/oshi uma:none'],
   },
 
