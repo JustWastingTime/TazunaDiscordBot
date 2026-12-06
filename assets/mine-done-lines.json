@@ -46,15 +46,39 @@
   },
   "Air Shakur": {
     "done": "Training done. Went through the data. Hurry up if you want to see.",
-    "lines": []
+    "lines": [
+      "Data's pointless if all you do is collect it. It's only useful if you actually run a program with it.",
+      "Ey... Ugh, what? That's my way of saying \"good morning.\" What's it matter what words I use?",
+      "...Can we save this for later? It's way too early to talk.",
+      "*Yawn...* Think I'll rest up a bit so I can make it through the afternoon... That means, \"Do not disturb.\"",
+      "Wow, you're still at it, huh? I mean, it's a lot easier to think at night. I get it.",
+      "Crap, this heat's melting my mind. I better get some ice cream before I go full thermal runaway.",
+      "The days are getting shorter. Don't forget efficiency when you're making the training schedule."
+    ]
   },
   "Aston Machan": {
     "done": "Ahem. I'm done with my Machan training. Aren't you going to come see how hard I worked? I'm waaaiting...",
-    "lines": []
+    "lines": [
+      "I'll be running ahead of Vodka and Scarlet—just you wait.",
+      "Good morning. I'm even cute right after waking up. Go ahead—look at me for as long as you want.",
+      "Heya, Trainer. This worldwide girl is here and ready for action.",
+      "Oh, hey Trainer. Hehehe... I smell pretty good, don't I? I actually just got out of the bath.",
+      "There's a persimmon tree I saw near the fence that was painted in my colors. I wonder how long it'll take for you to end up like that tree?",
+      "I need to put my all into looking pretty... Sigh... Getting ready this morning was... Phew... I'll just say it was a battle.",
+      "It still isn't time for our afternoon tea? C'mon..."
+    ]
   },
   "Bamboo Memory": {
     "done": "Solo training, complete! Whew, I'm so fired up right now, I can't sit still! How do I fix this?!",
-    "lines": []
+    "lines": [
+      "Good morning! I'm doing dress inspections! Hair—good to go! Attire—no problems!",
+      "You're still working?! Raaargh! I'm not gonna lose, okay?! I'll start by learning from that discipline of yours!",
+      "When I think about how there'll be future rivals of mine among the new students... Ooh! I get so fired up I can't stay still!",
+      "Everyone gets slack... with their uniforms when it's hot. *Pant*. I've gotta set an example... *Pant*. By keeping my collar and sleeves tight and snug!",
+      "I was sweeping up leaves at the shopping district to help out, but the wind was real fierce. It turned out to be a long, hard-fought battle!",
+      "Such a disciplined, straightforward running style... Oguri's the kind of rival I wanna face in a head-on clash!",
+      "Time to go check if anyone's breaking curfew! No rule breakers are getting away on my watch!"
+    ]
   },
   "Biwa Hayahide": {
     "done": "Your solo training plan got me closer to my winning equation. I'd be interested to hear the thought process behind it.",
