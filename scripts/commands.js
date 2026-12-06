@@ -609,6 +609,14 @@ function getChampionsMeetNumberBounds() {
 
 const CM_NUMBER_BOUNDS = getChampionsMeetNumberBounds();
 
+const ANNOUNCE_COMMAND = {
+  name: 'announce',
+  description: 'Review the bot update announcement, edit it, then post it (owner only)',
+  type: 1,
+  integration_types: [0],
+  contexts: [0],
+};
+
 const SETCM_COMMAND = {
   name: 'setcm',
   description: 'Set the default Champions Meet range shown on /skill (owner only)',
@@ -910,6 +918,7 @@ export const OWNER_GUILD_COMMANDS = [
   GAMBACOIN_OWNER_COMMAND,
   GAMBA_OWNER_COMMAND,
   SETCM_COMMAND,
+  ANNOUNCE_COMMAND,
 ];
 
 function registerCommands() {
@@ -920,7 +929,7 @@ function registerCommands() {
     InstallGuildCommands(process.env.APP_ID, ownerGuildId, OWNER_GUILD_COMMANDS);
   } else {
     console.warn(
-      'BOT_OWNER_GUILD_ID is not set — owner-only /gambacoin award, /gamba event post|refresh|settle, and /setcm will not register.',
+      'BOT_OWNER_GUILD_ID is not set — owner-only /gambacoin award, /gamba event post|refresh|settle, /setcm and /announce will not register.',
     );
   }
 }
