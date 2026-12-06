@@ -13,6 +13,7 @@
 //    birthdays) is posted at the top
 //  - members with a full date get their own post on the day, at midnight JST
 //  - members who gave only the month get their own post on the 1st
+//  - members who save a birthday that already passed this month get a belated wish
 // Each member gets the GambaCoin gift once a year, however many servers they get wished in.
 import fs from 'fs';
 import path from 'path';
@@ -328,14 +329,14 @@ function coinsFooter(coins, each = false) {
  * One member's birthday post. `coins` 0 when they already got this year's gift elsewhere.
  * `monthOnly` members (no day saved) get theirs on the 1st, worded for the whole month.
  */
-export function buildWishMessage({ discordUserId, oshi = null, coins = 0, year, month = null, monthOnly = false, characters = [], quotes, test = false, asPersona = false }) {
+export function buildWishMessage({ discordUserId, oshi = null, coins = 0, year, month = null, monthOnly = false, belated = false, characters = [], quotes, test = false, asPersona = false }) {
   const { speaker, line } = pickBirthdayLine(oshi, `${discordUserId}:${year}`, quotes);
   // Posted as the uma itself (webhook): its name and portrait are the poster, so the embed skips them.
   const thumb = speaker !== 'Tazuna' && !asPersona ? oshiThumbnail(speaker, characters) : null;
   const footer = coinsFooter(coins);
   const monthName = monthOnly && month ? MONTH_NAMES[month - 1] : null;
   const embed = {
-    title: monthName ? `🎂 Happy ${monthName} birthday!` : '🎂 Happy birthday!',
+    title: monthName ? `🎂 Happy ${monthName} birthday!` : belated ? '🎂 Happy belated birthday!' : '🎂 Happy birthday!',
     description: `“${line}”`,
     color: BIRTHDAY_COLOR,
     ...(speaker === 'Tazuna' || asPersona ? {} : { author: { name: `${speaker} has a message for you` } }),
@@ -344,7 +345,9 @@ export function buildWishMessage({ discordUserId, oshi = null, coins = 0, year, 
   };
   const greeting = monthOnly
     ? `Happy birthday month, <@${discordUserId}>! 🎉`
-    : `Happy birthday, <@${discordUserId}>! 🎉`;
+    : belated
+      ? `Happy belated birthday, <@${discordUserId}>! 🎉`
+      : `Happy birthday, <@${discordUserId}>! 🎉`;
   return {
     content: test ? '-# Test wish from the dashboard. No coins were given.' : greeting,
     embeds: [embed],
@@ -397,9 +400,9 @@ export function buildBoardMessage(guildId, today) {
   const members = listGuildBirthdays(guildId).filter((m) => m.month === month && m.showInList);
   const dated = members.filter((m) => m.day).map((m) => {
     const isToday = isBirthdayOn(m, today);
-    return `${isToday ? '🎉 ' : ''}**${short} ${m.day}** · <@${m.discordUserId}>${m.oshi ? ` · ${m.oshi}` : ''}${isToday ? ' · **today!**' : ''}`;
+    return `${isToday ? '🎉 ' : ''}**${short} ${m.day}** · <@${m.discordUserId}>${isToday ? ' · **today!**' : ''}`;
   });
-  const monthOnly = members.filter((m) => !m.day).map((m) => `<@${m.discordUserId}>${m.oshi ? ` · ${m.oshi}` : ''}`);
+  const monthOnly = members.filter((m) => !m.day).map((m) => `<@${m.discordUserId}>`);
   const parts = [];
   if (dated.length) parts.push(dated.join('\n'));
   if (monthOnly.length) parts.push(`**Sometime in ${MONTH_NAMES[month - 1]}**\n${monthOnly.join('\n')}`);
@@ -600,6 +603,10 @@ async function wishGuild(guildId, now, deps, summary) {
     }
   };
 
+  const markUser = (member) => markPosted(today.year, guildId, (entry) => {
+    entry.users[member.discordUserId] = new Date(now).toISOString();
+  });
+
   // Month-only members first on the 1st, so their wishes sit right under the board.
   const monthSlot = String(today.month).padStart(2, '0');
   if (today.day === 1 && !done.months?.[monthSlot]) {
@@ -612,6 +619,7 @@ async function wishGuild(guildId, now, deps, summary) {
     // One post each, same as full-date members, so everyone gets their own wish.
     for (const member of due) {
       const coins = await payAndCredit(member, MONTH_ONLY_COINS, 'month');
+      markUser(member);
       const wish = { ...member, coins, year: today.year, month: today.month, monthOnly: true, characters };
       if (await post(wish, `month wish ${member.discordUserId}`)) summary.monthPosts += 1;
     }
@@ -621,11 +629,49 @@ async function wishGuild(guildId, now, deps, summary) {
     if (!isBirthdayOn(member, today) || done.users?.[member.discordUserId]) continue;
     if (!(await stillHere(member))) continue;
     const coins = await payAndCredit(member, FULL_DATE_COINS, 'date');
-    markPosted(today.year, guildId, (entry) => { entry.users[member.discordUserId] = new Date(now).toISOString(); });
+    markUser(member);
     if (await post({ ...member, coins, year: today.year, characters }, `wish ${member.discordUserId}`)) {
       summary.wished += 1;
     }
   }
+
+  // Late sign-ups: their birthday this month already passed (or the 1st's month post went out
+  // before they saved it), so they get a belated wish now.
+  for (const member of members) {
+    if (!isLateThisMonth(member, today, done) || done.users?.[member.discordUserId]) continue;
+    if (!(await stillHere(member))) continue;
+    if (member.day) {
+      const coins = await payAndCredit(member, FULL_DATE_COINS, 'date');
+      markUser(member);
+      if (await post({ ...member, coins, year: today.year, belated: true, characters }, `belated wish ${member.discordUserId}`)) {
+        summary.wished += 1;
+      }
+    } else {
+      const coins = await payAndCredit(member, MONTH_ONLY_COINS, 'month');
+      markUser(member);
+      const wish = { ...member, coins, year: today.year, month: today.month, monthOnly: true, characters };
+      if (await post(wish, `month wish ${member.discordUserId}`)) summary.monthPosts += 1;
+    }
+  }
+}
+
+/**
+ * True when a member of this month missed their wish: a full date earlier this month, or a
+ * month-only birthday saved after the 1st's posts went out (or after the 1st with no posts).
+ * Members wished on the 1st before this change have no per-member mark, so the month-only
+ * check compares when they saved (or staff edited) it with when the 1st's posts were made.
+ */
+export function isLateThisMonth(member, today, done = {}) {
+  if (member.month !== today.month) return false;
+  if (member.day) {
+    if (isBirthdayOn(member, today)) return false;
+    return member.day < today.day;
+  }
+  if (today.day === 1) return false;
+  const monthPostedAt = done.months?.[String(today.month).padStart(2, '0')];
+  if (!monthPostedAt) return true;
+  const savedAt = Math.max(Date.parse(member.setAt || '') || 0, Date.parse(member.editedAt || '') || 0);
+  return savedAt > Date.parse(monthPostedAt);
 }
 
 /**
