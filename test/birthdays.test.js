@@ -368,6 +368,48 @@ describe('daily tick', () => {
     assert.equal(last.thumbnail.url, 'https://gametora.com/images/umamusume/characters/icons/chr_icon_1007.png');
   });
 
+  test('late sign-ups get a belated wish once, and the board leaves out oshis', async () => {
+    const late = '820000000000000040';
+    const lateMonth = '820000000000000041';
+    const early = '820000000000000042';
+    const deps = {
+      isPremium: () => true,
+      send: async (c, p) => { sent.push(p); return { id: String(Math.random()) }; },
+      edit: async () => {},
+      remove: async () => {},
+      credit: (u, coins) => { credits.push([u, coins]); },
+    };
+    const sent = [];
+    const credits = [];
+    // Dec 1: the month-only post goes out for the early member.
+    bd.registerBirthday({ discordUserId: early, guildId: GUILD, month: 12, now: Date.parse('2026-11-20T00:00:00Z') });
+    await bd.runBirthdayTick(new Date('2026-11-30T15:05:00Z'), deps); // Dec 1 JST
+    assert.ok(sent.some((p) => (p.content || '').includes(early)));
+
+    // Dec 6: one saves Dec 4 (already passed), another saves month only.
+    bd.registerBirthday({ discordUserId: late, guildId: GUILD, month: 12, day: 4, now: Date.parse('2026-12-06T01:00:00Z') });
+    bd.registerBirthday({ discordUserId: lateMonth, guildId: GUILD, month: 12, now: Date.parse('2026-12-06T01:00:00Z') });
+    oshi.setOshi(late, 'Gold Ship');
+    sent.length = 0;
+    credits.length = 0;
+    await bd.runBirthdayTick(new Date('2026-12-06T02:00:00Z'), deps);
+    const belated = sent.find((p) => (p.content || '').includes(late));
+    assert.equal(belated.content, `Happy belated birthday, <@${late}>! 🎉`);
+    assert.equal(belated.embeds[0].title, '🎂 Happy belated birthday!');
+    const month = sent.find((p) => (p.content || '').includes(lateMonth));
+    assert.equal(month.content, `Happy birthday month, <@${lateMonth}>! 🎉`);
+    assert.ok(!sent.some((p) => (p.content || '').includes(early)), 'the 1st\'s month-only members are not wished again');
+    assert.deepEqual(credits.sort(), [[late, 500], [lateMonth, 300]].sort());
+
+    const board = bd.buildBoardMessage(GUILD, bd.localDate(new Date('2026-12-06T02:00:00Z')));
+    assert.match(board.embeds[0].description, new RegExp(`\\*\\*Dec 4\\*\\* · <@${late}>`));
+    assert.doesNotMatch(board.embeds[0].description, /Gold Ship/);
+
+    sent.length = 0;
+    await bd.runBirthdayTick(new Date('2026-12-06T03:00:00Z'), deps);
+    assert.ok(!sent.some((p) => (p.content || '').includes(late) || (p.content || '').includes(lateMonth)), 'only once');
+  });
+
   test('every uma in character.json has birthday lines', async () => {
     const { default: cache } = await import('../scripts/githubCache.js');
     const quotes = bd.loadBirthdayQuotes();
