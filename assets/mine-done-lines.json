@@ -3,12 +3,18 @@
   "Admire Vega": {
     "done": "Subject: Done with solo training\nPlease forward the next itinerary at your earliest convenience.",
     "lines": [
+      "Good morning... Do you need something?",
       "Doto said she wants to train together tomorrow. We could both benefit, so I don't see any harm in considering it.",
       "Can't see the stars anymore... Back to running on my own.",
       "...I thought you'd show up soon. It's time for training.",
       "My left hand feels swollen... I need to do extra stretches before bed.",
       "The days have been getting longer. That means training sessions should be longer too.",
-      "...No major races means more time to practice. Then, when fall comes..."
+      "...No major races means more time to practice. Then, when fall comes...",
+      "Hm hm... hm hm... hm hm hmm... ♪ Huh? Oh... you're still here.",
+      "I gave you my number, didn't I? ...And yet you're here in person. You really... *Sigh.*",
+      "...Still have work? I see... Don't overdo it.",
+      "Before we start training, we need to decide exactly what we'll be doing. Time is precious.",
+      "...Even if I told you to leave me alone, it'd never get through to you, would it? I know at least that much about you by now."
     ]
   },
   "Agnes Digital": {
@@ -17,7 +23,17 @@
       "You know any good ways to blend into the background? I've been trying to admire my fav, but I think my lurking is distracting her...",
       "Hello, hello! What a lovely day to admire Umamusume... ♪ Let's make like wallflowers and get straight to simping!",
       "There's so much to do in a day. I've gotta check my feeds, watch the new race clips, update my fanfi—ahem... Y'know, do fan stuff!",
-      "Mwehehe! ♪ There are all sorts of big races coming up... and I'm not missing a single one!"
+      "Mwehehe! ♪ There are all sorts of big races coming up... and I'm not missing a single one!",
+      "When you said I could run both ways, I was like, this Trainer's a bigger frea—I mean, a bigger fan than I thought!",
+      "We've gotta go on another simp pilgrimage—but it's your turn to pick which Uma sites we tour! I'm highkey curious who your oshis are... Mwahaha! ♪",
+      "I DID IT! The doujin's done, I'm ready for the market, and I got through my race prep... Aaaahdjhsh, the end of the year is always so busy!",
+      "Good morning! It's another perfect day to give thanks to our idols!",
+      "I've always loved this kind of fashion! Just, um, please don't look at me like that...",
+      "Got some training to do? Bring it on!",
+      "Quick, fellow mania—I mean, master! Th-the talisman! I just saw two Umamusume FEEDING each other! You must stop me before I go on a RAMPAGE!!!",
+      "I got a panda-shaped steamed bun just now, but watching a cutie Umamusume eat this would be way better than eating it myself.",
+      "Wait! L-look—look at the f-fuzzy trim on that Uma's ear-warmers... Ahhdsjh that floof... Oh no, she's *adorable!* I'm ascending...",
+      "Mwehehe! Just look at all the Uma lore!"
     ]
   },
   "Agnes Tachyon": {
@@ -29,7 +45,13 @@
       "Good morning, Trainer. Now, give me your arm. Let's start today with a blood test.",
       "*Yawn...* I made significant progress with my current research, and before I knew it, it was already morning... *Yaaawn...*",
       "I'm thinking of starting a new experiment this afternoon, but before that, would you mind going for a light ten-kilometer run?",
-      "If you're drinking coffee to rid yourself of drowsiness, then why not join me in an experiment instead? You will be more than wide-awake once I'm done."
+      "If you're drinking coffee to rid yourself of drowsiness, then why not join me in an experiment instead? You will be more than wide-awake once I'm done.",
+      "Trainer, keep the room cool at all times, okay? The summer heat causes a significant decline in my cognitive functions.",
+      "Trainer, rub my shoulders, clean up the place, and make some tea. Your role is to serve me, is it not?",
+      "My brain shares an inseverable link with sugar. Am I correct to presume that you have prepared some chocolate?",
+      "It's also necessary to look back over past data.",
+      "Oh, are you going to test the results of our research?",
+      "Trainer, let me know in advance if you need to take a nap. I'll have many preparations to make, after all."
     ]
   },
   "Air Groove": {
@@ -41,7 +63,11 @@
       "Excellent work today. Resting is also one of your duties, so go home and sleep.",
       "I must revise what I have learned. We continue to improve ourselves through daily progress, after all.",
       "Some get so caught up in running they forget to hydrate properly. I must make sure they receive thorough instruction on this.",
-      "Ugh! I got zapped again. I swear the static electricity is so bad this time of year. Hey, make sure you don't touch me inadvertently!"
+      "Ugh! I got zapped again. I swear the static electricity is so bad this time of year. Hey, make sure you don't touch me inadvertently!",
+      "The day is just beginning. I must keep my head held high and carry myself with dignity.",
+      "Don't get sloppy just because it's morning. I won't tolerate any sleepiness.",
+      "Is it time to train?",
+      "It's morning! Hop to it! Stand up straight! Such poor posture is unsightly."
     ]
   },
   "Air Shakur": {
