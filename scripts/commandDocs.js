@@ -154,7 +154,7 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'trainer',
     details:
-      'Shows a trainer\'s club, total and monthly fans, daily average, GambaCoins, betting win rate and quiz accuracy. With no options it shows your own linked trainer. Pick a `user` to see theirs, or type a trainer `name` to find someone in this server\'s clubs. In a server with registered clubs it also shows the trainer\'s badges: patches for 3, 6 and 9 months and every year spent in this server\'s clubs, and gold, silver and bronze for finishing top 3 in fans in a club for a month.',
+      'Shows a trainer\'s profile in two pages. **Fans** has their club, total and monthly fans, daily average and a fan chart. **Fun stuff** has their oshi, GambaCoins, betting win rate, quiz accuracy, open tickets, last results and badges: patches for 3, 6 and 9 months and every year spent in this server\'s clubs, and gold, silver and bronze for finishing top 3 in fans in a club for a month. Only the person who ran it can flip the pages. With no options it shows your own linked trainer. Pick a `user` to see theirs, or type a trainer `name` to find someone in this server\'s clubs.',
     examples: ['/profile', '/profile user:@friend', '/profile name:Tazuna'],
   },
   'club leaderboard': {

@@ -28,5 +28,12 @@
     "lines": [
       "Mine alarms now come from your oshi uma, with one of her lines from the game (needs Manage Webhooks in the mine channel)."
     ]
+  },
+  {
+    "id": "2026-12-06-profile-pages",
+    "date": "2026-12-06",
+    "lines": [
+      "/profile now has two pages: Fans, and Fun stuff with your oshi, GambaCoins, bets, quiz accuracy and badges."
+    ]
   }
 ]

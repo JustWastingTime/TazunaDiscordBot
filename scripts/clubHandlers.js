@@ -48,8 +48,7 @@ import { isBotOwner, isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 import { dashboardPublicUrl } from './dashboardRoutes.js';
 import { saveSite } from './dashboardStore.js';
 import { premiumUpsell } from './premium.js';
-import { buildProfileBadges } from './clubTenure.js';
-import { buildBadgeEmbed } from './badgeImage.js';
+import { profileReply } from './profilePages.js';
 
 const ALL_CLUBS_AUTOCOMPLETE = { name: 'All Clubs', value: 'all' };
 const LB_ALL_PAGE_RE = /^lb_all_(prev|next):([^:]+):([^:]+):(\d+)$/;
@@ -234,18 +233,18 @@ export function handleClubComponent(customId, values) {
   return null;
 }
 
+/** The trainer picked from the name-match menu: their profile's first page and the page buttons. */
+export async function runProfilePick(action, context = {}) {
+  const guildId = context.guildId ?? null;
+  const result = await resolveProfileFromPick(action.value, { guildId });
+  const { payload } = profileReply(result, { guildId, ownerUserId: action.ownerUserId });
+  return { payload: { ...payload, content: '' } };
+}
+
 export async function runClubComponentAction(action, context = {}) {
   if (action.kind === 'profile_pick') {
-    const guildId = context.guildId ?? null;
-    const result = await resolveProfileFromPick(action.value, { guildId });
-    // A select menu answers with a plain message update, which can't carry an image: caption only.
-    const { payload, later } = withProfileBadges({ embeds: [result.embed], components: [] }, guildId, {
-      image: false,
-      viewerId: result.viewerId,
-      monthly: result.monthly,
-      currentCircleId: result.currentCircleId ?? result.resolvedCircle?.circleId ?? null,
-    });
-    setTimeout(later, 0).unref?.();
+    // Answered as a deferred update + edit (app.js) so the pages can carry the badge image.
+    const { payload } = await runProfilePick(action, context);
     return payload;
   }
   if (action.kind === 'leaderboard_pick') {
@@ -419,35 +418,11 @@ export async function handleRegisterForced(req) {
   };
 }
 
-/**
- * Adds the trainer's badges (a patch image and a short caption) to a /profile reply. Badges count
- * this server's registered clubs; outside a server, or with nothing earned, the reply is unchanged.
- * `later` fills the trainer's club's missing medal months in the background; call it after replying.
- */
-export function withProfileBadges(payload, guildId, { viewerId, monthly = null, currentCircleId = null, image = true }) {
-  try {
-    const built = buildProfileBadges(guildId, viewerId, { monthly, currentCircleId });
-    if (!built) return { payload, later: () => {} };
-    const badge = buildBadgeEmbed(built.badges, { color: payload.embeds?.[0]?.color, image });
-    if (!badge) return { payload, later: built.later };
-    return {
-      payload: {
-        ...payload,
-        embeds: [...(payload.embeds || []), badge.embed],
-        ...(badge.file ? { files: [badge.file] } : {}),
-      },
-      later: built.later,
-    };
-  } catch (err) {
-    console.warn('[badges] profile badges failed:', err.message);
-    return { payload, later: () => {} };
-  }
-}
-
 async function sendLinkedProfileFollowup(sendFollowup, {
   targetUserId,
   guildId,
   selfLookup,
+  requesterId,
 }) {
   const link = getUserLink(targetUserId);
   if (!link) {
@@ -464,7 +439,7 @@ async function sendLinkedProfileFollowup(sendFollowup, {
     return;
   }
 
-  const { embed, resolvedCircle, monthly, currentCircleId } = await buildProfileEmbedForViewerId(link.viewerId, {
+  const result = await buildProfileEmbedForViewerId(link.viewerId, {
     circleIdHint: link.circleId || undefined,
     maxAgeMs: commandCircleMaxAgeMs(guildId),
     festa: {
@@ -477,6 +452,7 @@ async function sendLinkedProfileFollowup(sendFollowup, {
     },
   });
 
+  const { resolvedCircle } = result;
   if (
     selfLookup &&
     resolvedCircle?.circleId &&
@@ -493,13 +469,8 @@ async function sendLinkedProfileFollowup(sendFollowup, {
     });
   }
 
-  const { payload, later } = withProfileBadges({ embeds: [embed] }, guildId, {
-    viewerId: link.viewerId,
-    monthly,
-    currentCircleId: currentCircleId ?? resolvedCircle?.circleId ?? null,
-  });
+  const { payload } = profileReply(result, { guildId, ownerUserId: requesterId });
   await sendFollowup(payload);
-  later();
 }
 
 export async function handleProfile(req) {
@@ -522,6 +493,7 @@ export async function handleProfile(req) {
             targetUserId: String(targetUserId),
             guildId,
             selfLookup: String(targetUserId) === String(userId),
+            requesterId: userId,
           });
           return;
         }
@@ -561,19 +533,14 @@ export async function handleProfile(req) {
             const festa = buildFestProfileData(
               getUserLinkByViewerId(selected.member.viewer_id),
             );
-            const { payload, later } = withProfileBadges({
-              embeds: [buildProfileEmbed({
-                member: selected.member,
-                circle: selected.circle,
-                ranks,
-                festa,
-              })],
-            }, guildId, {
+            const { payload } = profileReply({
+              embed: buildProfileEmbed({ member: selected.member, circle: selected.circle, ranks }),
+              member: selected.member,
+              festa,
               viewerId: String(selected.member.viewer_id),
               currentCircleId: selected.circle?.circle_id ?? selected.circleId ?? null,
-            });
+            }, { guildId, ownerUserId: userId });
             await sendFollowup(payload);
-            later();
             return;
           }
 
@@ -588,6 +555,7 @@ export async function handleProfile(req) {
           targetUserId: userId,
           guildId,
           selfLookup: true,
+          requesterId: userId,
         });
       } catch (err) {
         console.error('profile failed:', err);

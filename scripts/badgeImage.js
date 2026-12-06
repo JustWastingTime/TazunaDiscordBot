@@ -10,7 +10,7 @@ export const BADGE_IMAGE_NAME = 'badges.png';
 
 const PATCH = 64;
 const GAP = 10;
-const PAD = 18;
+const PAD = 8;
 const PER_ROW = 6;
 const TILTS = [-6, 4, -3, 6, -5, 3, -4, 5];
 
@@ -111,7 +111,7 @@ export function badgePatches(badges) {
   return patches;
 }
 
-/** SVG of the patch strip (a felt sash, up to six patches a row), or null with no badges earned. */
+/** SVG of the patch strip (transparent, up to six patches a row), or null with no badges earned. */
 export function renderBadgeSvg(badges) {
   const patches = badgePatches(badges);
   if (!patches.length || patches.every((patch) => patch.locked)) return null;
@@ -125,8 +125,6 @@ export function renderBadgeSvg(badges) {
     return `<g transform="translate(${x} ${y}) rotate(${TILTS[i % TILTS.length]} 32 32)">${patchSvg(patch)}</g>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
-    + `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" fill="#fbe9ef"/>`
-    + `<rect x="6" y="6" width="${width - 12}" height="${height - 12}" rx="12" fill="none" stroke="#e7c3d1" stroke-width="1.6" stroke-dasharray="5 4"/>`
     + `${body}</svg>`;
 }
 
@@ -150,42 +148,13 @@ function tenureText(months) {
 }
 
 /** One or two short lines under the patches (also the text when images can't be shown). */
-export function badgeCaption(badges) {
+export function badgeCaption(badges, { medals = true } = {}) {
   const lines = [];
   if (badges?.networkMonths) lines.push(`**${tenureText(badges.networkMonths)}** in this server's clubs`);
   const counts = [1, 2, 3]
     .map((place) => [place, (badges?.medals || []).filter((medal) => medal.place === place).length])
     .filter(([, count]) => count);
-  if (counts.length) lines.push(counts.map(([place, count]) => `${MEDAL_EMOJI[place]} ×${count}`).join('  '));
+  if (medals && counts.length) lines.push(counts.map(([place, count]) => `${MEDAL_EMOJI[place]} ×${count}`).join('  '));
   if (badges?.nextTenure) lines.push(`-# Next badge: ${badges.nextTenure.label} in ${badges.nextTenure.monthsToGo} month${badges.nextTenure.monthsToGo === 1 ? '' : 's'}`);
   return lines.join('\n');
-}
-
-/**
- * The badges embed and its image for a /profile reply, or null when the trainer has none.
- * With `image: false` the embed has the caption only and `file` is null.
- * @returns {{ embed: object, file: { filename: string, buffer: Buffer, mime: string } | null } | null}
- */
-export function buildBadgeEmbed(badges, { color = 0xF1C40F, image = true } = {}) {
-  if (!image) {
-    const caption = badgePatches(badges).some((patch) => !patch.locked) ? badgeCaption(badges) : '';
-    return caption ? { embed: { color, title: '🎖️ Badges', description: caption }, file: null } : null;
-  }
-  let buffer = null;
-  try {
-    buffer = renderBadgeImage(badges);
-  } catch (error) {
-    console.warn('[badges] render failed:', error.message);
-    return null;
-  }
-  if (!buffer) return null;
-  return {
-    embed: {
-      color,
-      title: '🎖️ Badges',
-      description: badgeCaption(badges) || undefined,
-      image: { url: `attachment://${BADGE_IMAGE_NAME}` },
-    },
-    file: { filename: BADGE_IMAGE_NAME, buffer, mime: 'image/png' },
-  };
 }
