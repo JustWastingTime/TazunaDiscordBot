@@ -2,6 +2,7 @@ import { fetchUmaJson, getUserProfileUrl } from './clubService.js';
 import { getGuildClubs } from './clubDatabase.js';
 import { getEffectiveJstPeriod } from './dashboardPerformance.js';
 import { getTenureCache, listMemberDirectory, saveTenureCache, saveTenureCacheMany } from './dashboardStore.js';
+import { buildTrainerBadges } from './clubMedals.js';
 
 function monthIndex(year, month) {
   return year * 12 + (month - 1);
@@ -82,7 +83,7 @@ export function summarizeNetworkTenure(monthly, registered, options = {}) {
   const firstNetworkMonth = first ? monthStamp(first.year, first.month) : null;
   const historyNote = historyIncomplete && firstNetworkMonth
     ? `At least this long. uma.moe’s oldest month is already in a registered club, so time before ${firstNetworkMonth} is missing.`
-    : 'Months spent in any registered club, including moves between them. Months outside those clubs are not counted.';
+    : null;
 
   return {
     networkMonths: inNetwork.length,
@@ -189,6 +190,10 @@ export async function buildMemberProfile(guildId, umaId) {
   const directory = listMemberDirectory(guildId).find((row) => row.umaId === id);
   const current = registered.find((club) => club.id === summary.currentCircleId) || null;
   const lastStint = summary.stints[summary.stints.length - 1] || null;
+  const badges = await buildTrainerBadges(id, summary).catch((error) => {
+    console.warn(`[medals] badges for ${id}: ${error.message}`);
+    return null;
+  });
   return {
     umaId: id,
     ign: summary.ign || directory?.ign || id,
@@ -205,5 +210,6 @@ export async function buildMemberProfile(guildId, umaId) {
     historyNote: summary.historyNote,
     stints: summary.stints,
     umaMoeUrl: `https://uma.moe/profile/${id}`,
+    badges,
   };
 }
