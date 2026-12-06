@@ -349,7 +349,7 @@ export const COMMAND_DOCS = {
     category: 'channels',
     premium: true,
     details:
-      'Makes this channel the birthday channel. Tazuna keeps this month\'s birthday list at the top and posts the wishes below it. On the 1st (Japan time) last month\'s posts are cleared and a new list goes up. Turn wishes on or off and send a test wish in dashboard **Settings → Birthdays**; staff can view and edit birthdays from the **Birthdays** card on the staff Overview.',
+      'Makes this channel the birthday channel. Tazuna keeps this month\'s birthday list at the top and posts the wishes below it. Members with an oshi uma get their wish from the uma itself (its name and portrait), which needs Tazuna to have **Manage Webhooks** in the channel; without it Tazuna posts the wish. On the 1st (Japan time) last month\'s posts are cleared and a new list goes up. Turn wishes on or off and send a test wish in dashboard **Settings → Birthdays**; staff can view and edit birthdays from the **Birthdays** card on the staff Overview.',
     examples: ['/setbirthdaychannel'],
   },
   'gambacoin seteventchannel': {

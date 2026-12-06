@@ -79,12 +79,12 @@ import {
 } from './dashboardAuth.js';
 import { mountAdmin } from './adminRoutes.js';
 import cache from './githubCache.js';
-import { sendChannelMessage } from './quizDiscord.js';
+import { sendAsPersona, sendChannelMessage } from './quizDiscord.js';
 import {
   FIX_WINDOW_MS,
   FULL_DATE_COINS,
   MONTH_ONLY_COINS,
-  buildWishMessage,
+  postBirthdayWish,
   getBirthday,
   getGuildBirthdaySettings,
   listGuildBirthdays,
@@ -906,20 +906,22 @@ export function mountDashboard(app) {
         const settings = getGuildBirthdaySettings(ctx.guildId);
         if (!settings.channelId) return res.status(400).json({ error: 'Pick a birthday channel first.' });
         const oshi = getBirthday(ctx.user.discordId)?.oshi || null;
+        let sent;
         try {
-          await sendChannelMessage(settings.channelId, buildWishMessage({
+          sent = await postBirthdayWish(settings.channelId, {
             discordUserId: ctx.user.discordId,
             oshi,
             coins: FULL_DATE_COINS,
             year: new Date().getUTCFullYear(),
             characters: cache.characters,
             test: true,
-          }));
+          }, { send: sendChannelMessage, sendAs: sendAsPersona });
         } catch (error) {
           console.warn(`[dashboard] birthday test post failed in ${ctx.guildId}: ${error.message}`);
           return res.status(400).json({ error: 'Tazuna couldn’t post there. Check that the bot can see the channel and send messages in it.' });
         }
-        return res.json({ ok: true });
+        // asPersona false with an oshi set: Tazuna lacks Manage Webhooks, so the uma couldn't post as itself.
+        return res.json({ ok: true, asPersona: sent.asPersona, hasOshi: Boolean(oshi) });
       }
       res.status(400).json({ error: 'Nothing to change.' });
     } catch (error) {

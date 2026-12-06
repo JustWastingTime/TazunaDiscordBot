@@ -168,6 +168,13 @@ describe('/setbirthdaychannel', () => {
     assert.equal(bd.getGuildBirthdaySettings(OTHER_PREMIUM).channelId, OTHER_CHANNEL);
   });
 
+  test('warns when Tazuna can\'t manage webhooks there', async () => {
+    const without = await send({ ...slashCommand('setbirthdaychannel', [], { guildId: OTHER_PREMIUM, userId: OWNER_ID }), channel_id: OTHER_CHANNEL, app_permissions: '2048' });
+    assert.match(without.data.content, /Manage Webhooks/);
+    const withIt = await send({ ...slashCommand('setbirthdaychannel', [], { guildId: OTHER_PREMIUM, userId: OWNER_ID }), channel_id: OTHER_CHANNEL, app_permissions: String((1n << 29n) | 2048n) });
+    assert.doesNotMatch(withIt.data.content, /Manage Webhooks/);
+  });
+
   test('free servers get the upsell', async () => {
     const body = await send({ ...slashCommand('setbirthdaychannel', [], { guildId: FREE_GUILD, userId: OWNER_ID }), channel_id: OTHER_CHANNEL });
     assert.match(body.data.embeds[0].title, /premium feature/);
@@ -312,6 +319,53 @@ describe('daily tick', () => {
     });
     assert.equal(sent.filter((p) => (p.content || '').includes(user)).length, 0);
     bd.updateGuildBirthdaySettings(GUILD, { enabled: true });
+  });
+
+  test('the oshi uma posts its own wish through the webhook, and Tazuna steps in when it can\'t', async () => {
+    const user = '820000000000000030';
+    const plain = '820000000000000031';
+    bd.registerBirthday({ discordUserId: user, guildId: GUILD, month: 10, day: 3 });
+    bd.registerBirthday({ discordUserId: plain, guildId: GUILD, month: 10, day: 3 });
+    oshi.setOshi(user, 'Gold Ship');
+    const characters = [{ id: '100701 - Gold Ship', character_name: 'Gold Ship', type: 'Original', thumbnail: 'https://example.test/gs.png' }];
+    const sent = [];
+    const asUma = [];
+    const removedAs = [];
+    let nextId = 500;
+    const deps = {
+      isPremium: () => true,
+      send: async (c, p) => { sent.push(p); return { id: String(nextId++) }; },
+      sendAs: async (c, p, persona) => { asUma.push({ p, persona }); return { id: String(nextId++) }; },
+      edit: async () => {},
+      remove: async () => {},
+      removeAs: async (c, id) => { removedAs.push(id); },
+      credit: () => {},
+      characters,
+    };
+    await bd.runBirthdayTick(new Date('2026-10-02T15:05:00Z'), deps); // Oct 3 JST
+    assert.equal(asUma.length, 1, 'only the member with an oshi gets an uma post');
+    assert.deepEqual(asUma[0].persona, { username: 'Gold Ship', avatarUrl: 'https://gametora.com/images/umamusume/characters/icons/chr_icon_1007.png' });
+    const embed = asUma[0].p.embeds[0];
+    assert.equal(embed.author, undefined, 'the poster already says who it is');
+    assert.equal(embed.thumbnail, undefined);
+    assert.equal(asUma[0].p.content, `Happy birthday, <@${user}>! 🎉`);
+    assert.ok(sent.some((p) => (p.content || '').includes(plain)), 'members without an oshi still hear from Tazuna');
+    const board = bd.loadBirthdayStore().guilds[GUILD].board;
+    assert.equal(board.personaWishIds.length, 1);
+
+    // Next month the uma's post is removed through the webhook.
+    await bd.runBirthdayTick(new Date('2026-10-31T15:05:00Z'), deps); // Nov 1 JST
+    assert.deepEqual(removedAs, board.personaWishIds);
+
+    // No Manage Webhooks: Tazuna posts it with the portrait in the embed.
+    const fallback = await bd.postBirthdayWish(CHANNEL, { discordUserId: user, oshi: 'Gold Ship', year: 2026, characters }, {
+      sendAs: async () => { const e = new Error('Missing Permissions'); e.status = 403; throw e; },
+      send: async (c, p) => { sent.push(p); return { id: '999' }; },
+    });
+    assert.deepEqual(fallback, { id: '999', asPersona: false });
+    const last = sent.at(-1).embeds[0];
+    assert.equal(last.author.name, 'Gold Ship has a message for you');
+    assert.equal(last.thumbnail.url, 'https://gametora.com/images/umamusume/characters/icons/chr_icon_1007.png');
   });
 
   test('every uma in character.json has birthday lines', async () => {
