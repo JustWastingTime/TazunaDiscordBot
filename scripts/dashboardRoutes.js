@@ -98,6 +98,7 @@ import { mountGamba } from './gambaRoutes.js';
 import { buildHelpCatalog } from './commandDocs.js';
 import { mountBrackets } from './bracketRoutes.js';
 import { buildMemberProfile, warmNetworkTenure } from './clubTenure.js';
+import { warmClubMedals } from './clubMedals.js';
 import { isDiscordWebhookUrl, notifyApplicationWebhook } from './applyNotify.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -790,7 +791,9 @@ export function mountDashboard(app) {
         await hydrateClubTargets(ctx.guildId, listGuildDashboardClubs(ctx.guildId)),
       )));
       const directoryIds = listMemberDirectory(ctx.guildId).map((row) => row.umaId);
-      void warmNetworkTenure(ctx.guildId, directoryIds);
+      // Tenure first, then past club months for medals: both are background fills at low priority.
+      void warmNetworkTenure(ctx.guildId, directoryIds)
+        .then(() => warmClubMedals(ctx.guildId, getGuildClubs(ctx.guildId).map((club) => ({ id: String(club.circleId) }))));
       const site = getSite(ctx.guildId);
       res.json({
         clubs,

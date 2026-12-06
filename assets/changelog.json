@@ -6,5 +6,13 @@
       "Birthday feature released for premium clubs.",
       "Updated documentation at /help and the website."
     ]
+  },
+  {
+    "id": "2026-12-06-trainer-badges",
+    "date": "2026-12-06",
+    "lines": [
+      "Trainer profiles on the staff dashboard now show badges for time in the network and gold, silver and bronze club medals for each month's top 3 fan earners.",
+      "Cleaned up the trainer profile: easier to read stats, a close X, and the uma.moe link next to the name."
+    ]
   }
 ]
