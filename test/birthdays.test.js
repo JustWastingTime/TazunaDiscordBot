@@ -42,6 +42,12 @@ before(async () => {
     });
     assert.equal(res.status, 200);
   }
+  // User 2 is /registered to a club that both premium servers have.
+  db.registerGuildClub(GUILD, '777000001', 'Birthday Club');
+  db.registerGuildClub(OTHER_PREMIUM, '777000001', 'Birthday Club');
+  db.registerGuildClub(OTHER_PREMIUM, '777000002', 'Other Club');
+  db.upsertUserLink({ discordUserId: '810000000000000002', viewerId: '5550001', trainerName: 'Two', circleId: '777000001', circleName: 'Birthday Club' });
+  db.upsertUserLink({ discordUserId: '810000000000000005', viewerId: '5550005', trainerName: 'Five', circleId: '777000099', circleName: 'Elsewhere' });
 });
 after(async () => { await t.close(); });
 
@@ -109,6 +115,16 @@ describe('/birthday', () => {
     body = await send(slashCommand('oshi', [opt('uma', 'not an uma', 3)], { guildId: GUILD, userId: user }));
     assert.match(body.data.content, /couldn’t find/);
     assert.equal(bd.getBirthday(user).oshi, 'Special Week');
+  });
+
+  test('only members registered to one of this server’s clubs can save a birthday', async () => {
+    let body = await send(slashCommand('birthday', sub('set', [opt('month', 5)]), { guildId: GUILD, userId: '810000000000000006' }));
+    assert.match(body.data.content, /\/register/);
+    body = await send(slashCommand('birthday', sub('set', [opt('month', 5)]), { guildId: GUILD, userId: '810000000000000005' }));
+    assert.match(body.data.content, /Birthday Club/);
+    assert.match(body.data.content, /Elsewhere/);
+    assert.equal(bd.getBirthday('810000000000000005')?.month ?? null, null);
+    assert.equal(bd.getBirthday('810000000000000006')?.month ?? null, null);
   });
 
   test('no fix after 24 hours', () => {
