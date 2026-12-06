@@ -863,7 +863,7 @@ const BIRTHDAY_COMMAND = {
 
 const OSHI_COMMAND = {
   name: 'oshi',
-  description: 'Pick your oshi uma (she wishes you happy birthday)',
+  description: 'Pick your oshi uma (she wishes you happy birthday and calls you back from the mines)',
   type: 1,
   integration_types: [0],
   contexts: [0],

@@ -1,0 +1,413 @@
+{
+  "_source": "done: each uma's in-game \"After finishing an Independent Training\" line (umamusu.wiki). lines: home screen lines G picked (uma.guide/character-voice-lines). Said by a member's oshi when their mines are done: half the time done, else a random line.",
+  "Admire Vega": {
+    "done": "Subject: Done with solo training\nPlease forward the next itinerary at your earliest convenience.",
+    "lines": [
+      "Doto said she wants to train together tomorrow. We could both benefit, so I don't see any harm in considering it.",
+      "Can't see the stars anymore... Back to running on my own.",
+      "...I thought you'd show up soon. It's time for training.",
+      "My left hand feels swollen... I need to do extra stretches before bed.",
+      "The days have been getting longer. That means training sessions should be longer too.",
+      "...No major races means more time to practice. Then, when fall comes..."
+    ]
+  },
+  "Agnes Digital": {
+    "done": "Training alone surrounded by my oshis was HEAVEN! Er, I mean, it was very productive and I'd like to fangirl—I mean, discuss it with you.",
+    "lines": [
+      "You know any good ways to blend into the background? I've been trying to admire my fav, but I think my lurking is distracting her...",
+      "Hello, hello! What a lovely day to admire Umamusume... ♪ Let's make like wallflowers and get straight to simping!",
+      "There's so much to do in a day. I've gotta check my feeds, watch the new race clips, update my fanfi—ahem... Y'know, do fan stuff!",
+      "Mwehehe! ♪ There are all sorts of big races coming up... and I'm not missing a single one!"
+    ]
+  },
+  "Agnes Tachyon": {
+    "done": "That concludes my training. Now reward my efforts! I expect no fewer than ten sugar cubes in my tea, thank you very much.",
+    "lines": [
+      "Even if I try to experiment on her in secret, Cafe always finds out... Hmmm... I wonder if she has some special ability.",
+      "Tachyon means a \"faster-than-light particle,\" but the goal I'm aiming for lies far beyond that.",
+      "Nothing dampens my enthusiasm more than doping. What I seek is a lasting speed... My drugs are merely a tool to explore our potential.",
+      "Good morning, Trainer. Now, give me your arm. Let's start today with a blood test.",
+      "*Yawn...* I made significant progress with my current research, and before I knew it, it was already morning... *Yaaawn...*",
+      "I'm thinking of starting a new experiment this afternoon, but before that, would you mind going for a light ten-kilometer run?",
+      "If you're drinking coffee to rid yourself of drowsiness, then why not join me in an experiment instead? You will be more than wide-awake once I'm done."
+    ]
+  },
+  "Air Groove": {
+    "done": "I've finished my solo training. No further instructions yet? Come on, you have a job to do.",
+    "lines": [
+      "...Oh, right! I finally get the president's joke! I get it... but I don't really know what she means by it.",
+      "Morning. Have you decided on our schedule for today? I want you fully committed to your duties.",
+      "Time marches ever onward. We need to hurry and finish what we can before the sun sets.",
+      "Excellent work today. Resting is also one of your duties, so go home and sleep.",
+      "I must revise what I have learned. We continue to improve ourselves through daily progress, after all.",
+      "Some get so caught up in running they forget to hydrate properly. I must make sure they receive thorough instruction on this.",
+      "Ugh! I got zapped again. I swear the static electricity is so bad this time of year. Hey, make sure you don't touch me inadvertently!"
+    ]
+  },
+  "Air Shakur": {
+    "done": "Training done. Went through the data. Hurry up if you want to see.",
+    "lines": [
+      "Data's pointless if all you do is collect it. It's only useful if you actually run a program with it.",
+      "Ey... Ugh, what? That's my way of saying \"good morning.\" What's it matter what words I use?",
+      "...Can we save this for later? It's way too early to talk.",
+      "*Yawn...* Think I'll rest up a bit so I can make it through the afternoon... That means, \"Do not disturb.\"",
+      "Wow, you're still at it, huh? I mean, it's a lot easier to think at night. I get it.",
+      "Crap, this heat's melting my mind. I better get some ice cream before I go full thermal runaway.",
+      "The days are getting shorter. Don't forget efficiency when you're making the training schedule."
+    ]
+  },
+  "Aston Machan": {
+    "done": "Ahem. I'm done with my Machan training. Aren't you going to come see how hard I worked? I'm waaaiting...",
+    "lines": [
+      "I'll be running ahead of Vodka and Scarlet—just you wait.",
+      "Good morning. I'm even cute right after waking up. Go ahead—look at me for as long as you want.",
+      "Heya, Trainer. This worldwide girl is here and ready for action.",
+      "Oh, hey Trainer. Hehehe... I smell pretty good, don't I? I actually just got out of the bath.",
+      "There's a persimmon tree I saw near the fence that was painted in my colors. I wonder how long it'll take for you to end up like that tree?",
+      "I need to put my all into looking pretty... Sigh... Getting ready this morning was... Phew... I'll just say it was a battle.",
+      "It still isn't time for our afternoon tea? C'mon..."
+    ]
+  },
+  "Bamboo Memory": {
+    "done": "Solo training, complete! Whew, I'm so fired up right now, I can't sit still! How do I fix this?!",
+    "lines": [
+      "Good morning! I'm doing dress inspections! Hair—good to go! Attire—no problems!",
+      "You're still working?! Raaargh! I'm not gonna lose, okay?! I'll start by learning from that discipline of yours!",
+      "When I think about how there'll be future rivals of mine among the new students... Ooh! I get so fired up I can't stay still!",
+      "Everyone gets slack... with their uniforms when it's hot. *Pant*. I've gotta set an example... *Pant*. By keeping my collar and sleeves tight and snug!",
+      "I was sweeping up leaves at the shopping district to help out, but the wind was real fierce. It turned out to be a long, hard-fought battle!",
+      "Such a disciplined, straightforward running style... Oguri's the kind of rival I wanna face in a head-on clash!",
+      "Time to go check if anyone's breaking curfew! No rule breakers are getting away on my watch!"
+    ]
+  },
+  "Biwa Hayahide": {
+    "done": "Your solo training plan got me closer to my winning equation. I'd be interested to hear the thought process behind it.",
+    "lines": [
+      "How efficiently you use your time in the morning has a significant impact on your overall results for the day. ...Does that sound too stringent?",
+      "Are you feeling tired, Trainer? Ticket once said that she gets sleepy when talking to me...",
+      "The pursuit of a theory continues around the clock. Let's do our best while being careful not to stay up too late.",
+      "To make the most of your afternoon, you should eat only until your stomach is eighty percent full. ...Unless your favorite is on the menu.",
+      "A pinpoint exchange of attacks and evasive maneuvers! I was up against Ticket and Taishin, but snowball fights are quite fun!"
+    ]
+  },
+  "Copano Rickey": {
+    "done": "I trained facing today's auspicious direction, so I'm feeling lucky! ☆ Now if only you'd stop by, I'd be feeling happy too! ♪",
+    "lines": [
+      "Rickey! ☆ Lucky! ☆ A morning full of energy! ☆ Let's give it our all today!",
+      "Hnngh! Nothing beats the morning sun. I can feel the positive qi flowing into my body!",
+      "Fire destroys and the earth brings life... Tarumae and I complement each other—she's a great rival!",
+      "Just like how water puts out fire, I must conquer Acute. I'm sure she'll be a fierce opponent on the track.",
+      "Morning marks the start of a new day—and it dictates how the rest of the day will go! Set up your home well, and fortune will follow!",
+      "Feng shui is an environmental philosophy based on statistics! Even Shakur admitted that it was logical!",
+      "Maybe I should take a quick nap... I'll turn my bed the other way to balance out my yin and yang...",
+      "Time to go see the cherry blossoms! ♪ I'll pay exactly three visits to the same trees I do every year!",
+      "Mind if I crack open the door for a bit? I want to let in some cold air—and good qi while I'm at it!"
+    ]
+  },
+  "Curren Chan": {
+    "done": "Hehe. ♪ I worked sooo hard at #indietraining today. I think I deserve a #currentreat, don't you? ♥",
+    "lines": [
+      "My morning routine? Well, I greet the sun as soon as I wake up! I'm like, \"Please make me shine bright today!\"",
+      "Your reward for working hard all day is my dazzling smile! ♪ Yep, it's an exclusive just for you!",
+      "Don't stay up too late, now. If you go to bed early, then you might meet me in your dreams... Maybe. ♪",
+      "Leaves aren't the only thing that change color, ya know? Like... Hey, lend me your ear... *Fwoosh* ♪ Hahaha. See? You've turned bright red! ♪",
+      "It's about time for me to write to my family. I'm gonna let them know things like, \"I'm doing well, and I'm extremely cute today, too!\"",
+      "I just update Umastagram lots so people aaalways have something cute. It's *not* an SNS addiction—it's my duty!",
+      "#TodaysDream #FromTheStoneAge #ToAFutureParallelWorld #ADreamWhere #MyFans #Multiply #IllMakeItComeTrue",
+      "If I start dozing off, feel free to sneakily put your arm around me. I'll pretend I didn't notice. ♪"
+    ]
+  },
+  "Daitaku Helios": {
+    "done": "LANE: Heliboss\nDone with training, when u pulling up?",
+    "lines": []
+  },
+  "Daiwa Scarlet": {
+    "done": "Ugh, I finished all my training, and you're still not back? I won't wait forever, you know!",
+    "lines": [
+      "Morning! Let's get into our morning practice already! Hurry up and get ready!",
+      "Why are you still half asleep? Look sharp! You're my trainer, after all!",
+      "Hello, Trainer! ♪ Ugh, you're supposed to match my vibe! The others are watching!",
+      "Since I'm aiming to be number one, I need you to put together a training regimen to realize that!",
+      "*Yawn...* I'm a little sleepy, but I also need to get my homework done. I don't want to compromise on my studies!",
+      "I'm sure it would feel amazing to sprint under the spring sunshine! When's my next race?",
+      "Ugh... The TV horoscopes this morning put my star sign at number two... It's not bad, but it's so frustrating!",
+      "Hey, quit zoning out! You're wasting time!",
+      "Oh no, I need to buy some bananas before training starts! Maintaining proper nutrition is very important."
+    ]
+  },
+  "Eishin Flash": {
+    "done": "I've concluded solo training without incident. I'm also ready for the next item on our schedule, so please return.",
+    "lines": [
+      "Guten Morgen. Mornings tend to become quite hectic. Sufficient preparation the day before is essential.",
+      "I'll finish my meal in twenty-five minutes and thirty seconds, then review the—oh, almost forgot. I promised to have lunch with Falcon.",
+      "...Eight seconds every day. That's how much time I spend checking whether the cafeteria has any new desserts on the menu.",
+      "Four minutes going over my schedule, five minutes thinking of friends and family... I make effective use of the time spent in bed before falling asleep.",
+      "I was humming along to the metronome, and then Falcon was suddenly behind me... I was so surprised, I let out a scream...",
+      "The smell of freshly made sweets wafting through the store before it opened... Sometimes I grow nostalgic for home.",
+      "It would be nice to have an alarm that could be set to the second... But your own body clock may do the job best in the end."
+    ]
+  },
+  "El Condor Pasa": {
+    "done": "After that solo training session, I'm better! Faster! Stronger! Strongest, even! And I'll prove it to you right now!",
+    "lines": [
+      "I'm up early, at school—nothing can stop me! Buenos díaaas! Ahhh, what a beautiful breeze this morning!",
+      "Okay, let's shout our greetings towards the blazing sun to start the day! Bueeenos díaaas!",
+      "Buenas tardes! As the world's strongest, I'll tackle any training you've got for me today!",
+      "Qué? My homework? Tomorrow I have to submit uno, dos, tres... Grass! Where are you?!",
+      "Lately, the days have been getting shorter. Buuuuut! The condor shall fly, even in the darkness!",
+      "If I wanna prove myself as the world's strongest, then I gotta beat Suzuka first! I'll make sure I send her flying out of the ring!",
+      "Papa passed this mask down to me. It's the burning passion within it that's made me the world's strongest racer!",
+      "I was doing my morning practice until just now... Ack, it's almost starting time! I haven't trained enough yet!",
+      "*Yaaawn...* I may be the strongest, but I can't win against the sleepies. I'll sleep now to recharge for tomorrow!"
+    ]
+  },
+  "Fine Motion": {
+    "done": "And that wraps up my training! I could really use a bowl of ramen after all that hard work. Care to join me?",
+    "lines": [
+      "Hello there! Let's make this day an occasion to remember! ♪",
+      "I've gotten the hang of doing my morning routine without a maid. Hehe, I'd say I'm looking quite *fine* today!",
+      "I always like to get a little afternoon exercise in. I know—how about we do some football—soccer passes together?",
+      "Today was a wonderful day. ♪ I hope you found it enjoyable as well—and that tomorrow will be every bit as lovely.",
+      "Whew... It's so hot out. I've visited my fair share of countries, but Japan definitely wins for most humid.",
+      "Father graciously gave me permission to run, so I can't go betraying his trust with sloppy results. I want to bring home wins I can be proud of! ♪",
+      "On my morning run, there was a patch of dew-tipped clovers glittering in the misty sunlight. It reminded me of the castle garden back home. ♪",
+      "Let's give today's afternoon training our best! We can make some special memories today—I just have to put in the legwork to make it happen!"
+    ]
+  },
+  "Fuji Kiseki": {
+    "done": "In addition to the fruits of my solo training, I'd like to show you a little surprise. Ready to be amazed?",
+    "lines": []
+  },
+  "Gold City": {
+    "done": "I'm done with training. So, what's next? I need to let my manager know, so can you get back here? Like now?",
+    "lines": []
+  },
+  "Gold Ship": {
+    "done": "Yo, I bet my training results will leave you speechless long enough for me to paint the entire academy mussel-colored.",
+    "lines": []
+  },
+  "Grass Wonder": {
+    "done": "I've completed my solo training. Please, come witness what a focused mind can achieve.",
+    "lines": []
+  },
+  "Haru Urara": {
+    "done": "Urara, la la! ♪ Training's over! I can't wait for you to see how fast I am now!",
+    "lines": []
+  },
+  "Hishi Akebono": {
+    "done": "After solo training, it's time to recharge on buono nutrients! We can talk while we chow down. ♪",
+    "lines": []
+  },
+  "Hishi Amazon": {
+    "done": "I'm done with my solo training—now it's time for some one-on-one! Go on, hit me with your hardest workout.",
+    "lines": []
+  },
+  "Hokko Tarumae": {
+    "done": "I've finished training, so I'll send you a write-up. Take a look if you can—I'd love to hear your thoughts!",
+    "lines": []
+  },
+  "Inari One": {
+    "done": "Training's done! So, wazzup? Whatcha been doin' this whole time? Come tell me all about it!",
+    "lines": []
+  },
+  "Ines Fujin": {
+    "done": "And that's training done and dusted! C'mon over if you're free—I've got an extra Toughness Bar!",
+    "lines": []
+  },
+  "Kawakami Princess": {
+    "done": "Princess training, finished! Give me another workout, and I'll knock it out with a one ☆ two punch! ♪",
+    "lines": []
+  },
+  "King Halo": {
+    "done": "A first-rate training session for a first-rate runner! Hurry back and I'll allow you to shower me with praise!",
+    "lines": []
+  },
+  "Kitasan Black": {
+    "done": "I'm all done with training! I really want you to see my progress, so can I come get you?",
+    "lines": []
+  },
+  "Manhattan Cafe": {
+    "done": "Done with work? I've finished my training... Mind if my friend and I come pick you up?",
+    "lines": []
+  },
+  "Maruzensky": {
+    "done": "All done with training! I really got into the groove today. ♪ Why don't you swing by and watch this pretty young thang run a few laps?",
+    "lines": []
+  },
+  "Matikanefukukitaru": {
+    "done": "I tackled solo training with everything I had! That's what my fortune today told me to do!",
+    "lines": []
+  },
+  "Matikanetannhauser": {
+    "done": "And that's solo training done with a hop, a skip, and a mun! Ready to see all the progress I made?",
+    "lines": []
+  },
+  "Mayano Top Gun": {
+    "done": "Done with training! ☆ I'm all grown-up now. ♪ Hurry up and come see, Trainer!",
+    "lines": []
+  },
+  "Meisho Doto": {
+    "done": "Ahh... I finished training, somehow. And I didn't mess up as much as I usually do... Does that mean I'm growing?",
+    "lines": []
+  },
+  "Mejiro Ardan": {
+    "done": "My solo training is over. I'll cool down while I wait for you.",
+    "lines": []
+  },
+  "Mejiro Bright": {
+    "done": "I'm all done with training. I'll just be taking it easy until you get back—no rush.",
+    "lines": []
+  },
+  "Mejiro Dober": {
+    "done": "Hey, I'm done with my training. We need to decide on what's next, right? Come back soon.",
+    "lines": []
+  },
+  "Mejiro McQueen": {
+    "done": "Now that I've finished training, I think I'll treat myself to those low-carb sweets you gave me. Care to join me for tea?",
+    "lines": []
+  },
+  "Mejiro Palmer": {
+    "done": "Done with training! I could go for a frappé right about now. What do you say?",
+    "lines": []
+  },
+  "Mejiro Ryan": {
+    "done": "Training got my muscles all pumped up! Do you have a sec to check out my progress?",
+    "lines": []
+  },
+  "Mihono Bourbon": {
+    "done": "Operation Solo Training complete. Please confirm if the results match the prediction data.",
+    "lines": []
+  },
+  "Mr. C.B.": {
+    "done": "I'm done with training, so I think I'll nap in my hammock. Stop by whenever you feel like it.",
+    "lines": []
+  },
+  "Nakayama Festa": {
+    "done": "So I finished training, but... It's no fun without a little competition. When are you gonna get here?",
+    "lines": []
+  },
+  "Narita Brian": {
+    "done": "Solo training has sharpened my fangs. Now it's time to hunt. Don't make me wait.",
+    "lines": []
+  },
+  "Narita Taishin": {
+    "done": "I'm done with training. Just letting you know. With how much progress I made, no one's going to look down on me again.",
+    "lines": []
+  },
+  "Nice Nature": {
+    "done": "Just got done with training. It went fine, but there's only so much I can do on my own, sooo...",
+    "lines": []
+  },
+  "Nishino Flower": {
+    "done": "Trainer, I finished training! Hehe, do you think I've grown from a bud into a blossom?",
+    "lines": []
+  },
+  "Oguri Cap": {
+    "done": "I'm done with training. There's something I want your opinion on... but first, let's eat.",
+    "lines": []
+  },
+  "Rice Shower": {
+    "done": "I-I'm done with my training! It might not be much, but I think I made some progress. I-I'll try even harder next time!",
+    "lines": []
+  },
+  "Sakura Bakushin O": {
+    "done": "I finished my training at Bakushin speed! What else do you have for me? I'll Bakushin it right away!",
+    "lines": []
+  },
+  "Sakura Chiyono O": {
+    "done": "I finished my training, and I give myself an A+! ♪ Hehe, just kidding. I need you to come check my work!",
+    "lines": []
+  },
+  "Satono Diamond": {
+    "done": "I've finished training! Guess what? I ran by a mysterious alleyway near campus. Want to check it out together?",
+    "lines": []
+  },
+  "Seeking the Pearl": {
+    "done": "Solo training has polished this Pearl! My brilliance will take your breath away! ♪ Now c'mon and look!",
+    "lines": []
+  },
+  "Seiun Sky": {
+    "done": "I made it through training! All by myself—who would've thought? But I'm beat, and I could use someone to relax with...",
+    "lines": []
+  },
+  "Shinko Windy": {
+    "done": "I finished training, and now I'm bored! If you don't get back here fast, Wicked Windy'll gobble up everything on your desk!",
+    "lines": []
+  },
+  "Silence Suzuka": {
+    "done": "I've finished with my solo training, but... I'll keep running until you come back, okay?",
+    "lines": []
+  },
+  "Smart Falcon": {
+    "done": "Ta-da! Solo training, done! ☆ Want to see my new shine? (Yeah!)",
+    "lines": []
+  },
+  "Special Week": {
+    "done": "Hey Trainer, I'm all done with training! C'mon and take a gander at how much I've improved!",
+    "lines": []
+  },
+  "Super Creek": {
+    "done": "I'm all done with training. I'll be giving everyone headpats while I wait for you to come back. ♪",
+    "lines": []
+  },
+  "Sweep Tosho": {
+    "done": "I'm done training! You have some nerve for a familiar, not showing up until I message you! Hurry up!",
+    "lines": []
+  },
+  "Symboli Rudolf": {
+    "done": "I've completed my solo training. But alas, two heads are better than one—I'd like your input on the results.",
+    "lines": []
+  },
+  "T.M. Opera O": {
+    "done": "You missed my training soliloquy? Worry not, for now I can show you a blossoming of talent far more beautiful!",
+    "lines": []
+  },
+  "Taiki Shuttle": {
+    "done": "My training's all wrapped up, but my day won't be complete without a big ol' hug! You come home quick, you hear?",
+    "lines": []
+  },
+  "Tamamo Cross": {
+    "done": "Whew, done with training! Flyin' solo's fine and all, but it's more excitin' with you around. So get your butt over here!",
+    "lines": []
+  },
+  "Tokai Teio": {
+    "done": "Oh, Traineeer! I got through all my training! If you don't come quick, I'll ditch you for Prez!",
+    "lines": []
+  },
+  "Tosen Jordan": {
+    "done": "Training's done. I actually went full out, so I expect to be rewarded with dessert. Your treat. 'Kay thanks, bye!",
+    "lines": []
+  },
+  "Twin Turbo": {
+    "done": "ALL DONE! I did my training, and worked super hard, and now... Now I'm suuuper sleepy... Zzz...",
+    "lines": []
+  },
+  "Vodka": {
+    "done": "Phew! My very own ultimate solo training arc, done! C'mon, partner, lemme show off to you!",
+    "lines": []
+  },
+  "Winning Ticket": {
+    "done": "I finished my training! But I can keep going! Let's give it our all! WOOOO!",
+    "lines": []
+  },
+  "Wonder Acute": {
+    "done": "I'm all finished with my training. I think I'll make some kelp tea. ♪ Hehe, I'll have a cup waiting for you, okay?",
+    "lines": []
+  },
+  "Yaeno Muteki": {
+    "done": "My training is over, but my journey is anything but. Please tell me what needs improving! Osu!",
+    "lines": []
+  },
+  "Yamanin Zephyr": {
+    "done": "After my training session, my body feels as nimble as the wind. Would you like to see how far I blow?",
+    "lines": []
+  },
+  "Yukino Bijin": {
+    "done": "Just got done train'n! Y'think I'm a step closer to being a cool cat? Can you come have a look?",
+    "lines": []
+  },
+  "Zenno Rob Roy": {
+    "done": "Her training finished, the hero had naught to do but wait for the sage's advice. (Vol. 12, pg. 327)",
+    "lines": []
+  }
+}

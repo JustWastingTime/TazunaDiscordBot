@@ -1,8 +1,15 @@
 import {
   deleteChannelMessage,
+  deletePersonaMessage,
   editChannelMessage,
+  sendAsPersona,
   sendChannelMessage,
 } from './quizDiscord.js';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import cache from './githubCache.js';
+import { getOshi, oshiThumbnail } from './oshi.js';
 import {
   addGambaCoins,
   ensureQuizUser,
@@ -210,27 +217,99 @@ async function handleTimerExpired(guildId, userId, timer) {
   await notifyTimerDone(guildId, userId, timer.channelId, awarded);
 }
 
-async function notifyTimerDone(guildId, userId, channelId, awarded = 0) {
-  const targetChannelId = String(channelId);
-  const deleteAt = Date.now() + DONE_NOTICE_MINUTES * 60 * 1000;
+const DONE_LINES_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'mine-done-lines.json');
+let doneLines = null;
+
+/** By uma name: { done: her in-game "done with training" line, lines: home screen lines G picked }. */
+export function loadMineDoneLines() {
+  if (!doneLines) {
+    try {
+      doneLines = JSON.parse(fs.readFileSync(DONE_LINES_PATH, 'utf8'));
+    } catch (err) {
+      console.error('Failed to read mine-done-lines.json:', err.message ?? err);
+      doneLines = {};
+    }
+  }
+  return doneLines;
+}
+
+/**
+ * The oshi's line for a done notice: half the time her in-game "done with training" line,
+ * otherwise a random one of her home screen lines that G picked.
+ */
+export function pickMineLine(entry, { random = Math.random } = {}) {
+  if (!entry) return null;
+  if (typeof entry === 'string') return entry.trim() || null;
+  const done = typeof entry.done === 'string' && entry.done.trim() ? entry.done.trim() : null;
+  const pool = (Array.isArray(entry.lines) ? entry.lines : [])
+    .filter((l) => typeof l === 'string' && l.trim());
+  if (!pool.length || (done && random() < 0.5)) return done;
+  return pool[Math.floor(random() * pool.length) % pool.length].trim();
+}
+
+/** Who posts a member's done notice: their oshi uma ({ username, avatarUrl, line }), or null for Tazuna. */
+export function mineNoticePersona(userId, characters = cache.characters) {
+  const oshi = getOshi(userId);
+  if (!oshi) return null;
+  return {
+    username: oshi,
+    avatarUrl: oshiThumbnail(oshi, characters),
+    line: pickMineLine(loadMineDoneLines()[oshi]),
+  };
+}
+
+/** The done notice. When the oshi posts it, her own "done with training" line comes first, as a quote. */
+export function buildDoneNotice(userId, { awarded = 0, deleteAt, line = null } = {}) {
   const rewardLine = awarded
     ? ` (+**${MINE_ALARM_COIN_REWARD}** GambaCoins)`
     : '';
-  const content =
-    `<@${userId}> your mines are done${rewardLine}! Restart below, or this message disappears ` +
-    `<t:${Math.floor(deleteAt / 1000)}:R>.`;
+  const quote = line ? `${line.split('\n').map((l) => `> ${l}`).join('\n')}\n` : '';
+  return {
+    content:
+      `${quote}<@${userId}> your mines are done${rewardLine}! Restart below, or this message disappears ` +
+      `<t:${Math.floor(deleteAt / 1000)}:R>.`,
+    components: [restartButtonRow(userId)],
+    allowed_mentions: { users: [String(userId)] },
+  };
+}
+
+const personaFallbackWarned = new Set();
+
+/**
+ * Post the done notice. A member with an oshi hears it from the uma (a channel webhook under the
+ * uma's name and portrait; the Restart button still works because Tazuna owns the webhook).
+ * Without Manage Webhooks in the channel, Tazuna posts it. Returns { id, asPersona }.
+ */
+async function postNotice(channelId, userId, notice) {
+  const persona = mineNoticePersona(userId);
+  if (persona) {
+    try {
+      const sent = await sendAsPersona(channelId, buildDoneNotice(userId, { ...notice, line: persona.line }), persona);
+      if (sent?.id) return { id: String(sent.id), asPersona: true };
+    } catch (err) {
+      if (!personaFallbackWarned.has(String(channelId))) {
+        personaFallbackWarned.add(String(channelId));
+        console.warn(`[mines] posting as the oshi failed in channel ${channelId} (${err.status || err.message}); Tazuna posts instead. Give Tazuna Manage Webhooks there.`);
+      }
+    }
+  }
+  const sent = await sendChannelMessage(channelId, buildDoneNotice(userId, notice));
+  return { id: String(sent.id), asPersona: false };
+}
+
+async function notifyTimerDone(guildId, userId, channelId, awarded = 0) {
+  const targetChannelId = String(channelId);
+  const deleteAt = Date.now() + DONE_NOTICE_MINUTES * 60 * 1000;
 
   try {
-    const message = await sendChannelMessage(targetChannelId, {
-      content,
-      components: [restartButtonRow(userId)],
-    });
+    const message = await postNotice(targetChannelId, userId, { awarded, deleteAt });
 
     const next = getGuildMineState(guildId);
     next.notices[message.id] = {
       channelId: targetChannelId,
       userId: String(userId),
       deleteAt,
+      ...(message.asPersona ? { asPersona: true } : {}),
     };
     saveGuildMineState(guildId, next);
     scheduleNoticeDelete(guildId, message.id, next.notices[message.id]);
@@ -262,7 +341,9 @@ export async function deleteNoticeMessage(guildId, messageId) {
   delete state.notices[messageId];
   saveGuildMineState(guildId, state);
 
-  await deleteChannelMessage(notice.channelId, messageId);
+  // Notices the oshi posted are deleted through the webhook (no Manage Messages needed).
+  if (notice.asPersona) await deletePersonaMessage(notice.channelId, messageId);
+  else await deleteChannelMessage(notice.channelId, messageId);
 }
 
 export function scheduleTimer(guildId, userId, timer) {

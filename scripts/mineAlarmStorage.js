@@ -10,7 +10,7 @@ const STATE_PATH = path.join(DATA_DIR, 'mine-alarm.json');
 /**
  * @typedef {{ messageId: string }} MineBoard
  * @typedef {{ endAt: number, channelId: string, minutes?: number }} MineTimer
- * @typedef {{ channelId: string, userId: string, deleteAt: number }} MineNotice
+ * @typedef {{ channelId: string, userId: string, deleteAt: number, asPersona?: boolean }} MineNotice
  * @typedef {{
  *   boards: Record<string, MineBoard>,
  *   timers: Record<string, MineTimer>,
