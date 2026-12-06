@@ -28,5 +28,12 @@
     "lines": [
       "Mine alarms now come from your oshi uma, with one of her lines from the game (needs Manage Webhooks in the mine channel)."
     ]
+  },
+  {
+    "id": "2026-12-07-mine-uma-back",
+    "date": "2026-12-07",
+    "lines": [
+      "Mine alarm pings now read \"your uma is back from independent training!\", and more oshi lines were added."
+    ]
   }
 ]

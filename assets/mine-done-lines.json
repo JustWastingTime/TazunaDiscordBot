@@ -3,12 +3,18 @@
   "Admire Vega": {
     "done": "Subject: Done with solo training\nPlease forward the next itinerary at your earliest convenience.",
     "lines": [
+      "Good morning... Do you need something?",
       "Doto said she wants to train together tomorrow. We could both benefit, so I don't see any harm in considering it.",
       "Can't see the stars anymore... Back to running on my own.",
       "...I thought you'd show up soon. It's time for training.",
       "My left hand feels swollen... I need to do extra stretches before bed.",
       "The days have been getting longer. That means training sessions should be longer too.",
-      "...No major races means more time to practice. Then, when fall comes..."
+      "...No major races means more time to practice. Then, when fall comes...",
+      "Hm hm... hm hm... hm hm hmm... ♪ Huh? Oh... you're still here.",
+      "I gave you my number, didn't I? ...And yet you're here in person. You really... *Sigh.*",
+      "...Still have work? I see... Don't overdo it.",
+      "Before we start training, we need to decide exactly what we'll be doing. Time is precious.",
+      "...Even if I told you to leave me alone, it'd never get through to you, would it? I know at least that much about you by now."
     ]
   },
   "Agnes Digital": {
@@ -17,7 +23,17 @@
       "You know any good ways to blend into the background? I've been trying to admire my fav, but I think my lurking is distracting her...",
       "Hello, hello! What a lovely day to admire Umamusume... ♪ Let's make like wallflowers and get straight to simping!",
       "There's so much to do in a day. I've gotta check my feeds, watch the new race clips, update my fanfi—ahem... Y'know, do fan stuff!",
-      "Mwehehe! ♪ There are all sorts of big races coming up... and I'm not missing a single one!"
+      "Mwehehe! ♪ There are all sorts of big races coming up... and I'm not missing a single one!",
+      "When you said I could run both ways, I was like, this Trainer's a bigger frea—I mean, a bigger fan than I thought!",
+      "We've gotta go on another simp pilgrimage—but it's your turn to pick which Uma sites we tour! I'm highkey curious who your oshis are... Mwahaha! ♪",
+      "I DID IT! The doujin's done, I'm ready for the market, and I got through my race prep... Aaaahdjhsh, the end of the year is always so busy!",
+      "Good morning! It's another perfect day to give thanks to our idols!",
+      "I've always loved this kind of fashion! Just, um, please don't look at me like that...",
+      "Got some training to do? Bring it on!",
+      "Quick, fellow mania—I mean, master! Th-the talisman! I just saw two Umamusume FEEDING each other! You must stop me before I go on a RAMPAGE!!!",
+      "I got a panda-shaped steamed bun just now, but watching a cutie Umamusume eat this would be way better than eating it myself.",
+      "Wait! L-look—look at the f-fuzzy trim on that Uma's ear-warmers... Ahhdsjh that floof... Oh no, she's *adorable!* I'm ascending...",
+      "Mwehehe! Just look at all the Uma lore!"
     ]
   },
   "Agnes Tachyon": {
@@ -29,7 +45,13 @@
       "Good morning, Trainer. Now, give me your arm. Let's start today with a blood test.",
       "*Yawn...* I made significant progress with my current research, and before I knew it, it was already morning... *Yaaawn...*",
       "I'm thinking of starting a new experiment this afternoon, but before that, would you mind going for a light ten-kilometer run?",
-      "If you're drinking coffee to rid yourself of drowsiness, then why not join me in an experiment instead? You will be more than wide-awake once I'm done."
+      "If you're drinking coffee to rid yourself of drowsiness, then why not join me in an experiment instead? You will be more than wide-awake once I'm done.",
+      "Trainer, keep the room cool at all times, okay? The summer heat causes a significant decline in my cognitive functions.",
+      "Trainer, rub my shoulders, clean up the place, and make some tea. Your role is to serve me, is it not?",
+      "My brain shares an inseverable link with sugar. Am I correct to presume that you have prepared some chocolate?",
+      "It's also necessary to look back over past data.",
+      "Oh, are you going to test the results of our research?",
+      "Trainer, let me know in advance if you need to take a nap. I'll have many preparations to make, after all."
     ]
   },
   "Air Groove": {
@@ -41,7 +63,11 @@
       "Excellent work today. Resting is also one of your duties, so go home and sleep.",
       "I must revise what I have learned. We continue to improve ourselves through daily progress, after all.",
       "Some get so caught up in running they forget to hydrate properly. I must make sure they receive thorough instruction on this.",
-      "Ugh! I got zapped again. I swear the static electricity is so bad this time of year. Hey, make sure you don't touch me inadvertently!"
+      "Ugh! I got zapped again. I swear the static electricity is so bad this time of year. Hey, make sure you don't touch me inadvertently!",
+      "The day is just beginning. I must keep my head held high and carry myself with dignity.",
+      "Don't get sloppy just because it's morning. I won't tolerate any sleepiness.",
+      "Is it time to train?",
+      "It's morning! Hop to it! Stand up straight! Such poor posture is unsightly."
     ]
   },
   "Air Shakur": {
@@ -53,7 +79,13 @@
       "*Yawn...* Think I'll rest up a bit so I can make it through the afternoon... That means, \"Do not disturb.\"",
       "Wow, you're still at it, huh? I mean, it's a lot easier to think at night. I get it.",
       "Crap, this heat's melting my mind. I better get some ice cream before I go full thermal runaway.",
-      "The days are getting shorter. Don't forget efficiency when you're making the training schedule."
+      "The days are getting shorter. Don't forget efficiency when you're making the training schedule.",
+      "I already know. With the simulations done, we're moving on to the real thing, right?",
+      "That mission's cleared. Keep up the efficient work.",
+      "There'd better be some logic to your training.",
+      "You're a variable, and once I define you, my code's gonna change whether I like it or not. Fine, let's see what happens.",
+      "Being able to adapt is such a pain. I'm even starting to get used to your illogical behavior, unfortunately.",
+      "Damn it. How loud do these cicadas need to be? Are they *trying* to piss me off?"
     ]
   },
   "Aston Machan": {
@@ -65,7 +97,14 @@
       "Oh, hey Trainer. Hehehe... I smell pretty good, don't I? I actually just got out of the bath.",
       "There's a persimmon tree I saw near the fence that was painted in my colors. I wonder how long it'll take for you to end up like that tree?",
       "I need to put my all into looking pretty... Sigh... Getting ready this morning was... Phew... I'll just say it was a battle.",
-      "It still isn't time for our afternoon tea? C'mon..."
+      "It still isn't time for our afternoon tea? C'mon...",
+      "Be sure to keep looking at Machan, whether it be a doll or the real deal. No forgetting me, okay?",
+      "Machan will obviously become the ultimate mascot. And she'll wear a crown like the queen she is—because she's great like that.",
+      "What kind of training shall we do today?",
+      "Every household needs a Machan doll. Take care of the two at your place—and don't forget the spare stock you've got.",
+      "The day's already coming to a close. Hehe... But it isn't over just yet.",
+      "As long as I'm faster than everyone else, I'll win even the biggest of races. That's right—I just need to be the fastest of them all!",
+      "I hope you look forward to the next one too."
     ]
   },
   "Bamboo Memory": {
@@ -77,7 +116,12 @@
       "Everyone gets slack... with their uniforms when it's hot. *Pant*. I've gotta set an example... *Pant*. By keeping my collar and sleeves tight and snug!",
       "I was sweeping up leaves at the shopping district to help out, but the wind was real fierce. It turned out to be a long, hard-fought battle!",
       "Such a disciplined, straightforward running style... Oguri's the kind of rival I wanna face in a head-on clash!",
-      "Time to go check if anyone's breaking curfew! No rule breakers are getting away on my watch!"
+      "Time to go check if anyone's breaking curfew! No rule breakers are getting away on my watch!",
+      "I'm still doing the nail care routine you taught me, Trainer! Hehe, I really owe you one!",
+      "When you're feeling down, or things are tough, sprint straight at that red sunset! Go beyond your limits!",
+      "Training, huh? Osu, let's do this!",
+      "You think learning history might help with keeping the order?",
+      "*Yawn...* Uh, oops! *Kote! Men! Do! Men! Kote!* Nothing better than kendo calls for waking up!"
     ]
   },
   "Biwa Hayahide": {
@@ -87,7 +131,12 @@
       "Are you feeling tired, Trainer? Ticket once said that she gets sleepy when talking to me...",
       "The pursuit of a theory continues around the clock. Let's do our best while being careful not to stay up too late.",
       "To make the most of your afternoon, you should eat only until your stomach is eighty percent full. ...Unless your favorite is on the menu.",
-      "A pinpoint exchange of attacks and evasive maneuvers! I was up against Ticket and Taishin, but snowball fights are quite fun!"
+      "A pinpoint exchange of attacks and evasive maneuvers! I was up against Ticket and Taishin, but snowball fights are quite fun!",
+      "I want to pursue theories that bring me ever closer to victory. With a reliable partner by my side, of course.",
+      "Perhaps I'm not very good at singing and dancing. But as long as there are those who have hope in me, I'll do my best.",
+      "We'll keep trying our best through repeated trial and error.",
+      "The past records... Looks like they'll be useful in training.",
+      "All right, it's time to stay focused. Good things are likely to come to those who behave themselves."
     ]
   },
   "Copano Rickey": {
@@ -101,12 +150,18 @@
       "Feng shui is an environmental philosophy based on statistics! Even Shakur admitted that it was logical!",
       "Maybe I should take a quick nap... I'll turn my bed the other way to balance out my yin and yang...",
       "Time to go see the cherry blossoms! ♪ I'll pay exactly three visits to the same trees I do every year!",
-      "Mind if I crack open the door for a bit? I want to let in some cold air—and good qi while I'm at it!"
+      "Mind if I crack open the door for a bit? I want to let in some cold air—and good qi while I'm at it!",
+      "I look more upbeat and happier than before? That's 'cause you're here to watch over me!",
+      "The secret to getting rid of bad qi is a nice bath and a good night's sleep!",
+      "Falco asked if I wanted to become a feng shui Umadol! She might be on to something! It'd be a good way of sharing feng shui!",
+      "Training? Sounds good to me! Let's get our fitness and fortune in order!",
+      "Begone misfortune! This is luck's domain! I've poured all my wishes into this signature racewear so I can run my best race!"
     ]
   },
   "Curren Chan": {
     "done": "Hehe. ♪ I worked sooo hard at #indietraining today. I think I deserve a #currentreat, don't you? ♥",
     "lines": [
+      "#SnackForToday #CantDecide #Macarons #Cake #Parfait #CutenessShortageSolved",
       "My morning routine? Well, I greet the sun as soon as I wake up! I'm like, \"Please make me shine bright today!\"",
       "Your reward for working hard all day is my dazzling smile! ♪ Yep, it's an exclusive just for you!",
       "Don't stay up too late, now. If you go to bed early, then you might meet me in your dreams... Maybe. ♪",
@@ -114,12 +169,30 @@
       "It's about time for me to write to my family. I'm gonna let them know things like, \"I'm doing well, and I'm extremely cute today, too!\"",
       "I just update Umastagram lots so people aaalways have something cute. It's *not* an SNS addiction—it's my duty!",
       "#TodaysDream #FromTheStoneAge #ToAFutureParallelWorld #ADreamWhere #MyFans #Multiply #IllMakeItComeTrue",
-      "If I start dozing off, feel free to sneakily put your arm around me. I'll pretend I didn't notice. ♪"
+      "If I start dozing off, feel free to sneakily put your arm around me. I'll pretend I didn't notice. ♪",
+      "If you want to know more about me, then come at me, straight on. Then maybe I'll tell you... ♪",
+      "Are we training?",
+      "Once you've seen how cute I really am, you can't go back. ♪ Ready to take the dive, Big Sis?",
+      "Even after I grow up, will you still accept me for who I am, Big Sis? ...Hehe! ♪",
+      "Hehe! ♪ Wanna roll up to a fancy party together and steal the spotlight?",
+      "I want to show the contrast between our skills, but I also have to look cute doing it. I'm all about taking on challenges!"
     ]
   },
   "Daitaku Helios": {
     "done": "LANE: Heliboss\nDone with training, when u pulling up?",
-    "lines": []
+    "lines": [
+      "Tray-Tray, check me out! Can you snap a fire short for me? Next, we'll hit the karaoke booth, grab a bite, then get some boba!",
+      "Tray-Tray! Check out my Umastagram! City and I dressed up as zombie girls! Our makeup hit different, no cap!",
+      "What?! You've got no plans?! Lucky for me! ☆ Let's go check out the holiday lights then! Come on!",
+      "Whew! Mission cleared! You the boss, T-Rainster! ☆",
+      "Honestly, Teach is on my case way too much! ☆ I told them I could install a tracker app for 'em, but they got high-key mad at me!",
+      "It's not every day we get all dolled up like this! Gotta get one for the gram! Trainer, call everyone over!",
+      "Huh, what's my schedule? Whatever I want it to be! I'm just gonna do what looks fun and vibe out! ☆",
+      "Wahey heeey! We running a race?! Time to blast off!",
+      "Oh, you training? Say less, I'm in!",
+      "Maaan, today was fun! Tomorrow, let's pump the vibes even more! We'll be the number one partiers in the academy! ☆",
+      "Good mornwahey! ☆ Let's make this day lit! Repeat after me—wahey wahey!"
+    ]
   },
   "Daiwa Scarlet": {
     "done": "Ugh, I finished all my training, and you're still not back? I won't wait forever, you know!",
@@ -132,7 +205,12 @@
       "I'm sure it would feel amazing to sprint under the spring sunshine! When's my next race?",
       "Ugh... The TV horoscopes this morning put my star sign at number two... It's not bad, but it's so frustrating!",
       "Hey, quit zoning out! You're wasting time!",
-      "Oh no, I need to buy some bananas before training starts! Maintaining proper nutrition is very important."
+      "Oh no, I need to buy some bananas before training starts! Maintaining proper nutrition is very important.",
+      "Don't I look amazing in this tiara? Mama gave it to me to celebrate getting accepted into Tracen Academy!",
+      "I need to get results worthy of these clothes. Please give me another tough day of training today!",
+      "It may not seem like it, but I do rely on you, at least a little...",
+      "I want to become the fastest, the strongest—the number one perfect Umamusume. I feel like I'm gradually inching closer to that ideal of mine.",
+      "Oh, we're going to train?"
     ]
   },
   "Eishin Flash": {
@@ -144,7 +222,15 @@
       "Four minutes going over my schedule, five minutes thinking of friends and family... I make effective use of the time spent in bed before falling asleep.",
       "I was humming along to the metronome, and then Falcon was suddenly behind me... I was so surprised, I let out a scream...",
       "The smell of freshly made sweets wafting through the store before it opened... Sometimes I grow nostalgic for home.",
-      "It would be nice to have an alarm that could be set to the second... But your own body clock may do the job best in the end."
+      "It would be nice to have an alarm that could be set to the second... But your own body clock may do the job best in the end.",
+      "...With this plan, both Trainer and I should be able to thoroughly enjoy ourselves. I'll be sure to invite them next time.",
+      "The reason I keep to my schedule perfectly... Thank you for helping me realize what's truly important.",
+      "Now, for today's training schedule...",
+      "Goals can only be achieved through an accumulation of experience.",
+      "Good morning. Please join me in my daily affirmation: Ich gebe mein Bestes!",
+      "I'd like to go out and collect chestnuts. I just thought of the perfect Mont Blanc recipe for them.",
+      "Please continue to let me know when I've made a mistake. You can see things from a perspective that I cannot.",
+      "My father told me that the secret to good work is to take breaks, no matter how busy you are."
     ]
   },
   "El Condor Pasa": {
@@ -158,7 +244,18 @@
       "If I wanna prove myself as the world's strongest, then I gotta beat Suzuka first! I'll make sure I send her flying out of the ring!",
       "Papa passed this mask down to me. It's the burning passion within it that's made me the world's strongest racer!",
       "I was doing my morning practice until just now... Ack, it's almost starting time! I haven't trained enough yet!",
-      "*Yaaawn...* I may be the strongest, but I can't win against the sleepies. I'll sleep now to recharge for tomorrow!"
+      "*Yaaawn...* I may be the strongest, but I can't win against the sleepies. I'll sleep now to recharge for tomorrow!",
+      "Make sure to take good care of yourself! The world's strongest racer needs the world's best amigo!",
+      "Trainer! I hope you have a bueno, super—extremo day!",
+      "Dressing up, going out—I can't wait! ♪ There's a super exciting wrestling match soon... Wanna go with me?",
+      "Oooooh! Smooth, sweet—sensational! I'm starting the day feeling all refreshed thanks to Grass's massage!",
+      "Are you looking for a place to stay? The Tracen dorms are free of charge! Trainers can't come in, though!",
+      "Exploration, discovery—adventure! The next time I go to Umanest, Spe and the others'll be with me too!",
+      "Start your morning by greeting the sun! The Condor Style teaches you to be the earliest to rise!",
+      "Gotta get some shadowboxing done before I sleep! You have to picture your enemy and fight them! That's the way of a Condor monk!",
+      "The Condor Style can turn even a gentle spring breeze into a fiery wind! Well? Wanna give it a shot?",
+      "Perfect, powered-up, and ready for a fight?!",
+      "Trainer! Let's make sure we soar onto the world stage! Startin' with a hundred laps of running!"
     ]
   },
   "Fine Motion": {
@@ -171,16 +268,53 @@
       "Whew... It's so hot out. I've visited my fair share of countries, but Japan definitely wins for most humid.",
       "Father graciously gave me permission to run, so I can't go betraying his trust with sloppy results. I want to bring home wins I can be proud of! ♪",
       "On my morning run, there was a patch of dew-tipped clovers glittering in the misty sunlight. It reminded me of the castle garden back home. ♪",
-      "Let's give today's afternoon training our best! We can make some special memories today—I just have to put in the legwork to make it happen!"
+      "Let's give today's afternoon training our best! We can make some special memories today—I just have to put in the legwork to make it happen!",
+      "When you encouraged me to run... I imagine it took no small amount of courage. And yet, you scouted me despite the risks.",
+      "The average everyday routines, the special events that come and go... No matter the occasion, you've been here, making precious memories with me! ♪",
+      "Doing some training, I gather? Thank you for all your hard work.",
+      "Oh! Are you here to escort me to the race?",
+      "Half the day is already finished! Time really does pass in the blink of an eye.",
+      "Ahhh, what a fun day it's been! After all that rigorous activity, I'm sure I'll sleep like a log.",
+      "Care to join me for some finger sandwiches before the reception? Hehe. ♪"
     ]
   },
   "Fuji Kiseki": {
     "done": "In addition to the fruits of my solo training, I'd like to show you a little surprise. Ready to be amazed?",
-    "lines": []
+    "lines": [
+      "You may not see it yet, but I shall show you the radiance... of a glorious miracle!",
+      "Behind every miracle of mine is the person who inspires it. That's you, Trainer.",
+      "Shall we have some tea before this afternoon's training? The best performance comes when offstage life is fully enjoyed after all.",
+      "It's time to do some rounds. I hope my darling ponies have been on their best behavior.",
+      "What kind of training do you prefer?",
+      "What kind of day shall we have today? I'd love to make it blossom with joy, like the flowers blooming on this dress!",
+      "I wonder if a leisurely waltz would suit a night like this. Or perhaps... you'd prefer a passionate tango?",
+      "Standard or Latin dance, I can handle them all. Which me would you like to see today?",
+      "Be it on a stage or in a race, I want to be an entertainer. I want to show everyone a gorgeous, shimmering dream.",
+      "If you're free this afternoon, can you spare some time for me? I'd love to show you a new dance step I learned!",
+      "I was practicing my smoking finger trick when Hishiama ran past and asked me when I turned into a delinquent! Hahaha!"
+    ]
   },
   "Gold City": {
     "done": "I'm done with training. So, what's next? I need to let my manager know, so can you get back here? Like now?",
-    "lines": []
+    "lines": [
+      "I'll do both—modeling and running. My manager might be fed up with me right now, but I don't want to give up.",
+      "When I posted a video of me running, everyone was so shocked, like, \"Omg! You're so fast!\" Hah.",
+      "Ahhh... Why is the end of the year so busy? My manager packed way too much into my schedule.",
+      "...What? Need something? Also, can you like, not stare me down first thing in the morning? I'm awake, okay?",
+      "Let's get some running in while the sun's still up. Clock's ticking, and we've got lots to do, don't we?",
+      "Whoa, whoa, what?! Actually goated! Oh, I mean the new winter makeup set. Yeah, not you.",
+      "My phone has been buzzing like crazy for a while now. Probably just Jordan saying she wants to go eat together.",
+      "Size is okay, fit's okay... All right, I'm ready. I'll get onstage as the real me!",
+      "No way it's morning already. Just a few more minutes... No, I can't. *Sigh.*",
+      "When you see how hard everyone else is working, it lights a fire under you, doesn't it?",
+      "Dancing really cleared my head. A little workout always does the trick.",
+      "I want you to see this trail I'm blazing. Every step of it. Because you're the one who cleared the way for me.",
+      "*Yawn.* Morning. Another day of training... once I manage to wake up.",
+      "What's today's schedule looking like? It's already afternoon, you know.",
+      "...Oh, sorry. Didn't notice you there. I got a message from my manager that I need to check. Hold on.",
+      "Go ahead, check me out. I know that I look cooler, stronger, and more brilliant than anyone else.",
+      "All ready for training. I've already made room in my schedule."
+    ]
   },
   "Gold Ship": {
     "done": "Yo, I bet my training results will leave you speechless long enough for me to paint the entire academy mussel-colored.",
