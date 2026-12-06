@@ -2105,14 +2105,14 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
     if (isAnnounceComponent(custom_id)) {
       const result = handleAnnounceComponent(req);
       if (!result?.deferredPost) return res.send(result);
-      res.send({ type: InteractionResponseType.DEFERRED_UPDATE_MESSAGE });
+      res.send(result.ack);
       (async () => {
         let payload;
         try {
           const outcome = await postAnnouncement({ sendMessage: sendChannelMessage, crosspost: crosspostMessage });
           if (outcome.status === 'posted') payload = buildPostedMessage(outcome.messageId);
           else if (outcome.status === 'busy') payload = { content: 'Already posting, give it a second.', embeds: [], components: [] };
-          else payload = { content: 'Nothing was waiting to post.', embeds: [], components: [] };
+          else payload = buildPreviewMessage(null);
         } catch (err) {
           console.error('[announce] Post failed:', err);
           payload = buildPreviewMessage(currentDraft(), {

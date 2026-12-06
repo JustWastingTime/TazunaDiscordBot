@@ -23,6 +23,7 @@ export const ANNOUNCE_COMMAND_NAME = 'announce';
 const ID_POST = 'announce:post';
 const ID_EDIT = 'announce:edit';
 const ID_SKIP = 'announce:skip';
+const ID_RESTORE = 'announce:restore';
 const ID_MODAL = 'announce:modal';
 const MAX_LENGTH = 2000; // Discord's message limit
 const PREVIEW_COLOR = 0x5865F2;
@@ -55,10 +56,11 @@ function readState() {
       done: parsed.done && typeof parsed.done === 'object' ? parsed.done : {},
       previewed: Array.isArray(parsed.previewed) ? parsed.previewed : [],
       draft: parsed.draft && typeof parsed.draft.text === 'string' ? parsed.draft : null,
+      last: parsed.last && Array.isArray(parsed.last.ids) ? parsed.last : null,
     };
   } catch (err) {
     if (err?.code !== 'ENOENT') console.warn('[announce] Could not read state:', err.message);
-    return { done: {}, previewed: [], draft: null };
+    return { done: {}, previewed: [], draft: null, last: null };
   }
 }
 
@@ -118,18 +120,52 @@ export function saveDraftText(text, entries = loadChangelog()) {
   return currentDraft(entries);
 }
 
-function markDone(ids, record) {
+function markDone(ids, record, text) {
   const state = readState();
   for (const id of ids) state.done[id] = record;
   state.draft = null;
+  state.last = { ids, text, ...record };
   writeState(state);
+}
+
+/**
+ * What happened to the last batch: posted (with where) or skipped. Older state files have no
+ * `last`, so it is rebuilt from the done records, which share one timestamp per batch.
+ */
+export function lastOutcome() {
+  const state = readState();
+  if (state.last) return state.last;
+  let latest = null;
+  for (const [id, record] of Object.entries(state.done)) {
+    const at = record?.postedAt || record?.skippedAt;
+    if (!at) continue;
+    if (!latest || at > latest.at) latest = { at, record, ids: [id] };
+    else if (at === latest.at) latest.ids.push(id);
+  }
+  return latest ? { ids: latest.ids, ...latest.record } : null;
+}
+
+/** Put the last posted or skipped batch back up for review, with the text it had. */
+export function restoreLast(entries = loadChangelog()) {
+  const last = lastOutcome();
+  if (!last) return null;
+  const state = readState();
+  for (const id of last.ids) delete state.done[id];
+  state.last = null;
+  const pendingIds = entries.filter((entry) => !state.done[entry.id]).map((entry) => entry.id);
+  state.draft = last.text && sameIds(pendingIds, last.ids)
+    ? { ids: pendingIds, text: last.text, editedAt: new Date().toISOString() }
+    : null;
+  writeState(state);
+  return currentDraft(entries);
 }
 
 /** Mark the pending entries as handled without posting them, and drop any edited text. */
 export function skipPending(entries = loadChangelog()) {
   const draft = currentDraft(entries);
   if (!draft) return false;
-  markDone(draft.ids, { skippedAt: new Date().toISOString() });
+  markDone(draft.ids, { skippedAt: new Date().toISOString() }, draft.text);
+  console.log(`[announce] Skipped ${draft.ids.join(', ') || 'a one-off message'}`);
   return true;
 }
 
@@ -144,12 +180,21 @@ export async function postAnnouncement({ sendMessage, crosspost, entries = loadC
   posting = true;
   try {
     const draft = currentDraft(entries);
-    if (!draft) return { status: 'empty' };
+    if (!draft) {
+      const state = readState();
+      console.log(`[announce] Nothing to post: ${entries.length} changelog entries, ${Object.keys(state.done).length} done`);
+      return { status: 'empty' };
+    }
     const message = await sendMessage(ANNOUNCE_CHANNEL_ID, {
       content: draft.text,
       allowed_mentions: { parse: [] },
     });
-    markDone(draft.ids, { postedAt: new Date().toISOString(), messageId: message?.id || null });
+    markDone(draft.ids, {
+      postedAt: new Date().toISOString(),
+      channelId: ANNOUNCE_CHANNEL_ID,
+      messageId: message?.id || null,
+    }, draft.text);
+    console.log(`[announce] Posted message ${message?.id} in channel ${ANNOUNCE_CHANNEL_ID} (${draft.ids.join(', ') || 'one-off'})`);
     // In an Announcement channel this pushes it to servers that follow the channel.
     if (crosspost && message?.id) await crosspost(ANNOUNCE_CHANNEL_ID, message.id).catch(() => {});
     return { status: 'posted', messageId: message?.id || null };
@@ -167,13 +212,14 @@ const messageLink = (messageId) =>
 /** Message body showing the draft with Post / Edit / Don't post, or a "nothing new" note. */
 export function buildPreviewMessage(draft, { intro } = {}) {
   if (!draft) {
+    const last = lastOutcome();
+    const buttons = [{ type: 2, style: 2, label: 'Write one', custom_id: ID_EDIT }];
+    if (last) buttons.push({ type: 2, style: 2, label: 'Bring back the last update', custom_id: ID_RESTORE });
     return {
-      content: `No new changes in the changelog. You can still write a one-off message for ${channelMention()}.`,
+      content: [intro, `Nothing new to post. ${describeLast(last)}`.trim(),
+        `You can still write a one-off message for ${channelMention()}.`].filter(Boolean).join('\n'),
       embeds: [],
-      components: [{
-        type: 1,
-        components: [{ type: 2, style: 2, label: 'Write one', custom_id: ID_EDIT }],
-      }],
+      components: [{ type: 1, components: buttons }],
       allowed_mentions: { parse: [] },
     };
   }
@@ -191,6 +237,22 @@ export function buildPreviewMessage(draft, { intro } = {}) {
     }],
     allowed_mentions: { parse: [] },
   };
+}
+
+function relativeTime(iso) {
+  const ms = Date.parse(iso || '');
+  return Number.isFinite(ms) ? `<t:${Math.floor(ms / 1000)}:R>` : 'earlier';
+}
+
+/** One line on what happened to the last batch, so a "nothing to post" never leaves you guessing. */
+export function describeLast(last) {
+  if (!last) return '';
+  if (last.skippedAt) return `The last update was set to not post ${relativeTime(last.skippedAt)}.`;
+  const channelId = last.channelId || ANNOUNCE_CHANNEL_ID;
+  const link = last.messageId
+    ? `: https://discord.com/channels/${ANNOUNCE_GUILD_ID}/${channelId}/${last.messageId}`
+    : '.';
+  return `The last update was posted in <#${channelId}> ${relativeTime(last.postedAt)}${link}`;
 }
 
 export function buildPostedMessage(messageId) {
@@ -215,7 +277,7 @@ const notOwner = () => ephemeral('❌ Only the bot owner can do that.');
 const invokerOf = (req) => req.body.member?.user?.id || req.body.user?.id;
 
 export const isAnnounceCommand = (name) => name === ANNOUNCE_COMMAND_NAME;
-export const isAnnounceComponent = (customId) => [ID_POST, ID_EDIT, ID_SKIP].includes(customId);
+export const isAnnounceComponent = (customId) => [ID_POST, ID_EDIT, ID_SKIP, ID_RESTORE].includes(customId);
 export const isAnnounceModal = (customId) => customId === ID_MODAL;
 
 export function handleAnnounceCommand(req) {
@@ -227,8 +289,9 @@ export function handleAnnounceCommand(req) {
 }
 
 /**
- * Buttons. Post needs a Discord call, so it comes back as { deferredPost: true } and app.js
- * acknowledges first, then calls postAnnouncement and edits the message.
+ * Buttons. Post needs a Discord call, so it comes back as { deferredPost, ack }: app.js answers
+ * with `ack` (the card with its buttons gone, so a second click can't happen), then calls
+ * postAnnouncement and edits the message with the result.
  */
 export function handleAnnounceComponent(req) {
   if (!isBotOwner(invokerOf(req))) return notOwner();
@@ -269,7 +332,22 @@ export function handleAnnounceComponent(req) {
     };
   }
 
-  if (customId === ID_POST) return { deferredPost: true };
+  if (customId === ID_RESTORE) {
+    const draft = restoreLast();
+    return {
+      type: InteractionResponseType.UPDATE_MESSAGE,
+      data: buildPreviewMessage(draft, { intro: draft ? 'Brought back the last update.' : undefined }),
+    };
+  }
+
+  if (customId === ID_POST) {
+    const draft = currentDraft();
+    const ack = draft
+      ? { content: `Posting to ${channelMention()}...`, embeds: [{ description: draft.text, color: PREVIEW_COLOR }], components: [], allowed_mentions: { parse: [] } }
+      : buildPreviewMessage(null);
+    if (!draft) return { type: InteractionResponseType.UPDATE_MESSAGE, data: ack };
+    return { deferredPost: true, ack: { type: InteractionResponseType.UPDATE_MESSAGE, data: ack } };
+  }
   return null;
 }
 
