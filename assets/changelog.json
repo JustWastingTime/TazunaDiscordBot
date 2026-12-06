@@ -14,5 +14,12 @@
       "Trainer profiles on the staff dashboard now show badges for time in the network and gold, silver and bronze club medals for each month's top 3 fan earners.",
       "Cleaned up the trainer profile: easier to read stats, a close X, and the uma.moe link next to the name."
     ]
+  },
+  {
+    "id": "2026-12-06-profile-badges",
+    "date": "2026-12-06",
+    "lines": [
+      "/profile now shows your badges: patches for time in the server's clubs and gold, silver and bronze for top 3 monthly finishes."
+    ]
   }
 ]

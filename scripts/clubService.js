@@ -470,6 +470,8 @@ export function normalizeUserProfile(data, accountId) {
       trainerName,
       circleId,
       circleName,
+      // Month by month club history, for tenure badges.
+      monthly: Array.isArray(root.fan_history?.monthly) ? root.fan_history.monthly : [],
       member: {
         trainer_name: trainerName,
         viewer_id: viewerId,
@@ -614,6 +616,9 @@ export async function buildProfileEmbedForViewerId(viewerId, options = {}) {
 
   return {
     embed,
+    viewerId: String(viewerId),
+    monthly: profile.monthly || [],
+    currentCircleId: profile.circleId ?? null,
     resolvedCircle: circle
       ? {
           circleId: String(circle.circle_id ?? circle.id ?? resolvedCircleId ?? ''),
@@ -1552,11 +1557,11 @@ export function buildLeaderboardSelectRow(clubs, circleDataById, ownerUserId) {
 export async function resolveProfileFromPick(value, { guildId = null } = {}) {
   const [circleId, viewerId] = String(value).split('::');
   if (!viewerId) throw new Error('Invalid selection.');
-  const { embed } = await buildProfileEmbedForViewerId(viewerId, {
+  // The whole result: the caller adds badges from the trainer's club history.
+  return buildProfileEmbedForViewerId(viewerId, {
     circleIdHint: circleId || undefined,
     maxAgeMs: commandCircleMaxAgeMs(guildId),
   });
-  return embed;
 }
 
 export function isTop100Circle(circle) {

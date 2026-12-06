@@ -2,7 +2,7 @@ import { fetchUmaJson, getUserProfileUrl } from './clubService.js';
 import { getGuildClubs } from './clubDatabase.js';
 import { getEffectiveJstPeriod } from './dashboardPerformance.js';
 import { getTenureCache, listMemberDirectory, saveTenureCache, saveTenureCacheMany } from './dashboardStore.js';
-import { buildTrainerBadges } from './clubMedals.js';
+import { buildTrainerBadges, medalsInClubs, tenureBadges, warmClubMonths } from './clubMedals.js';
 
 function monthIndex(year, month) {
   return year * 12 + (month - 1);
@@ -211,5 +211,41 @@ export async function buildMemberProfile(guildId, umaId) {
     stints: summary.stints,
     umaMoeUrl: `https://uma.moe/profile/${id}`,
     badges,
+  };
+}
+
+/**
+ * Badges for the Discord /profile: tenure in this server's registered clubs and medals from the
+ * club months already stored. It asks uma.moe for nothing while the reply waits; afterwards the
+ * trainer's own club's missing months are filled in the background (when it is registered here).
+ * @returns {{ badges: object, later: () => void } | null} null outside a server or without clubs
+ */
+export function buildProfileBadges(guildId, viewerId, { monthly = null, currentCircleId = null } = {}) {
+  if (!guildId || !viewerId) return null;
+  const registered = getGuildClubs(guildId).map((club) => ({
+    id: String(club.circleId),
+    name: club.circleName || String(club.circleId),
+  }));
+  if (!registered.length) return null;
+  let networkMonths = null;
+  if (Array.isArray(monthly) && monthly.length) {
+    networkMonths = summarizeNetworkTenure(monthly, registered, { currentCircleId }).networkMonths;
+  } else {
+    const cached = getTenureCache(guildId, viewerId, { maxAgeMs: Infinity });
+    networkMonths = cached ? Number(cached.networkMonths) || 0 : null;
+  }
+  const tenure = tenureBadges(networkMonths ?? 0);
+  const medals = medalsInClubs(viewerId, registered);
+  const ownClub = currentCircleId && registered.some((club) => club.id === String(currentCircleId))
+    ? String(currentCircleId)
+    : null;
+  return {
+    badges: {
+      networkMonths,
+      tenure: networkMonths == null ? [] : tenure.earned,
+      nextTenure: networkMonths == null ? null : tenure.next,
+      medals,
+    },
+    later: () => { if (ownClub) void warmClubMonths(ownClub); },
   };
 }
