@@ -205,6 +205,18 @@ function handleOshi(req) {
   return ephemeral(`💕 **${oshi}** is your oshi! On your birthday, ${oshi} will say your birthday message.`);
 }
 
+const MANAGE_WEBHOOKS = 1n << 29n;
+
+/** From the interaction's app_permissions: true/false, or null when Discord didn't send them. */
+export function canManageWebhooks(appPermissions) {
+  if (appPermissions === undefined || appPermissions === null || appPermissions === '') return null;
+  try {
+    return (BigInt(appPermissions) & MANAGE_WEBHOOKS) === MANAGE_WEBHOOKS;
+  } catch {
+    return null;
+  }
+}
+
 async function handleSetChannel(req) {
   const guildId = req.body.guild_id;
   if (!(await isTazunaAdmin(guildId, req.body.member, { allowBotOwner: true }))) {
@@ -219,7 +231,10 @@ async function handleSetChannel(req) {
     `🎂 <#${channelId}> is now the birthday channel.`,
     'Tazuna keeps a list of this month’s birthdays here and posts the wishes at midnight Japan time (UTC+9). On the 1st, last month’s list and wishes are cleared and a new list is posted.',
     '-# Best in a channel only Tazuna posts in, so the list stays at the top. Staff can also change this in the dashboard (Settings → Birthdays).',
-  ].join('\n'));
+    canManageWebhooks(req.body.app_permissions) === false
+      ? '⚠️ Give Tazuna the **Manage Webhooks** permission in this channel so each member’s oshi uma can post their wish under its own name and portrait. Without it, Tazuna posts the wishes.'
+      : null,
+  ].filter(Boolean).join('\n'));
 }
 
 /** Returns an interaction response for /birthday, /oshi and /setbirthdaychannel. */

@@ -206,7 +206,7 @@ export const COMMAND_DOCS = {
     category: 'birthdays',
     premium: true,
     details:
-      'Saves your birthday so Tazuna wishes you happy birthday in the server\'s birthday channel, with a gift of GambaCoins (500 with the day, 300 with only the month). The day is optional: if you share only the month, you are wished with everyone else born that month on the 1st. Your year is never asked. Days count in Japan time (UTC+9). Only members of one of this server\'s clubs can save a birthday here: link your trainer with `/register` first.',
+      'Saves your birthday so Tazuna wishes you happy birthday in the server\'s birthday channel, with a gift of GambaCoins (500 with the day, 300 with only the month). The day is optional: if you share only the month, you get your own wish on the 1st of that month. Your year is never asked. Days count in Japan time (UTC+9). Only members of one of this server\'s clubs can save a birthday here: link your trainer with `/register` first.',
     examples: ['/birthday set month:March day:14', '/birthday set month:March'],
   },
   'birthday list': {
@@ -349,7 +349,7 @@ export const COMMAND_DOCS = {
     category: 'channels',
     premium: true,
     details:
-      'Makes this channel the birthday channel. Tazuna keeps this month\'s birthday list at the top and posts the wishes below it. On the 1st (Japan time) last month\'s posts are cleared and a new list goes up. Turn wishes on or off and send a test wish in dashboard **Settings → Birthdays**; staff can view and edit birthdays from the **Birthdays** card on the staff Overview.',
+      'Makes this channel the birthday channel. Tazuna keeps this month\'s birthday list at the top and posts the wishes below it. Members with an oshi uma get their wish from the uma itself (its name and portrait), which needs Tazuna to have **Manage Webhooks** in the channel; without it Tazuna posts the wish. On the 1st (Japan time) last month\'s posts are cleared and a new list goes up. Turn wishes on or off and send a test wish in dashboard **Settings → Birthdays**; staff can view and edit birthdays from the **Birthdays** card on the staff Overview.',
     examples: ['/setbirthdaychannel'],
   },
   'gambacoin seteventchannel': {

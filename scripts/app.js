@@ -66,7 +66,7 @@ const CLUB_GIVE_UP_MS = Math.max(CLUB_SLOW_REPLY_MS + 1000, Number(process.env.C
 import { startMonthlyReportCron } from './monthlyReport.js';
 import { addGambaCoins, ensureQuizUser, isPremiumGuild, listAllGuildClubs, listMonthlyReportTargets, withWalletLock } from './clubDatabase.js';
 import { payoutLineFor, runClubPayoutTick } from './clubPayouts.js';
-import { deleteChannelMessage, editChannelMessage, fetchGuildMember, sendChannelMessage } from './quizDiscord.js';
+import { deleteChannelMessage, deletePersonaMessage, editChannelMessage, fetchGuildMember, sendAsPersona, sendChannelMessage } from './quizDiscord.js';
 import {
   KOFI_URL,
   PREMIUM_INFO_ID,
@@ -3129,6 +3129,9 @@ export function startServer() {
       send: sendChannelMessage,
       edit: editChannelMessage,
       remove: deleteChannelMessage,
+      // The oshi uma posts its own wish through a channel webhook (falls back to Tazuna).
+      sendAs: sendAsPersona,
+      removeAs: deletePersonaMessage,
       isMember: async (guildId, userId) => {
         try {
           return Boolean(await fetchGuildMember(guildId, userId));

@@ -191,3 +191,89 @@ export async function removeMemberRole(guildId, userId, roleId) {
     method: 'DELETE',
   });
 }
+
+// ── Channel webhooks (post as someone else, e.g. an uma) ─────────────────────
+// One webhook per channel, created by Tazuna and reused for every post; the name
+// and avatar are set per message. Needs Manage Webhooks in the channel.
+
+const PERSONA_WEBHOOK_NAME = 'Tazuna';
+const webhookCache = new Map(); // channelId -> { id, token } | { deniedUntil }
+const DENIED_RETRY_MS = 60 * 60 * 1000;
+
+function isMissingAccess(err) {
+  return err?.status === 403 || /"code":\s*(50013|50001)/.test(String(err?.message || ''));
+}
+
+/** The channel's Tazuna webhook ({ id, token }), created if needed. Throws when Tazuna can't manage webhooks there. */
+export async function getChannelWebhook(channelId, { create = true } = {}) {
+  const cached = webhookCache.get(String(channelId));
+  if (cached?.token) return cached;
+  if (cached?.deniedUntil && cached.deniedUntil > Date.now()) {
+    const error = new Error('Missing Manage Webhooks (cached)');
+    error.status = 403;
+    throw error;
+  }
+  try {
+    const hooks = await discordFetch(`channels/${channelId}/webhooks`, { method: 'GET' });
+    const appId = String(process.env.APP_ID || '');
+    let hook = (hooks || []).find((h) => h.token && (!appId || String(h.application_id || '') === appId) && h.name === PERSONA_WEBHOOK_NAME)
+      || (hooks || []).find((h) => h.token && appId && String(h.application_id || '') === appId);
+    if (!hook && create) {
+      hook = await discordFetch(`channels/${channelId}/webhooks`, {
+        method: 'POST',
+        body: JSON.stringify({ name: PERSONA_WEBHOOK_NAME }),
+      });
+    }
+    if (!hook?.token) throw new Error('No usable webhook');
+    const entry = { id: String(hook.id), token: String(hook.token) };
+    webhookCache.set(String(channelId), entry);
+    return entry;
+  } catch (err) {
+    if (isMissingAccess(err)) webhookCache.set(String(channelId), { deniedUntil: Date.now() + DENIED_RETRY_MS });
+    throw err;
+  }
+}
+
+async function webhookFetch(hook, suffix, options) {
+  const res = await fetch(`https://discord.com/api/v10/webhooks/${hook.id}/${hook.token}${suffix}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    const error = new Error((await res.text()) || `Discord webhook ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+/** Post in the channel under another name and avatar. Returns the message ({ id }). */
+export async function sendAsPersona(channelId, payload, { username, avatarUrl } = {}) {
+  const hook = await getChannelWebhook(channelId);
+  const { json } = buildMessageBody(payload);
+  const body = {
+    ...json,
+    ...(username ? { username: String(username).slice(0, 80) } : {}),
+    ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
+  };
+  try {
+    return await webhookFetch(hook, '?wait=true', { method: 'POST', body: JSON.stringify(body) });
+  } catch (err) {
+    // Someone deleted the webhook: forget it so the next post makes a new one.
+    if (err.status === 404 || err.status === 401) webhookCache.delete(String(channelId));
+    throw err;
+  }
+}
+
+/** Delete a message posted with sendAsPersona. Needs no Manage Messages. */
+export async function deletePersonaMessage(channelId, messageId) {
+  try {
+    const hook = await getChannelWebhook(channelId, { create: false });
+    await webhookFetch(hook, `/messages/${messageId}`, { method: 'DELETE' });
+  } catch {
+    await deleteChannelMessage(channelId, messageId);
+  }
+}
