@@ -206,7 +206,7 @@ export const COMMAND_DOCS = {
     category: 'birthdays',
     premium: true,
     details:
-      'Saves your birthday so Tazuna wishes you happy birthday in the server\'s birthday channel, with a gift of GambaCoins (500 with the day, 300 with only the month). The day is optional: if you share only the month, you are wished with everyone else born that month on the 1st. Your year is never asked. Days count in Japan time (UTC+9). Only members of one of this server\'s clubs can save a birthday here: link your trainer with `/register` first.',
+      'Saves your birthday so Tazuna wishes you happy birthday in the server\'s birthday channel, with a gift of GambaCoins (500 with the day, 300 with only the month). The day is optional: if you share only the month, you get your own wish on the 1st of that month. Your year is never asked. Days count in Japan time (UTC+9). Only members of one of this server\'s clubs can save a birthday here: link your trainer with `/register` first.',
     examples: ['/birthday set month:March day:14', '/birthday set month:March'],
   },
   'birthday list': {

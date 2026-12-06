@@ -65,9 +65,24 @@ export function oshiAutocompleteChoices(query, characters = []) {
   return [...starts, ...contains].slice(0, 25).map((name) => ({ name, value: name }));
 }
 
-/** The uma's portrait: the original outfit if there is one. */
+const ICON_BASE = 'https://gametora.com/images/umamusume/characters/icons';
+
+/** The uma's 4-digit character id ("1001" for Special Week), from a card id like "100101 - Special Week". */
+export function oshiCharaId(oshi, characters = []) {
+  if (!oshi) return null;
+  for (const row of characters) {
+    if (row?.character_name !== oshi) continue;
+    const match = /^(\d{4})\d{2}\b/.exec(String(row.id || ''));
+    if (match) return match[1];
+  }
+  return null;
+}
+
+/** The uma's portrait: GameTora's square character icon, else the original outfit's full art. */
 export function oshiThumbnail(oshi, characters = []) {
   if (!oshi) return null;
+  const charaId = oshiCharaId(oshi, characters);
+  if (charaId) return `${ICON_BASE}/chr_icon_${charaId}.png`;
   const rows = characters.filter((row) => row?.character_name === oshi && row.thumbnail);
   const original = rows.find((row) => row.type === 'Original') || rows[0];
   return original?.thumbnail || null;

@@ -213,7 +213,7 @@ describe('dashboard', () => {
 });
 
 describe('daily tick', () => {
-  test('wishes on the day, groups month-only on the 1st, and gifts once a year', async () => {
+  test('wishes on the day, wishes month-only members one by one on the 1st, and gifts once a year', async () => {
     const dated = '820000000000000001';
     const monthOnly = '820000000000000002';
     const left = '820000000000000003';
@@ -236,7 +236,7 @@ describe('daily tick', () => {
       remove: async () => {},
       isMember: async (_g, u) => u !== left,
       credit: (u, coins) => { credits.push([u, coins]); },
-      characters: [{ character_name: 'Gold Ship', type: 'Original', thumbnail: 'https://example.test/gs.png' }],
+      characters: [{ id: '100701 - Gold Ship', character_name: 'Gold Ship', type: 'Original', thumbnail: 'https://example.test/gs.png' }],
     };
     const now = new Date('2026-07-31T15:10:00Z'); // Aug 1, 00:10 JST
     const summary = await bd.runBirthdayTick(now, deps);
@@ -249,13 +249,16 @@ describe('daily tick', () => {
     assert.equal(sent[0].payload.embeds[0].title, '🎂 August birthdays', 'the board is posted first');
     const wishes = sent.filter((s) => s.payload.embeds[0].title.includes('Happy birthday!'));
     assert.equal(wishes[0].payload.embeds[0].author.name, 'Gold Ship has a message for you');
-    assert.equal(wishes[0].payload.embeds[0].thumbnail.url, 'https://example.test/gs.png');
+    assert.equal(wishes[0].payload.embeds[0].thumbnail.url, 'https://gametora.com/images/umamusume/characters/icons/chr_icon_1007.png');
     assert.match(wishes[0].payload.embeds[0].footer.text, /500/);
     assert.equal(wishes.filter((w) => w.payload.embeds[0].footer).length, 1, 'only one server shows the gift');
 
-    const group = sent.find((s) => s.payload.embeds[0].title.includes('birthday month'));
-    assert.match(group.payload.content, new RegExp(monthOnly));
-    assert.doesNotMatch(group.payload.content, new RegExp(left));
+    const monthWishes = sent.filter((s) => s.payload.embeds[0].title === '🎂 Happy August birthday!');
+    assert.equal(monthWishes.length, 1, 'one post per month-only member');
+    assert.equal(monthWishes[0].payload.content, `Happy birthday month, <@${monthOnly}>! 🎉`);
+    assert.deepEqual(monthWishes[0].payload.allowed_mentions, { users: [monthOnly] });
+    assert.match(monthWishes[0].payload.embeds[0].footer.text, /\+300 GambaCoins from Tazuna/);
+    assert.ok(!sent.some((s) => (s.payload.content || '').includes(left)));
     assert.ok(!bd.getBirthday(left).guildIds.includes(GUILD), 'members who left are dropped');
     assert.ok(!sent.some((s) => s.channelId === OTHER_CHANNEL && (s.payload.content || '').includes(monthOnly)));
 

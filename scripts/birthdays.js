@@ -12,7 +12,7 @@
 //  - on the 1st, last month's board and wishes are deleted and a new board (this month's
 //    birthdays) is posted at the top
 //  - members with a full date get their own post on the day, at midnight JST
-//  - members who gave only the month share one post on the 1st
+//  - members who gave only the month get their own post on the 1st
 // Each member gets the GambaCoin gift once a year, however many servers they get wished in.
 import fs from 'fs';
 import path from 'path';
@@ -32,7 +32,6 @@ export const FIX_WINDOW_MS = 24 * 60 * 60 * 1000;
 /** Years of wish and gift history kept. */
 const KEEP_YEARS = 2;
 /** Members named in one month post before it is split. */
-const MONTH_POST_CHUNK = 20;
 
 export const BIRTHDAY_COLOR = 0xFF8FB1;
 export const MONTH_NAMES = [
@@ -325,55 +324,31 @@ function coinsFooter(coins, each = false) {
   return coins > 0 ? `🪙 +${coins.toLocaleString('en-US')} GambaCoins${each ? ' each' : ''} from Tazuna` : null;
 }
 
-/** One member's birthday post. `coins` 0 when they already got this year's gift elsewhere. */
-export function buildWishMessage({ discordUserId, oshi = null, coins = 0, year, characters = [], quotes, test = false }) {
+/**
+ * One member's birthday post. `coins` 0 when they already got this year's gift elsewhere.
+ * `monthOnly` members (no day saved) get theirs on the 1st, worded for the whole month.
+ */
+export function buildWishMessage({ discordUserId, oshi = null, coins = 0, year, month = null, monthOnly = false, characters = [], quotes, test = false }) {
   const { speaker, line } = pickBirthdayLine(oshi, `${discordUserId}:${year}`, quotes);
   const thumb = speaker !== 'Tazuna' ? oshiThumbnail(speaker, characters) : null;
   const footer = coinsFooter(coins);
+  const monthName = monthOnly && month ? MONTH_NAMES[month - 1] : null;
   const embed = {
-    title: '🎂 Happy birthday!',
+    title: monthName ? `🎂 Happy ${monthName} birthday!` : '🎂 Happy birthday!',
     description: `“${line}”`,
     color: BIRTHDAY_COLOR,
     ...(speaker === 'Tazuna' ? {} : { author: { name: `${speaker} has a message for you` } }),
     ...(thumb ? { thumbnail: { url: thumb } } : {}),
     ...(footer ? { footer: { text: footer } } : {}),
   };
+  const greeting = monthOnly
+    ? `Happy birthday month, <@${discordUserId}>! 🎉`
+    : `Happy birthday, <@${discordUserId}>! 🎉`;
   return {
-    content: test ? '-# Test wish from the dashboard. No coins were given.' : `Happy birthday, <@${discordUserId}>! 🎉`,
+    content: test ? '-# Test wish from the dashboard. No coins were given.' : greeting,
     embeds: [embed],
     allowed_mentions: test ? { parse: [] } : { users: [String(discordUserId)] },
   };
-}
-
-/** Posts for everyone with a month-only birthday this month, split into chunks. */
-export function buildMonthMessages({ month, year, members, coins = MONTH_ONLY_COINS, quotes }) {
-  const messages = [];
-  for (let i = 0; i < members.length; i += MONTH_POST_CHUNK) {
-    const chunk = members.slice(i, i + MONTH_POST_CHUNK);
-    const lines = chunk.map((member) => {
-      if (!member.oshi) return `🎂 <@${member.discordUserId}>`;
-      const { speaker, line } = pickBirthdayLine(member.oshi, `${member.discordUserId}:${year}`, quotes);
-      return speaker === 'Tazuna'
-        ? `🎂 <@${member.discordUserId}>`
-        : `🎂 <@${member.discordUserId}>\n-# **${speaker}**: “${line}”`;
-    });
-    const footer = coinsFooter(coins, true);
-    messages.push({
-      content: chunk.map((m) => `<@${m.discordUserId}>`).join(' '),
-      embeds: [{
-        title: `🎉 Happy birthday month, ${MONTH_NAMES[month - 1]} trainers!`,
-        description: [
-          i === 0 ? 'Everyone born this month, have a wonderful birthday, whichever day it is!' : null,
-          i === 0 ? '' : null,
-          ...lines,
-        ].filter((l) => l !== null).join('\n'),
-        color: BIRTHDAY_COLOR,
-        ...(footer ? { footer: { text: footer } } : {}),
-      }],
-      allowed_mentions: { users: chunk.map((m) => String(m.discordUserId)) },
-    });
-  }
-  return messages;
 }
 
 // ── Channel board ─────────────────────────────────────────────────────────────
@@ -589,7 +564,7 @@ async function wishGuild(guildId, now, deps, summary) {
     }
   };
 
-  // Month-only members first on the 1st, so the group post sits right under the board.
+  // Month-only members first on the 1st, so their wishes sit right under the board.
   const monthSlot = String(today.month).padStart(2, '0');
   if (today.day === 1 && !done.months?.[monthSlot]) {
     markPosted(today.year, guildId, (entry) => { entry.months[monthSlot] = new Date(now).toISOString(); });
@@ -598,14 +573,11 @@ async function wishGuild(guildId, now, deps, summary) {
       if (member.day || member.month !== today.month) continue;
       if (await stillHere(member)) due.push(member);
     }
-    if (due.length) {
-      let paidCount = 0;
-      for (const member of due) if (await payAndCredit(member, MONTH_ONLY_COINS, 'month')) paidCount += 1;
-      // The footer says "each" only when everyone got the gift here (not already this year elsewhere).
-      const coins = paidCount === due.length ? MONTH_ONLY_COINS : 0;
-      for (const payload of buildMonthMessages({ month: today.month, year: today.year, members: due, coins })) {
-        if (await post(payload, 'month post')) summary.monthPosts += 1;
-      }
+    // One post each, same as full-date members, so everyone gets their own wish.
+    for (const member of due) {
+      const coins = await payAndCredit(member, MONTH_ONLY_COINS, 'month');
+      const payload = buildWishMessage({ ...member, coins, year: today.year, month: today.month, monthOnly: true, characters });
+      if (await post(payload, `month wish ${member.discordUserId}`)) summary.monthPosts += 1;
     }
   }
 
