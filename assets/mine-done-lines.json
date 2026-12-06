@@ -82,15 +82,40 @@
   },
   "Biwa Hayahide": {
     "done": "Your solo training plan got me closer to my winning equation. I'd be interested to hear the thought process behind it.",
-    "lines": []
+    "lines": [
+      "How efficiently you use your time in the morning has a significant impact on your overall results for the day. ...Does that sound too stringent?",
+      "Are you feeling tired, Trainer? Ticket once said that she gets sleepy when talking to me...",
+      "The pursuit of a theory continues around the clock. Let's do our best while being careful not to stay up too late.",
+      "To make the most of your afternoon, you should eat only until your stomach is eighty percent full. ...Unless your favorite is on the menu.",
+      "A pinpoint exchange of attacks and evasive maneuvers! I was up against Ticket and Taishin, but snowball fights are quite fun!"
+    ]
   },
   "Copano Rickey": {
     "done": "I trained facing today's auspicious direction, so I'm feeling lucky! ☆ Now if only you'd stop by, I'd be feeling happy too! ♪",
-    "lines": []
+    "lines": [
+      "Rickey! ☆ Lucky! ☆ A morning full of energy! ☆ Let's give it our all today!",
+      "Hnngh! Nothing beats the morning sun. I can feel the positive qi flowing into my body!",
+      "Fire destroys and the earth brings life... Tarumae and I complement each other—she's a great rival!",
+      "Just like how water puts out fire, I must conquer Acute. I'm sure she'll be a fierce opponent on the track.",
+      "Morning marks the start of a new day—and it dictates how the rest of the day will go! Set up your home well, and fortune will follow!",
+      "Feng shui is an environmental philosophy based on statistics! Even Shakur admitted that it was logical!",
+      "Maybe I should take a quick nap... I'll turn my bed the other way to balance out my yin and yang...",
+      "Time to go see the cherry blossoms! ♪ I'll pay exactly three visits to the same trees I do every year!",
+      "Mind if I crack open the door for a bit? I want to let in some cold air—and good qi while I'm at it!"
+    ]
   },
   "Curren Chan": {
     "done": "Hehe. ♪ I worked sooo hard at #indietraining today. I think I deserve a #currentreat, don't you? ♥",
-    "lines": []
+    "lines": [
+      "My morning routine? Well, I greet the sun as soon as I wake up! I'm like, \"Please make me shine bright today!\"",
+      "Your reward for working hard all day is my dazzling smile! ♪ Yep, it's an exclusive just for you!",
+      "Don't stay up too late, now. If you go to bed early, then you might meet me in your dreams... Maybe. ♪",
+      "Leaves aren't the only thing that change color, ya know? Like... Hey, lend me your ear... *Fwoosh* ♪ Hahaha. See? You've turned bright red! ♪",
+      "It's about time for me to write to my family. I'm gonna let them know things like, \"I'm doing well, and I'm extremely cute today, too!\"",
+      "I just update Umastagram lots so people aaalways have something cute. It's *not* an SNS addiction—it's my duty!",
+      "#TodaysDream #FromTheStoneAge #ToAFutureParallelWorld #ADreamWhere #MyFans #Multiply #IllMakeItComeTrue",
+      "If I start dozing off, feel free to sneakily put your arm around me. I'll pretend I didn't notice. ♪"
+    ]
   },
   "Daitaku Helios": {
     "done": "LANE: Heliboss\nDone with training, when u pulling up?",
@@ -98,11 +123,29 @@
   },
   "Daiwa Scarlet": {
     "done": "Ugh, I finished all my training, and you're still not back? I won't wait forever, you know!",
-    "lines": []
+    "lines": [
+      "Morning! Let's get into our morning practice already! Hurry up and get ready!",
+      "Why are you still half asleep? Look sharp! You're my trainer, after all!",
+      "Hello, Trainer! ♪ Ugh, you're supposed to match my vibe! The others are watching!",
+      "Since I'm aiming to be number one, I need you to put together a training regimen to realize that!",
+      "*Yawn...* I'm a little sleepy, but I also need to get my homework done. I don't want to compromise on my studies!",
+      "I'm sure it would feel amazing to sprint under the spring sunshine! When's my next race?",
+      "Ugh... The TV horoscopes this morning put my star sign at number two... It's not bad, but it's so frustrating!",
+      "Hey, quit zoning out! You're wasting time!",
+      "Oh no, I need to buy some bananas before training starts! Maintaining proper nutrition is very important."
+    ]
   },
   "Eishin Flash": {
     "done": "I've concluded solo training without incident. I'm also ready for the next item on our schedule, so please return.",
-    "lines": []
+    "lines": [
+      "Guten Morgen. Mornings tend to become quite hectic. Sufficient preparation the day before is essential.",
+      "I'll finish my meal in twenty-five minutes and thirty seconds, then review the—oh, almost forgot. I promised to have lunch with Falcon.",
+      "...Eight seconds every day. That's how much time I spend checking whether the cafeteria has any new desserts on the menu.",
+      "Four minutes going over my schedule, five minutes thinking of friends and family... I make effective use of the time spent in bed before falling asleep.",
+      "I was humming along to the metronome, and then Falcon was suddenly behind me... I was so surprised, I let out a scream...",
+      "The smell of freshly made sweets wafting through the store before it opened... Sometimes I grow nostalgic for home.",
+      "It would be nice to have an alarm that could be set to the second... But your own body clock may do the job best in the end."
+    ]
   },
   "El Condor Pasa": {
     "done": "After that solo training session, I'm better! Faster! Stronger! Strongest, even! And I'll prove it to you right now!",
