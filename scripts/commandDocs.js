@@ -229,7 +229,7 @@ export const COMMAND_DOCS = {
     category: 'birthdays',
     premium: true,
     details:
-      'Picks your oshi uma, who says your birthday message. Start typing and pick her from the list. Leave `uma` empty to see your current oshi, or type **none** to clear it and have Tazuna say it.',
+      'Picks your oshi uma, who says your birthday message and tells you (with her in-game "done with training" line) when your mines are done. Start typing and pick her from the list. Leave `uma` empty to see your current oshi, or type **none** to clear it and have Tazuna say them.',
     examples: ['/oshi uma:Kitasan Black', '/oshi', '/oshi uma:none'],
   },
 
@@ -239,7 +239,7 @@ export const COMMAND_DOCS = {
     category: 'mines',
     premium: true,
     details:
-      'Starts your mine timer (50 minutes unless you set `minutes`). It shows on the server\'s mines board, and Tazuna pings you when it runs out. You can also use the buttons on the board.',
+      'Starts your mine timer (50 minutes unless you set `minutes`). It shows on the server\'s mines board, and Tazuna pings you when it runs out (your oshi uma pings you instead if you picked one with `/oshi`). You can also use the buttons on the board.',
     examples: ['/starttimer', '/starttimer minutes:30'],
   },
   stoptimer: {
@@ -341,7 +341,7 @@ export const COMMAND_DOCS = {
     category: 'channels',
     premium: true,
     details:
-      'Posts a mines board in this channel that shows everyone\'s mine timers, with start and stop buttons. You can have more than one board. Tazuna needs View Channel, Send Messages and Manage Messages there.',
+      'Posts a mines board in this channel that shows everyone\'s mine timers, with start and stop buttons. You can have more than one board. Tazuna needs View Channel, Send Messages and Manage Messages there. With **Manage Webhooks** too, members who picked an oshi uma with `/oshi` get their done ping from the uma (its name and portrait), Restart button included.',
     examples: ['/setminechannel'],
   },
   setbirthdaychannel: {
