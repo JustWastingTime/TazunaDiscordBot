@@ -16,6 +16,13 @@
     ]
   },
   {
+    "id": "2026-12-06-profile-badges",
+    "date": "2026-12-06",
+    "lines": [
+      "/profile now shows your badges: patches for time in the server's clubs and gold, silver and bronze for top 3 monthly finishes."
+    ]
+  },
+  {
     "id": "2026-12-06-mine-oshi",
     "date": "2026-12-06",
     "lines": [

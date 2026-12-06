@@ -483,10 +483,11 @@ export function listMemberDirectory(guildId) {
 
 const TENURE_CACHE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function getTenureCache(guildId, umaId) {
+/** A trainer's cached tenure, or null once it is older than a week (`maxAgeMs` to accept older). */
+export function getTenureCache(guildId, umaId, { maxAgeMs = TENURE_CACHE_MS } = {}) {
   const store = loadStore();
   const row = store.tenureCache?.[String(guildId)]?.[String(umaId)];
-  if (!row?.savedAt || Date.now() - Number(row.savedAt) > TENURE_CACHE_MS) return null;
+  if (!row?.savedAt || Date.now() - Number(row.savedAt) > maxAgeMs) return null;
   return row;
 }
 
