@@ -384,15 +384,48 @@
   },
   "Hishi Akebono": {
     "done": "After solo training, it's time to recharge on buono nutrients! We can talk while we chow down. ♪",
-    "lines": []
+    "lines": [
+      "Training, racing, and cooking... Let's give aaaall of them everything we've got. Only then can I call myself a pot of chanko!",
+      "I'll never forget that buono feast you made with my friends! My heart feels so full just thinking about it!",
+      "Trainer, did you eat breakfast already? If not, then sit tight, cause one morning special is coming right up! ♪",
+      "Let's all get big and strong so we can become the most nutritious ingredients for the greatest hot pot!",
+      "If we all work together, I bet we could make the biggest, most buono snowman! Even bigger than the school! ♪",
+      "I need to hand out these treats before snack time. Would you like to join me?",
+      "I'm going to need lots and lots of different ingredients if I wanna become a true pot of chanko, but the most important ingredient of all is you.",
+      "Together on this big stage, we'll all bring you a buono performance! ♪ These concerts are another part of our chanko."
+    ]
   },
   "Hishi Amazon": {
     "done": "I'm done with my solo training—now it's time for some one-on-one! Go on, hit me with your hardest workout.",
-    "lines": []
+    "lines": [
+      "Nobody stands a chance against our tag team. Just let 'em try—we'll be ready!",
+      "Mornin', Teach! Good to see you all chipper. That's the only way to start the day!",
+      "Oof... Didn't expect to be challenged to a one-on-one eating contest. I'd better start training my stomach too!",
+      "All righty, I've got a long night ahead of me. Gotta make sure everybody keeps curfew.",
+      "You'd better not be spacin' out on me. Ol' Hishiama does *not* tolerate laziness!",
+      "Oh, you wanna train?",
+      "That was close! I was running with Brian and lost track of time. Could you imagine the dorm leader breaking curfew?",
+      "I'll show you my best performance yet! I owe it to my fans, after all!",
+      "Well, aren't you a busy little bee? Just don't overdo it, okay? You'd better promise me.",
+      "Think I'll take a midday nap. That way I can give it my all this afternoon!",
+      "Stop nodding off and look sharp! You'll set a bad example if you're not on top of your game!",
+      "The reason I'm so tough is 'cause you've always got my back. I'm counting on you, Teach!"
+    ]
   },
   "Hokko Tarumae": {
     "done": "I've finished training, so I'll send you a write-up. Take a look if you can—I'd love to hear your thoughts!",
-    "lines": []
+    "lines": [
+      "Everyone back in Tomakomai is watching over me... I need to become someone who can make them all proud.",
+      "Good morning! Today, I'll share the beauty of Tomakomai, even if it's only with one more person!",
+      "If I want to stick to the down-to-earth image, I suppose using my dialect is the way to go... Oh, sorry, I was just thinking about which direction to take from here on out.",
+      "I asked Flash to review my haskap sweets. I'm aiming to make them artisan-level!",
+      "I've gotta put in the effort to get closer to my goals.",
+      "Getting first place would be great for PR!",
+      "I know I can keep pushing forward for as long as it takes, because I have you by my side, and you share my love for Tomakomai.",
+      "Tomakoma! ☆ This greeting might just catch on, don't you think, Trainer? Tomakoma! ☆",
+      "Good evening... \"Good eveniiiiing! ☆ It's Tarumae! ☆\" Did that sound more idol-y?",
+      "I've got another tough day ahead of me, but I'm gonna muster all my energy and give it m'best shot! ☆ ...Yeah, I think that sounded good."
+    ]
   },
   "Inari One": {
     "done": "Training's done! So, wazzup? Whatcha been doin' this whole time? Come tell me all about it!",
