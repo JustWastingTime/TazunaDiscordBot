@@ -384,51 +384,209 @@
   },
   "Hishi Akebono": {
     "done": "After solo training, it's time to recharge on buono nutrients! We can talk while we chow down. ♪",
-    "lines": []
+    "lines": [
+      "Training, racing, and cooking... Let's give aaaall of them everything we've got. Only then can I call myself a pot of chanko!",
+      "I'll never forget that buono feast you made with my friends! My heart feels so full just thinking about it!",
+      "Trainer, did you eat breakfast already? If not, then sit tight, cause one morning special is coming right up! ♪",
+      "Let's all get big and strong so we can become the most nutritious ingredients for the greatest hot pot!",
+      "If we all work together, I bet we could make the biggest, most buono snowman! Even bigger than the school! ♪",
+      "I need to hand out these treats before snack time. Would you like to join me?",
+      "I'm going to need lots and lots of different ingredients if I wanna become a true pot of chanko, but the most important ingredient of all is you.",
+      "Together on this big stage, we'll all bring you a buono performance! ♪ These concerts are another part of our chanko."
+    ]
   },
   "Hishi Amazon": {
     "done": "I'm done with my solo training—now it's time for some one-on-one! Go on, hit me with your hardest workout.",
-    "lines": []
+    "lines": [
+      "Nobody stands a chance against our tag team. Just let 'em try—we'll be ready!",
+      "Mornin', Teach! Good to see you all chipper. That's the only way to start the day!",
+      "Oof... Didn't expect to be challenged to a one-on-one eating contest. I'd better start training my stomach too!",
+      "All righty, I've got a long night ahead of me. Gotta make sure everybody keeps curfew.",
+      "You'd better not be spacin' out on me. Ol' Hishiama does *not* tolerate laziness!",
+      "Oh, you wanna train?",
+      "That was close! I was running with Brian and lost track of time. Could you imagine the dorm leader breaking curfew?",
+      "I'll show you my best performance yet! I owe it to my fans, after all!",
+      "Well, aren't you a busy little bee? Just don't overdo it, okay? You'd better promise me.",
+      "Think I'll take a midday nap. That way I can give it my all this afternoon!",
+      "Stop nodding off and look sharp! You'll set a bad example if you're not on top of your game!",
+      "The reason I'm so tough is 'cause you've always got my back. I'm counting on you, Teach!"
+    ]
   },
   "Hokko Tarumae": {
     "done": "I've finished training, so I'll send you a write-up. Take a look if you can—I'd love to hear your thoughts!",
-    "lines": []
+    "lines": [
+      "Everyone back in Tomakomai is watching over me... I need to become someone who can make them all proud.",
+      "Good morning! Today, I'll share the beauty of Tomakomai, even if it's only with one more person!",
+      "If I want to stick to the down-to-earth image, I suppose using my dialect is the way to go... Oh, sorry, I was just thinking about which direction to take from here on out.",
+      "I asked Flash to review my haskap sweets. I'm aiming to make them artisan-level!",
+      "I've gotta put in the effort to get closer to my goals.",
+      "Getting first place would be great for PR!",
+      "I know I can keep pushing forward for as long as it takes, because I have you by my side, and you share my love for Tomakomai.",
+      "Tomakoma! ☆ This greeting might just catch on, don't you think, Trainer? Tomakoma! ☆",
+      "Good evening... \"Good eveniiiiing! ☆ It's Tarumae! ☆\" Did that sound more idol-y?",
+      "I've got another tough day ahead of me, but I'm gonna muster all my energy and give it m'best shot! ☆ ...Yeah, I think that sounded good."
+    ]
   },
   "Inari One": {
     "done": "Training's done! So, wazzup? Whatcha been doin' this whole time? Come tell me all about it!",
-    "lines": []
+    "lines": [
+      "All said an' done, ya dragged me into one heck of a racin' scene. Seriously, you know how to win people over!",
+      "I'll never run off course when a partner like you's always got my back! Hehe, you're solid as a concrete road!",
+      "Sup, Boss! Hehehe, I ain't worth my Edo salt if I don't get up bright 'n' early!",
+      "Lunchtime already? Better eat up so we can keep hittin' that track!",
+      "My whole body's itchin' to hit the track when I wear this. Think I needa go out for a run!",
+      "Finally startin' to get warm out. You up for doin' a little clam digging?",
+      "Trainin' again, huh? That's some nice spirit!",
+      "Ya sure get a lot done as an early riser. I swept the courtyard and visited the Three Goddesses, but the day's just gettin' started!",
+      "I was walkin' 'round last night, and a buncha folks kept bowin' to me when we crossed paths... Did they really think a god was out for an evenin' stroll?",
+      "Thanks to you, there's no shortage of tough racers to rumble with. Hehe, gotta give ya respect for that!",
+      "Yeah, yeah! The festival's on now! Time for this stylin' Edo girl to show 'em how it's done!",
+      "Pretty dark out now. Maybe I'll go on night fire patrol like we do in my neighborhood!",
+      "Mornin', Boss! Hehe, seein' the sunrise reminds me... the sun seemed extra shiny while we were preppin' for the Heartfire Ceremony."
+    ]
   },
   "Ines Fujin": {
     "done": "And that's training done and dusted! C'mon over if you're free—I've got an extra Toughness Bar!",
-    "lines": []
+    "lines": [
+      "My family really encourages me, and with you watching out for me too... Haha, I'm happy as can be!",
+      "Even if you're not perfect, maybe even a little clumsy... None of that matters. When you get serious, you're really cool! That's all!",
+      "Mornin', mornin'! ♪ I hope you ate a big breakfast. You're gonna need the energy today!",
+      "I just had a big lunch, so I'm full of energy! I'm gonna go do some dashes to help digest all this food! ♪",
+      "Geez, that was close! My job had me delivering an order way out in the mountains. I was so nervous about making it back before curfew!",
+      "Ahh, training together with Ryan is the best! Totally brings out my competitive side!",
+      "If I wanna do tons of concerts, I've gotta run a ton so I can win a ton! Wooo! I'm fired up now!",
+      "I'm gonna keep running so much! They don't call me Tracen's first gale of spring for nothing! Just kidding. ♪",
+      "We're training? I can work up a nice sweat, then!",
+      "Mmm! Nothing beats the sunrise after finishing an early-morning job! Ah, you're just heading to work now, right? Good luck!",
+      "The sun's gone down, silly. S-scary, isn't it? I swear time goes faster when you're busy.",
+      "Would you like some hot chocolate? My mom taught me how to make it, and I can make it in a flash! Would definitely recommend a cup. ♪",
+      "Burning the midnight oil, huh? Well, I left a sandwich on your desk for you. Have it as a midnight snack. ♪",
+      "Hello-lo! Want a cup of coffee to wake you up? I can get you one in no time flat!",
+      "Okay, I'm gonna go for a run! Starting the day off with a nice run really puts me in a good mood!",
+      "You've always got my back, and I've always got yours! We make a pretty good team, huh?"
+    ]
   },
   "Kawakami Princess": {
     "done": "Princess training, finished! Give me another workout, and I'll knock it out with a one ☆ two punch! ♪",
-    "lines": []
+    "lines": [
+      "A fine day to you! ♪ Hee, I got that greeting from King herself! Ooohohoho!",
+      "A princess and her legendary trainer... I can feel it—we've been getting closer and closer recently!",
+      "Good morning! What a lovely day to... knock the snot outta anything in my way!",
+      "No matter how late it gets, I won't become tired! It's all for my dear prince—you deserve to see me at my best around the clock! ♪",
+      "Well then, now that I've knocked back my afternoon tea, I have the energy to get back to it!",
+      "You're still working hard so late at night. You really are a trainer fit for a princess!",
+      "I feel like I could fire off a princess beam! Maybe I'll go outside and practice my shot. ♪",
+      "Is it time for my princess training? No one can do it better than me!",
+      "Sun, sun, suuun! ♪ I won't lose, you know? A princess's heart can shine even brighter than you!",
+      "The power of our bond will pull us through any fight—we're invincible! Right, my trainer prince?"
+    ]
   },
   "King Halo": {
     "done": "A first-rate training session for a first-rate runner! Hurry back and I'll allow you to shower me with praise!",
-    "lines": []
+    "lines": [
+      "Come now, it's time to rise and shine. One should always appear dignified. We'll shoulder the burden of being first-rate together.",
+      "When I was young, Mother told me that green was my color. True, but every color is my color!",
+      "Good day, Trainer. What's on the schedule for today?",
+      "Even if I'm busy, I make sure to eat a proper breakfast. That's one of the conditions of being first-rate. You should keep that in mind.",
+      "Working hard for the entire day is rough, but that's the difference between first- and second-rate. As long as you can do that, you've earned a passing grade.",
+      "Oh that Urara. She was half-asleep and crawled into my bed again! I could hardly sleep!",
+      "Wheeze! Pant! One sec... let me... catch my breath... Kawakami... broke the broom... Had to talk to... the general affairs person... Ah, it's too early for all this!",
+      "My classes are mostly finished, so our time together starts now. Let's knuckle down and train like we mean it.",
+      "Sigh... You don't have to tell me. You're here to fan the king, aren't you? Well, go ahead.",
+      "You're up working late. Do you need a hand? There's a first-rate supporter standing right in front of you, you know?",
+      "Hohohoho! Ohohoho! Oh, ho, ho, ho! Now, which one is the correct laugh? You know, don't you?",
+      "Good morning. And what a fantastic morning it must be for you. There's no better way to start your day than seeing me.",
+      "Now then, it's time for training. I will give you the honor of diligently performing your duties as my trainer!",
+      "Let me know if you see Sky. Today's the day I finally get her to run with me!",
+      "Oh, do you want to start training?",
+      "You're training a first-rate runner. Please try to conduct yourself in a suitable manner before the fans. That goes for the Fan Fest, too."
+    ]
   },
   "Kitasan Black": {
     "done": "I'm all done with training! I really want you to see my progress, so can I come get you?",
-    "lines": []
+    "lines": [
+      "As long as this fire burns in my heart, I'll train and train, and then train some more, until I can pay back all the support others have given me!",
+      "We should try getting out for a change of pace more often! Last time we went to the mountains, so next time, maybe... Hehe, I'm getting excited just thinking of the possibilities!",
+      "Good morning! Hehe, pretty good, right? People always tell me my greetings are full of energy.",
+      "Did you see that last race? What a run... I'm nowhere near Teio's level now, but someday, I wanna run like that!",
+      "Um, have you seen Golshi around here? We're playing hide-and-seek, and if I win, she'll do some partner running with me!",
+      "I got all the equipment ready! I can start training at any time.",
+      "Wanna light a bonfire? Not only will it warm us up, but it'll also ward away evil spirits!",
+      "Be careful not to get heat stroke! Let me know if you're feeling hot—I can fan you with these feathers!",
+      "I really want to give everyone energy and a big smile... So let's make it happen!",
+      "I'm going to hang out with my classmates after school today! It's like I'm waiting for a festival to start! Let's go! Let's gooo!",
+      "Heave-ho! Heave-ho! Heave-ho! What am I doing? Practicing for when Inari and I carry the mikoshi shrine together!",
+      "Phew, I'm so sweaty! Tonight, I'm gonna cannonball into the public bath! Ahh, doesn't that sound good? ♪",
+      "Everyone really shines out on the track... I hope someday I can do the same!",
+      "I'm happy about making it on magazines and having fans crowd around me in the morning... But what about my time with Dia?!"
+    ]
   },
   "Manhattan Cafe": {
     "done": "Done with work? I've finished my training... Mind if my friend and I come pick you up?",
-    "lines": []
+    "lines": [
+      "Your kind words lifted a weight off my heart... in a way that no one else has...",
+      "You seem to attract the unseeable... If you notice anything unusual, please come straight to me.",
+      "Good morning. Have you already had some coffee... to get your day started?",
+      "...Hello. It's rather... bright out. I'd rather have windy weather than all this sun...",
+      "You want to know more about Tachyon? ...She's a menace. There's nothing more to say.",
+      "I brewed this coffee with special beans, just for today... It has a beautiful sheen, dark as onyx... If you'd like, would you have a cup with me?",
+      "I can't... muster as much power in broad daylight... I prefer to train... when it's darker..."
+    ]
   },
   "Maruzensky": {
     "done": "All done with training! I really got into the groove today. ♪ Why don't you swing by and watch this pretty young thang run a few laps?",
-    "lines": []
+    "lines": [
+      "Flying by at high speeds makes you feel so refreshed! How about it? You free tonight?",
+      "Great work today! You eat lunch yet? How about we grab some Italian food? ♪",
+      "Hiya, Trainer! All set to go? I'm always ready to get this party started!",
+      "It's fun running at breakneck speeds on a track covered in fall leaves! The way they whirl up is just so pretty!",
+      "Let's start off the day with a bang! Life is a highway—so let's hit the road!",
+      "Oh? You wanna train?",
+      "Should I go to the pool or the ocean? Ah, maybe I'll just go to both?",
+      "Blue skies, white clouds! Next stop—to Bubblyland we go!",
+      "Don't I look like a real hotshot with this cardigan? I can make you look totes trendy too! ♪",
+      "Good morning, Trainer! I hope you're ready, because today we're going full throttle! ♪",
+      "Hi there! Ready to burn rubber in some afternoon training? ♪",
+      "I feel like plowing right through those fall leaves with my car! I'm getting giddy just thinking about it!",
+      "Morning! Ooh, you look tired. How about we grab a cup of coffee?",
+      "The wind sounds so clear when I run in the silence of the night. It makes me feel even faster than normal!",
+      "When I hit the turf, I need to show everyone just what this \"Hot Rod\" is all about!",
+      "You really racked up the miles today. I've gotta work twice as hard to keep up! ♪"
+    ]
   },
   "Matikanefukukitaru": {
     "done": "I tackled solo training with everything I had! That's what my fortune today told me to do!",
-    "lines": []
+    "lines": [
+      "I feel refreshed after getting rid of so much baggage! Let's make a fresh start and go grab some good fortune!",
+      "My heart feels clear and refreshed! Could it be because I polished my crystal ball first thing this morning?",
+      "Fancy having lunch with me? I'll also tell you today's lucky food!",
+      "My fortune said staying warm would bring luck, so let's get cozy under the kotatsu! I-it's true, you know! I'm not lying!",
+      "Trainer, your fortune today is... sunny but partly cloudy! With some sudden downpours of great luck!",
+      "Mwahaha, I'm making good progress on my homework! ♪ I have a reliable ally in my lucky pencil!",
+      "You should start every day with a positive invocation! Great fortune! Super fortune! Abundant fortune!",
+      "I tried making fortune cookies! Let's have them for a snack!",
+      "Both my divinations and intuition have told me that you are the One, Trainer!",
+      "Good morning and good fortune! You get a free divination today!",
+      "Let's head to the shrine right after lunch. I want to raise my training ability for today!",
+      "Please polish my skills just like you'd polish a crystal ball!",
+      "Ugh, my stomach is rumbling... Is this a divine message telling me to eat an extra-large carrot hamburger steak?!",
+      "Fall is the turning point when yin replaces yang! It might be a good idea to equip a new set of charms!"
+    ]
   },
   "Matikanetannhauser": {
     "done": "And that's solo training done with a hop, a skip, and a mun! Ready to see all the progress I made?",
-    "lines": []
+    "lines": [
+      "Rather than thinking about what tomorrow will bring, I think it's best to consider what the next minute might bring too! Mun!",
+      "Let me know whenever you're tired. I'll come hit you with my special boosting boisterous blast!",
+      "Good mornin' to ya! Let's do a bang-up job out there today! Mun!",
+      "Wish we had an extra hour during lunch break. That way we could make sure to get in a nap!",
+      "I know I heard the sweet potato truck just now! Urgh, think I could make it if I ran?",
+      "If I'm gonna get strong, I need to work hard!",
+      "What do you think I had for breakfast today? Here's a hint. It was something all sticky-sticky and gooey-gooey!",
+      "Finish my homework, review my notes, then prepare everything for the next day... Am I forgetting anything?",
+      "I was walking around the shopping district with Nature the other day and people just kept calling out to us. Someone's a little Miss Popular!",
+      "Learn the basics of Tannysthenics! Raise your arms! Tantantan-tan! Stretch those legs! Hahahau-hau! ♪"
+    ]
   },
   "Mayano Top Gun": {
     "done": "Done with training! ☆ I'm all grown-up now. ♪ Hurry up and come see, Trainer!",
