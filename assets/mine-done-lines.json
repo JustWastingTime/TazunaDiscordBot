@@ -432,12 +432,25 @@
     "lines": [
       "All said an' done, ya dragged me into one heck of a racin' scene. Seriously, you know how to win people over!",
       "I'll never run off course when a partner like you's always got my back! Hehe, you're solid as a concrete road!",
-      "Sup, Boss! Hehehe, I ain't worth my Edo salt if I don't get up bright 'n' early!"
+      "Sup, Boss! Hehehe, I ain't worth my Edo salt if I don't get up bright 'n' early!",
+      "Lunchtime already? Better eat up so we can keep hittin' that track!",
+      "My whole body's itchin' to hit the track when I wear this. Think I needa go out for a run!",
+      "Finally startin' to get warm out. You up for doin' a little clam digging?",
+      "Trainin' again, huh? That's some nice spirit!",
+      "Ya sure get a lot done as an early riser. I swept the courtyard and visited the Three Goddesses, but the day's just gettin' started!",
+      "I was walkin' 'round last night, and a buncha folks kept bowin' to me when we crossed paths... Did they really think a god was out for an evenin' stroll?",
+      "Thanks to you, there's no shortage of tough racers to rumble with. Hehe, gotta give ya respect for that!",
+      "Yeah, yeah! The festival's on now! Time for this stylin' Edo girl to show 'em how it's done!",
+      "Pretty dark out now. Maybe I'll go on night fire patrol like we do in my neighborhood!",
+      "Mornin', Boss! Hehe, seein' the sunrise reminds me... the sun seemed extra shiny while we were preppin' for the Heartfire Ceremony."
     ]
   },
   "Ines Fujin": {
     "done": "And that's training done and dusted! C'mon over if you're free—I've got an extra Toughness Bar!",
-    "lines": []
+    "lines": [
+      "My family really encourages me, and with you watching out for me too... Haha, I'm happy as can be!",
+      "Even if you're not perfect, maybe even a little clumsy... None of that matters. When you get serious, you're really cool! That's all!"
+    ]
   },
   "Kawakami Princess": {
     "done": "Princess training, finished! Give me another workout, and I'll knock it out with a one ☆ two punch! ♪",
