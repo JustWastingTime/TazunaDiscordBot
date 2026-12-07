@@ -483,15 +483,55 @@
   },
   "King Halo": {
     "done": "A first-rate training session for a first-rate runner! Hurry back and I'll allow you to shower me with praise!",
-    "lines": []
+    "lines": [
+      "Come now, it's time to rise and shine. One should always appear dignified. We'll shoulder the burden of being first-rate together.",
+      "When I was young, Mother told me that green was my color. True, but every color is my color!",
+      "Good day, Trainer. What's on the schedule for today?",
+      "Even if I'm busy, I make sure to eat a proper breakfast. That's one of the conditions of being first-rate. You should keep that in mind.",
+      "Working hard for the entire day is rough, but that's the difference between first- and second-rate. As long as you can do that, you've earned a passing grade.",
+      "Oh that Urara. She was half-asleep and crawled into my bed again! I could hardly sleep!",
+      "Wheeze! Pant! One sec... let me... catch my breath... Kawakami... broke the broom... Had to talk to... the general affairs person... Ah, it's too early for all this!",
+      "My classes are mostly finished, so our time together starts now. Let's knuckle down and train like we mean it.",
+      "Sigh... You don't have to tell me. You're here to fan the king, aren't you? Well, go ahead.",
+      "You're up working late. Do you need a hand? There's a first-rate supporter standing right in front of you, you know?",
+      "Hohohoho! Ohohoho! Oh, ho, ho, ho! Now, which one is the correct laugh? You know, don't you?",
+      "Good morning. And what a fantastic morning it must be for you. There's no better way to start your day than seeing me.",
+      "Now then, it's time for training. I will give you the honor of diligently performing your duties as my trainer!",
+      "Let me know if you see Sky. Today's the day I finally get her to run with me!",
+      "Oh, do you want to start training?",
+      "You're training a first-rate runner. Please try to conduct yourself in a suitable manner before the fans. That goes for the Fan Fest, too."
+    ]
   },
   "Kitasan Black": {
     "done": "I'm all done with training! I really want you to see my progress, so can I come get you?",
-    "lines": []
+    "lines": [
+      "As long as this fire burns in my heart, I'll train and train, and then train some more, until I can pay back all the support others have given me!",
+      "We should try getting out for a change of pace more often! Last time we went to the mountains, so next time, maybe... Hehe, I'm getting excited just thinking of the possibilities!",
+      "Good morning! Hehe, pretty good, right? People always tell me my greetings are full of energy.",
+      "Did you see that last race? What a run... I'm nowhere near Teio's level now, but someday, I wanna run like that!",
+      "Um, have you seen Golshi around here? We're playing hide-and-seek, and if I win, she'll do some partner running with me!",
+      "I got all the equipment ready! I can start training at any time.",
+      "Wanna light a bonfire? Not only will it warm us up, but it'll also ward away evil spirits!",
+      "Be careful not to get heat stroke! Let me know if you're feeling hot—I can fan you with these feathers!",
+      "I really want to give everyone energy and a big smile... So let's make it happen!",
+      "I'm going to hang out with my classmates after school today! It's like I'm waiting for a festival to start! Let's go! Let's gooo!",
+      "Heave-ho! Heave-ho! Heave-ho! What am I doing? Practicing for when Inari and I carry the mikoshi shrine together!",
+      "Phew, I'm so sweaty! Tonight, I'm gonna cannonball into the public bath! Ahh, doesn't that sound good? ♪",
+      "Everyone really shines out on the track... I hope someday I can do the same!",
+      "I'm happy about making it on magazines and having fans crowd around me in the morning... But what about my time with Dia?!"
+    ]
   },
   "Manhattan Cafe": {
     "done": "Done with work? I've finished my training... Mind if my friend and I come pick you up?",
-    "lines": []
+    "lines": [
+      "Your kind words lifted a weight off my heart... in a way that no one else has...",
+      "You seem to attract the unseeable... If you notice anything unusual, please come straight to me.",
+      "Good morning. Have you already had some coffee... to get your day started?",
+      "...Hello. It's rather... bright out. I'd rather have windy weather than all this sun...",
+      "You want to know more about Tachyon? ...She's a menace. There's nothing more to say.",
+      "I brewed this coffee with special beans, just for today... It has a beautiful sheen, dark as onyx... If you'd like, would you have a cup with me?",
+      "I can't... muster as much power in broad daylight... I prefer to train... when it's darker..."
+    ]
   },
   "Maruzensky": {
     "done": "All done with training! I really got into the groove today. ♪ Why don't you swing by and watch this pretty young thang run a few laps?",
