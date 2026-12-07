@@ -429,7 +429,11 @@
   },
   "Inari One": {
     "done": "Training's done! So, wazzup? Whatcha been doin' this whole time? Come tell me all about it!",
-    "lines": []
+    "lines": [
+      "All said an' done, ya dragged me into one heck of a racin' scene. Seriously, you know how to win people over!",
+      "I'll never run off course when a partner like you's always got my back! Hehe, you're solid as a concrete road!",
+      "Sup, Boss! Hehehe, I ain't worth my Edo salt if I don't get up bright 'n' early!"
+    ]
   },
   "Ines Fujin": {
     "done": "And that's training done and dusted! C'mon over if you're free—I've got an extra Toughness Bar!",
