@@ -449,12 +449,37 @@
     "done": "And that's training done and dusted! C'mon over if you're free—I've got an extra Toughness Bar!",
     "lines": [
       "My family really encourages me, and with you watching out for me too... Haha, I'm happy as can be!",
-      "Even if you're not perfect, maybe even a little clumsy... None of that matters. When you get serious, you're really cool! That's all!"
+      "Even if you're not perfect, maybe even a little clumsy... None of that matters. When you get serious, you're really cool! That's all!",
+      "Mornin', mornin'! ♪ I hope you ate a big breakfast. You're gonna need the energy today!",
+      "I just had a big lunch, so I'm full of energy! I'm gonna go do some dashes to help digest all this food! ♪",
+      "Geez, that was close! My job had me delivering an order way out in the mountains. I was so nervous about making it back before curfew!",
+      "Ahh, training together with Ryan is the best! Totally brings out my competitive side!",
+      "If I wanna do tons of concerts, I've gotta run a ton so I can win a ton! Wooo! I'm fired up now!",
+      "I'm gonna keep running so much! They don't call me Tracen's first gale of spring for nothing! Just kidding. ♪",
+      "We're training? I can work up a nice sweat, then!",
+      "Mmm! Nothing beats the sunrise after finishing an early-morning job! Ah, you're just heading to work now, right? Good luck!",
+      "The sun's gone down, silly. S-scary, isn't it? I swear time goes faster when you're busy.",
+      "Would you like some hot chocolate? My mom taught me how to make it, and I can make it in a flash! Would definitely recommend a cup. ♪",
+      "Burning the midnight oil, huh? Well, I left a sandwich on your desk for you. Have it as a midnight snack. ♪",
+      "Hello-lo! Want a cup of coffee to wake you up? I can get you one in no time flat!",
+      "Okay, I'm gonna go for a run! Starting the day off with a nice run really puts me in a good mood!",
+      "You've always got my back, and I've always got yours! We make a pretty good team, huh?"
     ]
   },
   "Kawakami Princess": {
     "done": "Princess training, finished! Give me another workout, and I'll knock it out with a one ☆ two punch! ♪",
-    "lines": []
+    "lines": [
+      "A fine day to you! ♪ Hee, I got that greeting from King herself! Ooohohoho!",
+      "A princess and her legendary trainer... I can feel it—we've been getting closer and closer recently!",
+      "Good morning! What a lovely day to... knock the snot outta anything in my way!",
+      "No matter how late it gets, I won't become tired! It's all for my dear prince—you deserve to see me at my best around the clock! ♪",
+      "Well then, now that I've knocked back my afternoon tea, I have the energy to get back to it!",
+      "You're still working hard so late at night. You really are a trainer fit for a princess!",
+      "I feel like I could fire off a princess beam! Maybe I'll go outside and practice my shot. ♪",
+      "Is it time for my princess training? No one can do it better than me!",
+      "Sun, sun, suuun! ♪ I won't lose, you know? A princess's heart can shine even brighter than you!",
+      "The power of our bond will pull us through any fight—we're invincible! Right, my trainer prince?"
+    ]
   },
   "King Halo": {
     "done": "A first-rate training session for a first-rate runner! Hurry back and I'll allow you to shower me with praise!",
