@@ -5277,7 +5277,7 @@
             }
         ],
         "epithet": {
-            "name": "Wall-Surmounting Genius",
+            "name": "Barrier-Breaking Genius",
             "condition": "Win the Satsuki Sho, Tokyo Yushun (Japanese Derby), and Kikuka Sho\nWin the Tenno Sho (Spring), Takarazuka Kinen (Year 3), Tenno Sho (Autumn Year 3) and Arima Kinen (Year 3)\nReach 1200 or more Wit"
         }
     },
@@ -6079,7 +6079,7 @@
             }
         ],
         "epithet": {
-            "name": "Selfish Magical Girl",
+            "name": "Pouty Witch",
             "condition": "Win the Tulip Sho and Shuka Sho as a End Closer\nWin the Takarazuka Kinen (Year 3), Queen Elizabeth II Cup (Year 3) and Arima Kinen (Year 3) as a Late Surger or End Closer"
         }
     },
@@ -9385,7 +9385,7 @@
             }
         ],
         "epithet": {
-            "name": "Bringer of Victory",
+            "name": "Talisman of Victory",
             "condition": "Win 11 or more dirt G1s\nHave a Mood level of Great in all races\nComplete the Career"
         }
     },
@@ -9547,7 +9547,7 @@
         "secrets": [
         ],
         "epithet": {
-            "name": "Veteran of Indomitable Perseverance",
+            "name": "Stalwart Silver",
             "condition": "Win the Tokyo Daishoten (Year 2), Kashiwa Kinen, Teio Sho and JBC Classic (Year 3)\nReach 1200 or more Guts"
         }
     },
@@ -9623,6 +9623,10 @@
                 "conditions": "Win the Zen-Nippon Junior Yushun, M.C. Nambu Hai,  February Stakes and Kashiwa Kinen",
                 "rewards": "Speed +20, Power +20, Skill points +30, Top Pick hint +2"
             }
-        ]
+        ],
+        "epithet": {
+            "name": "Bitey Menace",
+            "condition": "Win the February Stakes\nWin at least 2 races after becoming Rushed\nReach 1200 or more Power"
+        }
     }
 ]
