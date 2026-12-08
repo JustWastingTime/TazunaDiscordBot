@@ -1,6 +1,7 @@
 import { createQuizAudioFile } from './quizAudio.js';
 import { createSilhouetteFile } from './quizImage.js';
 import { resolveMcqAnswers } from './quizLists.js';
+import { createPedigreeFile, pedigreeText } from './quizPedigree.js';
 
 export const DEFAULT_ROUND_SECONDS = 10;
 export const AUDIO_ROUND_BONUS_SECONDS = 5;
@@ -418,7 +419,7 @@ export function isAudioQuestion(question) {
 }
 
 export function isImageQuestion(question) {
-  return Boolean(question?.imageUrl);
+  return Boolean(question?.imageUrl || question?.pedigree);
 }
 
 export function getRoundSeconds(quizState, question) {
@@ -719,7 +720,24 @@ export async function buildQuestionMediaFiles(question, quiz) {
     embedImageFallback: null,
     audioNote: null,
     audioUrl: null,
+    pedigreeText: null,
   };
+
+  if (question.pedigree) {
+    // Drawn as a family tree with the uma hidden; as plain text when pictures are off or drawing fails.
+    if (quiz?.allowPicture === false) {
+      media.pedigreeText = pedigreeText(question.pedigree);
+    } else {
+      try {
+        const tree = await createPedigreeFile(question.pedigree, question.portraits);
+        files.push(tree);
+        media.embedImage = { url: `attachment://${tree.filename}` };
+      } catch (err) {
+        console.error('Failed to draw quiz pedigree, sending it as text:', err.message);
+        media.pedigreeText = pedigreeText(question.pedigree);
+      }
+    }
+  }
 
   if (question.audioUrl) {
     const clipSeconds = getRoundSeconds(quiz, question);
@@ -753,6 +771,9 @@ export async function buildQuestionMediaFiles(question, quiz) {
 
 export function assembleQuestionPayload(question, quiz, media) {
   const embed = buildQuestionEmbed(question, quiz);
+  if (media.pedigreeText) {
+    embed.description = `**${question.prompt}**\n\n${media.pedigreeText}\n\nEnds <t:${Math.floor(quiz.round.endsAt / 1000)}:R>`;
+  }
   if (media.audioNote === 'clip' && !question.imageUrl) {
     embed.description = `${embed.description}\n\n🔊 Listen to the attached audio clip.`;
   } else if (media.audioNote === 'link' && media.audioUrl) {

@@ -10,6 +10,7 @@ import { jsonError } from './dashboardAuth.js';
 import { commitFiles, fastForwardLocalCheckout, getBlob, getFileAtHead } from './githubCommit.js';
 import cache from './githubCache.js';
 import { reloadQuizLists } from './quizLists.js';
+import { parsePedigree } from './quizPedigree.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -214,6 +215,10 @@ function cleanQuestion(raw, index) {
     if (!template) throw httpError(400, `${where} needs a prompt.`);
     if (!raw.entries.length) throw httpError(400, `${where} has no entries.`);
     out.entries = raw.entries.map((entry, j) => cleanEntry(entry, `${where}, entry ${j + 1}`));
+    if (raw.pedigree === true) {
+      const bad = out.entries.findIndex((entry) => Array.isArray(entry) && Array.isArray(entry[1]) && !parsePedigree(entry[0]));
+      if (bad >= 0) throw httpError(400, `${where}, entry ${bad + 1}: write the pedigree as "Sire (his sire x his dam) | Dam (her sire x her dam)".`);
+    }
     const usesSlot = template.includes('{0}') || template.includes('{name}');
     if (usesSlot) {
       const blank = out.entries.findIndex((entry) => Array.isArray(entry) && Array.isArray(entry[1]) && !String(entry[0]).trim());
