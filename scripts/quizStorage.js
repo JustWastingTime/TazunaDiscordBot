@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 import { DATA_DIR } from './dataDir.js';
+import { parsePedigree, pedigreeNames } from './quizPedigree.js';
 const QUIZ_DIR = path.resolve(__dirname, '..', 'assets', 'quiz');
 const QUIZ_STATE_PATH = path.join(DATA_DIR, 'quiz-state.json');
 const QUIZ_GUILD_PATH = path.join(DATA_DIR, 'quiz-guilds.json');
@@ -308,6 +309,8 @@ function buildQuestionFromEntry(normalized, index, options) {
     defaultType,
     defaultDifficulty,
     defaultSilhouette,
+    pedigree,
+    portraits,
   } = options;
   const subject = normalized.subject != null ? String(normalized.subject).trim() : '';
   const prompt = normalized.prompt
@@ -324,6 +327,13 @@ function buildQuestionFromEntry(normalized, index, options) {
   if (normalized.audioUrl) question.audioUrl = normalized.audioUrl;
   if (normalized.imageUrl) question.imageUrl = normalized.imageUrl;
   if (normalized.silhouette || defaultSilhouette) question.silhouette = true;
+  if (pedigree) {
+    // The subject holds the family tree; the prompt never shows it.
+    question.pedigree = parsePedigree(subject);
+    const names = new Set(pedigreeNames(question.pedigree));
+    const own = Object.entries(portraits || {}).filter(([name]) => names.has(name));
+    if (own.length) question.portraits = Object.fromEntries(own);
+  }
   return question;
 }
 
@@ -331,6 +341,8 @@ function expandEntryList(entries, options) {
   return entries
     .map((entry, index) => ({ normalized: normalizeCategoryEntry(entry), index }))
     .filter(({ normalized }) => isValidTemplateEntry(normalized, options.template))
+    // A pedigree entry whose subject can't be read would show an empty tree: skip it.
+    .filter(({ normalized }) => !options.pedigree || parsePedigree(normalized.subject))
     .map(({ normalized, index }) => buildQuestionFromEntry(normalized, index, options));
 }
 
@@ -346,6 +358,8 @@ function expandTemplateGroup(group, categoryId, groupIndex, categoryDefaults) {
     defaultType: group.type || categoryDefaults.type,
     defaultDifficulty: group.difficulty || categoryDefaults.difficulty,
     defaultSilhouette: group.silhouette === true,
+    pedigree: group.pedigree === true,
+    portraits: group.portraits && typeof group.portraits === 'object' ? group.portraits : null,
   });
 }
 
