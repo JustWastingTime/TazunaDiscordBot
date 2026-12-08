@@ -56,5 +56,12 @@
     "lines": [
       "New quiz question: guess the hidden uma from her parents and grandparents."
     ]
+  },
+  {
+    "id": "2026-12-08-past-names",
+    "date": "2026-12-08",
+    "lines": [
+      "The staff dashboard now remembers old in-game names. Click a trainer to see what they used to be called."
+    ]
   }
 ]

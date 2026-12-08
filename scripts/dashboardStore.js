@@ -429,6 +429,38 @@ function jstDate(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(now);
 }
 
+const MAX_PAST_NAMES = 20;
+
+function realName(value) {
+  const name = String(value || '').trim();
+  return name && name !== 'Unknown' ? name : '';
+}
+
+/**
+ * The name fields for a directory row seen today as `ign`. When the trainer had a different name
+ * before, the old one moves to `pastNames` (newest first) with the days it was seen.
+ */
+export function withNameHistory(existing, ign, today) {
+  const row = existing || {};
+  const next = realName(ign);
+  const previous = realName(row.ign);
+  const pastNames = Array.isArray(row.pastNames) ? row.pastNames : [];
+  if (!next) return { ign: previous || 'Unknown', nameSince: row.nameSince || row.firstSeenOn || today, pastNames };
+  if (!previous || previous === next) {
+    return { ign: next, nameSince: row.nameSince || row.firstSeenOn || today, pastNames };
+  }
+  // Back to the name before within the same day: one uma.moe source lagged the other, so undo it.
+  if (row.nameSince === today && pastNames[0]?.ign === next) {
+    return { ign: next, nameSince: pastNames[0].from || row.firstSeenOn || today, pastNames: pastNames.slice(1) };
+  }
+  const past = {
+    ign: previous,
+    from: row.nameSince || row.firstSeenOn || null,
+    until: row.lastSeenOn || today,
+  };
+  return { ign: next, nameSince: today, pastNames: [past, ...pastNames].slice(0, MAX_PAST_NAMES) };
+}
+
 export function recordManagedRoster(guildId, circleId, members) {
   return withLock(() => {
     const store = loadStore();
@@ -447,7 +479,7 @@ export function recordManagedRoster(guildId, circleId, members) {
       const existing = store.directory[g][member.umaId] || {};
       store.directory[g][member.umaId] = {
         umaId: member.umaId,
-        ign: member.ign,
+        ...withNameHistory(existing, member.ign, today),
         currentCircleId: club,
         lastCircleId: club,
         firstSeenOn: existing.firstSeenOn || today,
@@ -460,6 +492,26 @@ export function recordManagedRoster(guildId, circleId, members) {
       }
     }
     saveStore(store);
+  });
+}
+
+/**
+ * Updates a former member's name from their uma.moe profile (no roster load refreshes it).
+ * Returns the row's past names. Current members and unknown trainers are left alone.
+ */
+export function recordTrainerName(guildId, umaId, ign) {
+  return withLock(() => {
+    const store = loadStore();
+    const row = store.directory[String(guildId)]?.[String(umaId)];
+    if (!row) return [];
+    // Current members are renamed by roster loads only, so two uma.moe sources never take turns.
+    if (row.currentCircleId) return Array.isArray(row.pastNames) ? row.pastNames : [];
+    const named = withNameHistory(row, ign, jstDate());
+    if (named.ign !== row.ign || named.nameSince !== row.nameSince) {
+      store.directory[String(guildId)][String(umaId)] = { ...row, ...named };
+      saveStore(store);
+    }
+    return named.pastNames;
   });
 }
 
