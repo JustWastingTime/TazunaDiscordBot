@@ -49,5 +49,12 @@
     "lines": [
       "/epithet now has every epithet on Global, including all the uma-specific ones, plus the Grand Live and Grandmasters ones."
     ]
+  },
+  {
+    "id": "2026-12-08-past-names",
+    "date": "2026-12-08",
+    "lines": [
+      "The staff dashboard now remembers old in-game names. Click a trainer to see what they used to be called."
+    ]
   }
 ]

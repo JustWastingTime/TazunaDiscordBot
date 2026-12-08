@@ -1,7 +1,7 @@
 import { fetchUmaJson, getUserProfileUrl } from './clubService.js';
 import { getGuildClubs } from './clubDatabase.js';
 import { getEffectiveJstPeriod } from './dashboardPerformance.js';
-import { getTenureCache, listMemberDirectory, saveTenureCache, saveTenureCacheMany } from './dashboardStore.js';
+import { getTenureCache, listMemberDirectory, recordTrainerName, saveTenureCache, saveTenureCacheMany } from './dashboardStore.js';
 import { buildTrainerBadges, medalsInClubs, tenureBadges, warmClubMonths } from './clubMedals.js';
 
 function monthIndex(year, month) {
@@ -187,6 +187,8 @@ export async function buildMemberProfile(guildId, umaId) {
   }));
   const summary = await tenureForTrainer(id, registered, 'high');
   await saveTenureCache(guildId, id, summary);
+  // uma.moe's profile has the newest name; a former member's directory row would keep the old one.
+  if (summary.ign) await recordTrainerName(guildId, id, summary.ign);
   const directory = listMemberDirectory(guildId).find((row) => row.umaId === id);
   const current = registered.find((club) => club.id === summary.currentCircleId) || null;
   const lastStint = summary.stints[summary.stints.length - 1] || null;
@@ -209,6 +211,7 @@ export async function buildMemberProfile(guildId, umaId) {
     historyIncomplete: summary.historyIncomplete,
     historyNote: summary.historyNote,
     stints: summary.stints,
+    pastNames: Array.isArray(directory?.pastNames) ? directory.pastNames : [],
     umaMoeUrl: `https://uma.moe/profile/${id}`,
     badges,
   };
