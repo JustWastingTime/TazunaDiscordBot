@@ -187,7 +187,7 @@ export async function buildMemberProfile(guildId, umaId) {
   }));
   const summary = await tenureForTrainer(id, registered, 'high');
   await saveTenureCache(guildId, id, summary);
-  // uma.moe's profile has the newest name; a former member's directory row would keep the old one.
+  // A former member's row keeps the name they left with; their uma.moe profile has the newest one.
   if (summary.ign) await recordTrainerName(guildId, id, summary.ign);
   const directory = listMemberDirectory(guildId).find((row) => row.umaId === id);
   const current = registered.find((club) => club.id === summary.currentCircleId) || null;

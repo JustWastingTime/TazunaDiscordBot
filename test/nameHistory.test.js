@@ -76,6 +76,13 @@ describe('member directory', () => {
     assert.equal(row.status, 'former');
   });
 
+  test('a current member is only renamed by roster loads, not from a profile', async () => {
+    await store.recordTrainerName(GUILD, '900001', 'Profile Name');
+    const row = store.listMemberDirectory(GUILD).find((r) => r.umaId === '900001');
+    assert.equal(row.ign, 'NewName');
+    assert.deepEqual(row.pastNames.map((p) => p.ign), ['OldName']);
+  });
+
   test('a trainer the directory never saw is not added from a profile', async () => {
     assert.deepEqual(await store.recordTrainerName(GUILD, '900099', 'Stranger'), []);
     assert.equal(store.listMemberDirectory(GUILD).some((r) => r.umaId === '900099'), false);

@@ -496,14 +496,16 @@ export function recordManagedRoster(guildId, circleId, members) {
 }
 
 /**
- * Updates a known trainer's name from their uma.moe profile (for former members, whose names
- * no roster load refreshes). Returns the row's past names. Unknown trainers are left alone.
+ * Updates a former member's name from their uma.moe profile (no roster load refreshes it).
+ * Returns the row's past names. Current members and unknown trainers are left alone.
  */
 export function recordTrainerName(guildId, umaId, ign) {
   return withLock(() => {
     const store = loadStore();
     const row = store.directory[String(guildId)]?.[String(umaId)];
     if (!row) return [];
+    // Current members are renamed by roster loads only, so two uma.moe sources never take turns.
+    if (row.currentCircleId) return Array.isArray(row.pastNames) ? row.pastNames : [];
     const named = withNameHistory(row, ign, jstDate());
     if (named.ign !== row.ign || named.nameSince !== row.nameSince) {
       store.directory[String(guildId)][String(umaId)] = { ...row, ...named };
