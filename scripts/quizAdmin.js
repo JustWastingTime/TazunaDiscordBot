@@ -11,6 +11,9 @@ import { commitFiles, fastForwardLocalCheckout, getBlob, getFileAtHead } from '.
 import cache from './githubCache.js';
 import { reloadQuizLists } from './quizLists.js';
 import { parsePedigree } from './quizPedigree.js';
+import {
+  MAX_UPLOAD_BYTES, copyRescueImages, findRescueImages, mediaBaseUrl, mediaUrl, saveQuizMedia, swapImageUrls,
+} from './quizMedia.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -673,6 +676,67 @@ function canChangeSubmission(access, question, discordId) {
 }
 
 // ---------------------------------------------------------------------------
+// Pictures hosted on Tazuna's own server (see quizMedia.js).
+
+let rescueJob = null;
+
+function rescueView(job) {
+  if (!job) return { state: 'idle' };
+  const { state, apply, startedAt, finishedAt, done, total, result, error, by } = job;
+  return { state, apply, startedAt, finishedAt, done, total, result, error, by };
+}
+
+async function readAllCategories() {
+  const out = {};
+  for (const id of await localCategoryIds()) {
+    const data = await readLocalJson(path.join(CATEGORIES_DIR, `${id}.json`), null);
+    if (data) out[id] = data;
+  }
+  return out;
+}
+
+/** Copy every ImgBB picture that still loads onto our server; with apply, point the quiz files at the copies. */
+async function runRescue(job, base, actor) {
+  const images = findRescueImages(await readAllCategories());
+  job.total = images.length;
+  const { saved, broken } = await copyRescueImages(images, { onProgress: (done) => { job.done = done; } });
+  const urlMap = new Map([...saved].map(([url, file]) => [url, mediaUrl(base, file)]));
+  const moved = [];
+  const failed = [];
+  if (job.apply && urlMap.size) {
+    const touched = [...new Set(images.filter((image) => saved.has(image.url)).flatMap((image) => image.uses.map((use) => use.categoryId)))];
+    for (const categoryId of touched) {
+      try {
+        await withRetry(async () => {
+          const head = await headOrNull(categoryRepoPath(categoryId));
+          if (!head) throw httpError(404, `${categoryId} is missing on GitHub.`);
+          const { data, changed } = swapImageUrls(JSON.parse(head.content), urlMap);
+          if (!changed) return;
+          await publishCategory({
+            categoryId,
+            data,
+            baseBlobSha: head.blobSha,
+            message: `quiz: move ${changed} ${categoryId} picture${changed === 1 ? '' : 's'} from ImgBB to Tazuna's server`,
+            actor,
+            summary: `${changed} picture${changed === 1 ? '' : 's'} moved to Tazuna's server`,
+          });
+          moved.push({ categoryId, changed });
+        });
+      } catch (error) {
+        failed.push({ categoryId, error: error?.message || String(error) });
+      }
+    }
+  }
+  return {
+    found: images.length,
+    working: images.filter((image) => saved.has(image.url)).map((image) => ({ url: image.url, newUrl: urlMap.get(image.url), uses: image.uses })),
+    broken,
+    moved,
+    failed,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Routes.
 
 async function needAccess(req) {
@@ -1053,7 +1117,54 @@ export function mountQuizAdmin(parent) {
     res.json({ editors });
   }));
 
+  // Upload one picture (raw bytes, Content-Type image/*). Returns the link to paste into an entry.
+  router.post('/media', express.raw({ type: 'image/*', limit: MAX_UPLOAD_BYTES }), wrap(async (req, res) => {
+    await needAccess(req);
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw httpError(400, 'Send the picture as the request body with an image Content-Type.');
+    const saved = await saveQuizMedia(req.body, String(req.query.name || 'quiz'));
+    await recordAdminAudit({
+      at: new Date().toISOString(),
+      actor: req.adminUser.discordId,
+      username: req.adminUser.username || null,
+      file: `data/quiz-media/${saved.file}`,
+      summary: `quiz picture uploaded (${Math.round(saved.bytes / 1024)} KB)`,
+      commitSha: '',
+    });
+    res.status(201).json({ url: mediaUrl(mediaBaseUrl(req), saved.file), file: saved.file, bytes: saved.bytes });
+  }));
+
+  router.get('/media/rescue', wrap(async (req, res) => {
+    await needOwner(req);
+    res.json(rescueView(rescueJob));
+  }));
+
+  // Start copying ImgBB pictures to our server. { apply: false } only checks which still load.
+  router.post('/media/rescue', wrap(async (req, res) => {
+    await needOwner(req);
+    if (rescueJob?.state === 'running') return res.status(202).json(rescueView(rescueJob));
+    const job = {
+      state: 'running',
+      apply: req.body?.apply === true,
+      startedAt: new Date().toISOString(),
+      finishedAt: null,
+      done: 0,
+      total: 0,
+      result: null,
+      error: null,
+      by: req.adminUser.username || req.adminUser.discordId,
+    };
+    rescueJob = job;
+    const base = mediaBaseUrl(req);
+    const actor = req.adminUser;
+    job.promise = runRescue(job, base, actor).then(
+      (result) => { job.result = result; job.state = 'done'; },
+      (error) => { job.error = error?.message || String(error); job.state = 'failed'; },
+    ).finally(() => { job.finishedAt = new Date().toISOString(); });
+    res.status(202).json(rescueView(job));
+  }));
+
   router.use((error, _req, res, _next) => {
+    if (error?.type === 'entity.too.large') error = httpError(413, `That picture is over ${MAX_UPLOAD_BYTES / 1024 / 1024} MB. Shrink it (ezgif.com/optimize works) and try again.`);
     jsonError(res, error);
   });
 

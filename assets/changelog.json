@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-08-quiz-pictures",
+    "date": "2026-12-08",
+    "lines": [
+      "Fixed quiz pictures that stopped loading: winning pose gifs now live on Tazuna's own server instead of a free image host."
+    ]
+  },
+  {
     "id": "2026-12-06-birthdays",
     "date": "2026-12-06",
     "lines": [
