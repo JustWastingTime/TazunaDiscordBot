@@ -162,6 +162,7 @@ import { resumeMineAlarmsOnBoot } from './mineAlarmService.js';
 
 import path from 'path';
 import { DATA_DIR } from './dataDir.js';
+import { MEDIA_DIR as QUIZ_MEDIA_DIR, MEDIA_ROUTE as QUIZ_MEDIA_ROUTE } from './quizMedia.js';
 import { fileURLToPath } from "url";
 
 // ESM-friendly __dirname
@@ -836,6 +837,8 @@ const app = express();
 // Get port, or default to 3000
 const PORT = process.env.PORT || 3000;
 
+// Quiz pictures uploaded from the dashboard (data/quiz-media, not in git). Names carry a hash of the bytes, so cache them for good.
+app.use(QUIZ_MEDIA_ROUTE, express.static(QUIZ_MEDIA_DIR, { maxAge: '365d', immutable: true, index: false }));
 // Serve static assets (including guide images)
 app.use('/assets', express.static(path.join(__dirname, '../assets')));
 mountDashboard(app);

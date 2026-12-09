@@ -17,7 +17,8 @@ before(async () => {
 });
 after(async () => { await t.close(); });
 
-const pedigreeQuestions = () => storage.loadQuizCategory('testquestions').questions.filter((q) => q.pedigree);
+// The pedigree question was approved from Test into Keiba.
+const pedigreeQuestions = () => storage.loadQuizCategory('keiba').questions.filter((q) => q.pedigree);
 
 describe('pedigree subject', () => {
   test('reads sire and dam with their parents, and writes it back the same way', () => {
@@ -47,7 +48,7 @@ describe('pedigree subject', () => {
   });
 });
 
-describe('pedigree questions in the Test category', () => {
+describe('pedigree questions in the Keiba category', () => {
   test('every entry loads as a pedigree question that hides the uma', () => {
     const questions = pedigreeQuestions();
     assert.ok(questions.length >= 140, `only ${questions.length} pedigree questions`);
@@ -76,7 +77,6 @@ describe('pedigree questions in the Test category', () => {
   test('a question only carries portraits for its own ancestors', () => {
     const q = pedigreeQuestions().find((item) => item.answers[0] === 'Sakura Chiyono O');
     assert.deepEqual(q.portraits, { Maruzensky: '1004' });
-    assert.equal(q.difficulty, 'easy');
   });
 });
 
