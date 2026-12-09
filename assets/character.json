@@ -4638,29 +4638,29 @@
         "rarity": "⭐⭐⭐",
         "stat_bonuses": [
             {
-            "speed": "14%",
-            "stamina": "",
-            "power": "",
-            "guts": "8%",
-            "wit": "8%"
+                "speed": "14%",
+                "stamina": "",
+                "power": "",
+                "guts": "8%",
+                "wit": "8%"
             }
         ],
         "aptitudes": [
             {
-            "Turf": "A",
-            "Dirt": "G"
+                "Turf": "A",
+                "Dirt": "G"
             },
             {
-            "Sprint": "G",
-            "Mile": "A",
-            "Medium": "A",
-            "Long": "C"
+                "Sprint": "G",
+                "Mile": "A",
+                "Medium": "A",
+                "Long": "C"
             },
             {
-            "Front": "A",
-            "Pace": "C",
-            "Late": "G",
-            "End": "G"
+                "Front": "A",
+                "Pace": "C",
+                "Late": "G",
+                "End": "G"
             }
         ],
         "unique": "Fresh☆Parlor",
@@ -4672,7 +4672,7 @@
         ],
         "potential": [
             "Front Runner Savvy",
-            "Concentraion",
+            "Concentration",
             "Speed Eater",
             "Crescent Gale"
         ],
@@ -4688,14 +4688,17 @@
             "Perfect ♪ Order Up!",
             "Slick Serving"
         ],
-        "aliases": ["ines fujin valentines", "melt your heart"],
+        "aliases": [
+            "ines fujin valentines",
+            "melt your heart"
+        ],
         "url": "https://gametora.com/umamusume/characters/103102-ines-fujin",
         "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1031_103102.png",
         "review": "",
         "secrets": [
             {
-            "conditions": "Get a win streak of G1 races as Front Runner",
-            "rewards": "7+ \nSpeed +15, Guts +15, Early Lead hint +2, Front Runner Straightaways hint +2 \n\n4+ \nSpeed +10, Guts +10\n\n1+ \nSpeed +10"
+                "conditions": "Get a win streak of G1 races as Front Runner",
+                "rewards": "7+ \nSpeed +15, Guts +15, Early Lead hint +2, Front Runner Straightaways hint +2 \n\n4+ \nSpeed +10, Guts +10\n\n1+ \nSpeed +10"
             }
         ],
         "epithet": {
