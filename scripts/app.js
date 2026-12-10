@@ -16,6 +16,7 @@ import {
   InteractionType,
   verifyKeyMiddleware,
 } from 'discord-interactions';
+import { buildLohEmbed, findLoh, lohAutocompleteChoices, lohNotFoundMessage } from './leagueOfHeroes.js';
 import { scheduleColors, truncate, buildSupporterEmbed, buildSupporterComponents, buildSupporterEventEmbed, buildSkillEmbed, buildSkillComponents, parseSkillNavCustomId, getColor, getCustomEmoji, parseEmojiForDropdown, buildEventEmbed, buildUmaEmbed, buildUmaComponents, buildRaceEmbed, buildCMEmbed, buildMapEmbed, capitalize, buildResourceEmbed, buildEpithetEmbed, buildEpithetListPayload, EPITHET_PAGINATION_ID_PREFIX, DiscordRequest } from './utils.js';
 import cache, { updateCache } from './githubCache.js';
 import { handleHelpCommand, handleHelpComponent, helpAutocompleteChoices, isHelpCommand, isHelpComponent } from './helpHandlers.js';
@@ -667,18 +668,20 @@ async function buildSkillEmbedWithMap(skill, supporterList, req, options = {}) {
   return result;
 }
 
-async function resolveCmMapImageUrl(cm, req) {
+// Course map PNG for a Champions Meet, or a League of Heroes with prefix 'loh'.
+async function resolveCmMapImageUrl(cm, req, { prefix = 'cm' } = {}) {
   const mapData = getCourseMapDataFromCm(cm, cache.maps);
   if (!mapData) return null;
 
   const cacheKey = buildSkillMapCacheKey({
     cmNumber: cm.number,
-    skillId: "cm-map",
+    mapContextKey: prefix === 'cm' ? undefined : `${prefix}:${cm.number}`,
+    skillId: `${prefix}-map`,
     mapData,
     markers: [],
     rendererVersion: MAP_RENDERER_CACHE_VERSION,
   });
-  const fileName = `cm${cm.number}-${cacheKey}.png`;
+  const fileName = `${prefix}${cm.number}-${cacheKey}.png`;
   const outputPath = resolveSkillMapOutputPath(PROJECT_ROOT, fileName);
   if (!fs.existsSync(outputPath)) {
     await ensureDirectory(path.dirname(outputPath));
@@ -892,6 +895,13 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       return res.send({
         type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
         data: { choices: helpAutocompleteChoices(focus.value) },
+      });
+    }
+
+    if (data.name === 'loh' && focus.optionName === 'number') {
+      return res.send({
+        type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
+        data: { choices: lohAutocompleteChoices(cache.leagueofheroes, focus.value) },
       });
     }
 
@@ -1471,6 +1481,30 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
             }
           ]
         }
+      });
+    }
+
+    // "loh" command: League of Heroes course map by number
+    if (name === 'loh') {
+      const query = data.options?.find((opt) => opt.name === 'number')?.value;
+      const loh = findLoh(cache.leagueofheroes, query);
+      if (!loh) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { content: lohNotFoundMessage(cache.leagueofheroes, query) },
+        });
+      }
+
+      let imageUrl = null;
+      try {
+        imageUrl = await resolveCmMapImageUrl(loh, req, { prefix: 'loh' });
+      } catch (err) {
+        console.error('[LoH] Map render failed:', err.message);
+      }
+      const statThreshold = resolveMapSource(loh, cache.maps)?.stat_treshold || '';
+      return res.send({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: buildLohEmbed(loh, { imageUrl, statThreshold }),
       });
     }
 

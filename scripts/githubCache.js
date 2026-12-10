@@ -17,6 +17,7 @@ const cache = {
   users: [],
   races: [],
   champsmeets: [],
+  leagueofheroes: [],
   maps: [],
   customraces: [],
   legendraces: [],
@@ -33,6 +34,7 @@ const urls = {
   characters: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/character.json',
   races: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/races.json',
   champsmeets: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/champsmeet.json',
+  leagueofheroes: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/leagueofheroes.json',
   maps: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/maps.json',
   customraces: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/customraces.json',
   legendraces: 'https://raw.githubusercontent.com/JustWastingTime/TazunaDiscordBot/heads/main/assets/legendrace.json',
@@ -49,6 +51,7 @@ const localFiles = {
   characters: 'character.json',
   races: 'races.json',
   champsmeets: 'champsmeet.json',
+  leagueofheroes: 'leagueofheroes.json',
   maps: 'maps.json',
   customraces: 'customraces.json',
   legendraces: 'legendrace.json',
@@ -58,6 +61,9 @@ const localFiles = {
   epithets: 'epithets.json',
   guides: 'guides.json',
 };
+
+// Files that may not exist yet (new data files before they reach main): treat as empty.
+const OPTIONAL_CACHE_KEYS = new Set(['customraces', 'guides', 'leagueofheroes']);
 
 // Function to fetch a JSON file
 async function readLocalJson(fileName) {
@@ -71,14 +77,14 @@ async function loadCacheEntry(key, useLocalAssets) {
     try {
       return await readLocalJson(localFiles[key]);
     } catch (err) {
-      if ((key === 'customraces' || key === 'guides') && err?.code === 'ENOENT') return [];
+      if (OPTIONAL_CACHE_KEYS.has(key) && err?.code === 'ENOENT') return [];
       throw err;
     }
   }
 
   const url = urls[key];
   const res = await fetch(url);
-  if ((key === 'customraces' || key === 'guides') && res.status === 404) return [];
+  if (OPTIONAL_CACHE_KEYS.has(key) && res.status === 404) return [];
   if (!res.ok) throw new Error(`[CacheUpdater] Failed to fetch ${url}: ${res.status}`);
   return await res.json();
 }

@@ -3698,6 +3698,7 @@
         ]
     },
     {   "name": "Kawasaki 2100m (counterclockwise) (dirt)",
+        "cid": "11303",
         "racetrack": "Kawasaki",
         "direction": "Counterclockwise",
         "terrain": "Dirt",
@@ -3892,6 +3893,7 @@
         ]
     },
     {   "name": "Morioka 1600m (counterclockwise) (dirt)",
+        "cid": "11502",
         "racetrack": "Morioka",
         "direction": "Counterclockwise",
         "terrain": "Dirt",

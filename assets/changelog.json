@@ -70,5 +70,12 @@
     "lines": [
       "The staff dashboard now remembers old in-game names. Click a trainer to see what they used to be called."
     ]
+  },
+  {
+    "id": "2026-12-10-loh",
+    "date": "2026-12-10",
+    "lines": [
+      "New /loh command: pick a League of Heroes by number to see its course map, conditions and the green skills that work there."
+    ]
   }
 ]

@@ -106,6 +106,13 @@ export const COMMAND_DOCS = {
       'Shows a Champions Meet\'s date, racetrack, distance, surface, conditions, similar G1 races and the course map when there is one. `name` takes the Champions Meet\'s name or its number.',
     examples: ['/cm name:Gemini Cup', '/cm name:14'],
   },
+  loh: {
+    audience: 'member',
+    category: 'lookups',
+    details:
+      'Shows a League of Heroes course map with its racetrack, distance, surface, season, stat thresholds and the green skills that always work there. Weather and ground are random, so those skills are left out. `number` is which League of Heroes, starting at 1. Start typing to pick from the list.',
+    examples: ['/loh number:1', '/loh number:5'],
+  },
   map: {
     audience: 'member',
     category: 'lookups',
