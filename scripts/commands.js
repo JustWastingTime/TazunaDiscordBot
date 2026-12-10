@@ -215,6 +215,24 @@ const CM_COMMAND = {
   contexts: [0, 1, 2],
 };
 
+const LOH_COMMAND = {
+  name: 'loh',
+  description: 'Show a League of Heroes course map',
+  options: [
+    {
+      type: 4,
+      name: 'number',
+      description: 'Which League of Heroes (1, 2, 3...)',
+      required: true,
+      min_value: 1,
+      autocomplete: true,
+    },
+  ],
+  type: 1,
+  integration_types: [0, 1],
+  contexts: [0, 1, 2],
+};
+
 const MAP_COMMAND = {
   name: 'map',
   description: 'Lookup a course map',
@@ -887,6 +905,7 @@ const ALL_COMMANDS = [
   HELP_COMMAND,
   RACE_COMMAND,
   CM_COMMAND,
+  LOH_COMMAND,
   MAP_COMMAND,
   REGISTER_COMMAND,
   PROFILE_COMMAND,

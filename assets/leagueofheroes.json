@@ -1,0 +1,434 @@
+[
+  {
+    "name": "League of Heroes 1",
+    "number": "1",
+    "track": {
+      "racetrack": "Tokyo",
+      "terrain": "Turf",
+      "distance_type": "Medium",
+      "distance_meters": "2400m",
+      "direction": "Left-Handed",
+      "season": "Spring",
+      "night": false
+    },
+    "green_skills": [
+      "Left-Handed",
+      "Tokyo Racecourse",
+      "Standard Distance",
+      "Spring Runner"
+    ],
+    "jp_start": 1683860400,
+    "jp_end": 1684637999,
+    "global_estimate": "2027-01-26",
+    "date": "",
+    "umalator": "",
+    "map_id": "Tokyo 2400m (counterclockwise)"
+  },
+  {
+    "name": "League of Heroes 2",
+    "number": "2",
+    "track": {
+      "racetrack": "Nakayama",
+      "terrain": "Turf",
+      "distance_type": "Sprint",
+      "distance_meters": "1200m",
+      "direction": "Right-Handed",
+      "season": "Summer",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Nakayama Racecourse",
+      "Standard Distance",
+      "Summer Runner"
+    ],
+    "jp_start": 1689217200,
+    "jp_end": 1689994799,
+    "global_estimate": "2027-03-09",
+    "date": "",
+    "umalator": "",
+    "map_id": "Nakayama 1200m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 3",
+    "number": "3",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Long",
+      "distance_meters": "3000m",
+      "direction": "Right-Handed",
+      "season": "Autumn",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Non-Standard Distance",
+      "Fall Runner"
+    ],
+    "jp_start": 1694574000,
+    "jp_end": 1695351599,
+    "global_estimate": "2027-04-20",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 3000m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 4",
+    "number": "4",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Mile",
+      "distance_meters": "1600m",
+      "direction": "Right-Handed",
+      "season": "Autumn",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Standard Distance",
+      "Fall Runner"
+    ],
+    "jp_start": 1699758000,
+    "jp_end": 1700535599,
+    "global_estimate": "2027-05-31",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 1600m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 5",
+    "number": "5",
+    "track": {
+      "racetrack": "Kawasaki",
+      "terrain": "Dirt",
+      "distance_type": "Medium",
+      "distance_meters": "2100m",
+      "direction": "Left-Handed",
+      "season": "Winter",
+      "night": false
+    },
+    "green_skills": [
+      "Left-Handed",
+      "Kawasaki Racecourse",
+      "Non-Standard Distance",
+      "Winter Runner",
+      "Sharp Turns",
+      "Collaborative Graded Races"
+    ],
+    "jp_start": 1705028400,
+    "jp_end": 1705805999,
+    "global_estimate": "2027-07-11",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kawasaki 2100m (counterclockwise) (dirt)"
+  },
+  {
+    "name": "League of Heroes 6",
+    "number": "6",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Long",
+      "distance_meters": "3200m",
+      "direction": "Right-Handed",
+      "season": "Spring",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Standard Distance",
+      "Spring Runner"
+    ],
+    "jp_start": 1715655600,
+    "jp_end": 1716433199,
+    "global_estimate": "2027-10-03",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 3200m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 7",
+    "number": "7",
+    "track": {
+      "racetrack": "Niigata",
+      "terrain": "Turf",
+      "distance_type": "Sprint",
+      "distance_meters": "1000m",
+      "direction": "Straight",
+      "season": "Summer",
+      "night": false
+    },
+    "green_skills": [
+      "Niigata Racecourse",
+      "Non-Standard Distance",
+      "Summer Runner",
+      "Straight Course"
+    ],
+    "jp_start": 1721617200,
+    "jp_end": 1722394799,
+    "global_estimate": "2027-11-18",
+    "date": "",
+    "umalator": "",
+    "map_id": "Niigata 1000m (straight)"
+  },
+  {
+    "name": "League of Heroes 8",
+    "number": "8",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Mile",
+      "distance_meters": "1600m",
+      "direction": "Right-Handed",
+      "season": "Autumn",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Standard Distance",
+      "Fall Runner"
+    ],
+    "jp_start": 1727060400,
+    "jp_end": 1727837999,
+    "global_estimate": "2027-12-31",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 1600m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 9",
+    "number": "9",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Medium",
+      "distance_meters": "2200m",
+      "direction": "Right-Handed",
+      "season": "Autumn",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Non-Standard Distance",
+      "Fall Runner"
+    ],
+    "jp_start": 1732158000,
+    "jp_end": 1732935599,
+    "global_estimate": "2028-02-09",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 2200m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 10",
+    "number": "10",
+    "track": {
+      "racetrack": "Nakayama",
+      "terrain": "Turf",
+      "distance_type": "Sprint",
+      "distance_meters": "1200m",
+      "direction": "Right-Handed",
+      "season": "Winter",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Nakayama Racecourse",
+      "Standard Distance",
+      "Winter Runner"
+    ],
+    "jp_start": 1739674800,
+    "jp_end": 1740452399,
+    "global_estimate": "2028-04-08",
+    "date": "",
+    "umalator": "",
+    "map_id": "Nakayama 1200m (outer) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 11",
+    "number": "11",
+    "track": {
+      "racetrack": "Ooi",
+      "terrain": "Dirt",
+      "distance_type": "Medium",
+      "distance_meters": "2000m",
+      "direction": "Right-Handed",
+      "season": "Spring",
+      "night": true
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Oi Racecourse",
+      "Standard Distance",
+      "Spring Runner",
+      "Collaborative Graded Races",
+      "Night Races"
+    ],
+    "jp_start": 1748055600,
+    "jp_end": 1748833199,
+    "global_estimate": "2028-06-13",
+    "date": "",
+    "umalator": "",
+    "map_id": "Ooi 2000m (clockwise) (dirt)"
+  },
+  {
+    "name": "League of Heroes 12",
+    "number": "12",
+    "track": {
+      "racetrack": "Sapporo",
+      "terrain": "Turf",
+      "distance_type": "Long",
+      "distance_meters": "2600m",
+      "direction": "Right-Handed",
+      "season": "Summer",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Sapporo Racecourse",
+      "Non-Standard Distance",
+      "Summer Runner",
+      "Sharp Turns"
+    ],
+    "jp_start": 1755226800,
+    "jp_end": 1756004399,
+    "global_estimate": "2028-08-08",
+    "date": "",
+    "umalator": "",
+    "map_id": "Sapporo 2600m (clockwise)"
+  },
+  {
+    "name": "League of Heroes 13",
+    "number": "13",
+    "track": {
+      "racetrack": "Morioka",
+      "terrain": "Dirt",
+      "distance_type": "Mile",
+      "distance_meters": "1600m",
+      "direction": "Left-Handed",
+      "season": "Autumn",
+      "night": false
+    },
+    "green_skills": [
+      "Left-Handed",
+      "Morioka Racecourse",
+      "Standard Distance",
+      "Fall Runner",
+      "Collaborative Graded Races"
+    ],
+    "jp_start": 1763694000,
+    "jp_end": 1764471599,
+    "global_estimate": "2028-10-13",
+    "date": "",
+    "umalator": "",
+    "map_id": "Morioka 1600m (counterclockwise) (dirt)"
+  },
+  {
+    "name": "League of Heroes 14",
+    "number": "14",
+    "track": {
+      "racetrack": "Tokyo",
+      "terrain": "Turf",
+      "distance_type": "Mile",
+      "distance_meters": "1600m",
+      "direction": "Left-Handed",
+      "season": "Winter",
+      "night": false
+    },
+    "green_skills": [
+      "Left-Handed",
+      "Tokyo Racecourse",
+      "Standard Distance",
+      "Winter Runner"
+    ],
+    "jp_start": 1771124400,
+    "jp_end": 1771901999,
+    "global_estimate": "2028-12-10",
+    "date": "",
+    "umalator": "",
+    "map_id": "Tokyo 1600m (counterclockwise)"
+  },
+  {
+    "name": "League of Heroes 15",
+    "number": "15",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Sprint",
+      "distance_meters": "1200m",
+      "direction": "Right-Handed",
+      "season": "Spring",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Standard Distance",
+      "Spring Runner"
+    ],
+    "jp_start": 1779418800,
+    "jp_end": 1780196399,
+    "global_estimate": "2029-02-13",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 1200m (inner) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 16",
+    "number": "16",
+    "track": {
+      "racetrack": "Nakayama",
+      "terrain": "Turf",
+      "distance_type": "Medium",
+      "distance_meters": "2000m",
+      "direction": "Right-Handed",
+      "season": "Summer",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Nakayama Racecourse",
+      "Standard Distance",
+      "Summer Runner",
+      "Sharp Turns"
+    ],
+    "jp_start": 1786676400,
+    "jp_end": 1787453999,
+    "global_estimate": "2029-04-11",
+    "date": "",
+    "umalator": "",
+    "map_id": "Nakayama 2000m (inner) (clockwise)"
+  },
+  {
+    "name": "League of Heroes 17",
+    "number": "17",
+    "track": {
+      "racetrack": "Kyoto",
+      "terrain": "Turf",
+      "distance_type": "Long",
+      "distance_meters": "3000m",
+      "direction": "Right-Handed",
+      "season": "Autumn",
+      "night": false
+    },
+    "green_skills": [
+      "Right-Handed",
+      "Kyoto Racecourse",
+      "Non-Standard Distance",
+      "Fall Runner"
+    ],
+    "jp_start": 1795316400,
+    "jp_end": 1796093999,
+    "global_estimate": "2029-06-18",
+    "date": "",
+    "umalator": "",
+    "map_id": "Kyoto 3000m (outer) (clockwise)"
+  }
+]

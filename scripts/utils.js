@@ -1361,6 +1361,21 @@ export function buildMapEmbed(resolved, imageUrl = null) {
   return { embeds: [embed] };
 }
 
+function estimateUnix(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate ?? '').trim());
+  return m ? Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12) / 1000) : null;
+}
+
+// Announced CMs show their date; future ones (JP has had them, Global hasn't)
+// show GameTora's estimate until a real date is filled in.
+function cmDateText(cm) {
+  if (cm.date) return `Starting on \n📅 ${cm.date}`;
+  const estimate = estimateUnix(cm.global_estimate);
+  return estimate
+    ? `📅 Around <t:${estimate}:D> (estimate, not announced yet)`
+    : '📅 Date not announced yet';
+}
+
 export function buildCMEmbed(cm) {
   const buttons = [];
 
@@ -1378,7 +1393,7 @@ export function buildCMEmbed(cm) {
     embeds: [
       {
         title: cm.name,
-        description: `Starting on \n📅 ${cm.date}`,
+        description: cmDateText(cm),
         fields: [
           { name: "Racetrack", value: cm.track.racetrack, inline: true },  
           { name: "Distance", value: `${cm.track.distance_type} (${cm.track.distance_meters})`, inline: true },
@@ -1386,7 +1401,7 @@ export function buildCMEmbed(cm) {
           { name: "Conditions", value: `${cm.track.season}  •  ${cm.track.ground}  •  ${cm.track.direction}  •  ${cm.track.weather}`, inline: false },
           { name: "Similar to", value: cm.track.similar ?? "—" }
         ],
-        image: { url: cm.image },
+        ...(cm.image ? { image: { url: cm.image } } : {}),
         url: cm.url
       }
     ],
