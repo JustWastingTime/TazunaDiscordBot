@@ -3759,6 +3759,7 @@
         "position_keep_ends": [417]
     },
     {   "name": "Funabashi 1600m (counterclockwise) (dirt)",
+        "cid": "11402",
         "racetrack": "Funabashi",
         "direction": "Counterclockwise",
         "terrain": "Dirt",
@@ -4000,6 +4001,7 @@
     },
 
     {   "name": "Longchamp 2400m (clockwise)",
+        "cid": "11203",
         "racetrack": "Longchamp",
         "direction": "Clockwise",
         "terrain": "Turf",
@@ -4023,7 +4025,7 @@
             { "start": 2000, "end": 2400, "label": "Last spurt"}
         ],
         "position_keep_ends": [1000]
-    }
-
-    
+    },
+    {"name": "Del Mar 2200m (counterclockwise)", "cid": "11703", "racetrack": "Del Mar", "direction": "Counterclockwise", "terrain": "Turf", "distance_meters": "2200m", "stat_treshold": "Power & Wit", "url": "https://gametora.com/umamusume/racetracks/del-mar#2200-turf", "elevation": [{"start": 0, "end": 2200, "label": "Flat", "type": "flat"}], "layout": [{"start": 0, "end": 141, "label": "Straight"}, {"start": 141, "end": 326, "label": "Corner 3"}, {"start": 326, "end": 511, "label": "Corner 4"}, {"start": 511, "end": 861, "label": "Straight"}, {"start": 861, "end": 1046, "label": "Corner 1"}, {"start": 1046, "end": 1231, "label": "Corner 2"}, {"start": 1231, "end": 1581, "label": "Straight", "tags": ["backstretch"]}, {"start": 1581, "end": 1766, "label": "Corner 3"}, {"start": 1766, "end": 1951, "label": "Corner 4"}, {"start": 1951, "end": 2200, "label": "Straight", "tags": ["homestretch"]}], "zones": [{"start": 0, "end": 367, "label": "Early Race"}, {"start": 367, "end": 1467, "label": "Mid Race"}, {"start": 1467, "end": 1833, "label": "Late Race"}, {"start": 1833, "end": 2200, "label": "Last spurt"}], "position_keep_ends": [917], "races": []},
+    {"name": "Del Mar 2000m (counterclockwise) (dirt)", "cid": "11709", "racetrack": "Del Mar", "direction": "Counterclockwise", "terrain": "Dirt", "distance_meters": "2000m", "stat_treshold": "Power & Wit", "url": "https://gametora.com/umamusume/racetracks/del-mar#2000-dirt", "elevation": [{"start": 0, "end": 2000, "label": "Flat", "type": "flat"}], "layout": [{"start": 0, "end": 120, "label": ""}, {"start": 120, "end": 500, "label": "Straight"}, {"start": 500, "end": 710, "label": "Corner 1"}, {"start": 710, "end": 920, "label": "Corner 2"}, {"start": 920, "end": 1300, "label": "Straight", "tags": ["backstretch"]}, {"start": 1300, "end": 1510, "label": "Corner 3"}, {"start": 1510, "end": 1720, "label": "Corner 4"}, {"start": 1720, "end": 2000, "label": "Straight", "tags": ["homestretch"]}], "zones": [{"start": 0, "end": 333, "label": "Early Race"}, {"start": 333, "end": 1333, "label": "Mid Race"}, {"start": 1333, "end": 1667, "label": "Late Race"}, {"start": 1667, "end": 2000, "label": "Last spurt"}], "position_keep_ends": [833], "races": []}
 ]

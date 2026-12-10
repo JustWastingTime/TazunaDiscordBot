@@ -87,3 +87,36 @@ describe('/loh', () => {
     assert.deepEqual(body.data.choices.map((c) => c.value), [5]);
   });
 });
+
+describe('/cm future Champions Meets', () => {
+  const cms = JSON.parse(fs.readFileSync(new URL('../assets/champsmeet.json', import.meta.url), 'utf8'));
+
+  test('every CM points at a course map with the same track, distance and terrain', () => {
+    for (const cm of cms) {
+      const map = maps.find((m) => m.name === cm.map_id);
+      assert.ok(map, `CM ${cm.number}: no map named "${cm.map_id}"`);
+      assert.equal(map.distance_meters, cm.track.distance_meters, `CM ${cm.number} distance`);
+      assert.equal(map.terrain, cm.track.terrain, `CM ${cm.number} terrain`);
+      assert.equal(map.racetrack, cm.track.racetrack, `CM ${cm.number} racetrack`);
+    }
+  });
+
+  test('CM numbers are unique and consecutive', () => {
+    const nums = cms.map((c) => Number(c.number));
+    assert.deepEqual(nums, nums.map((_, i) => nums[0] + i));
+  });
+
+  test('a plain number picks that CM only', async () => {
+    const body = await send(slashCommand('cm', [{ name: 'name', type: 3, value: '30' }]));
+    assert.equal(body.type, CHANNEL_MESSAGE);
+    assert.equal(body.data.embeds?.length, 1, 'no dropdown for an exact number');
+  });
+
+  test('a future CM shows its estimated date and a rendered map', async () => {
+    const body = await send(slashCommand('cm', [{ name: 'name', type: 3, value: '44' }]));
+    const embed = body.data.embeds[0];
+    assert.equal(embed.title, 'CM 44: Classic');
+    assert.match(embed.description, /Around <t:\d+:D> \(estimate/);
+    assert.match(embed.image?.url ?? '', /\/assets\/generated\/skill-maps\/cm44-[0-9a-f]+\.png$/);
+  });
+});

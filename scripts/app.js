@@ -1426,8 +1426,14 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       const cupQuery = data.options?.find(opt => opt.name === "name")?.value?.toLowerCase();
       const datedCms = await datedChampionsMeets();
 
+      // A plain number picks that CM exactly ("2" shouldn't also match 12, 20-29...)
+      const numberQuery = /^#?\s*(\d+)$/.exec(String(cupQuery ?? '').trim())?.[1];
+      const exactNumber = numberQuery
+        ? datedCms.filter((c) => Number(c.number) === Number(numberQuery))
+        : [];
+
       // Find matches
-      const matches = datedCms.filter(c => {
+      const matches = exactNumber.length ? exactNumber : datedCms.filter(c => {
         if (!cupQuery) return true;
 
         return (

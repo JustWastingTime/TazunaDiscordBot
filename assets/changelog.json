@@ -75,7 +75,8 @@
     "id": "2026-12-10-loh",
     "date": "2026-12-10",
     "lines": [
-      "New /loh command: pick a League of Heroes by number to see its course map, conditions and the green skills that work there."
+      "New /loh command: pick a League of Heroes by number to see its course map, conditions and the green skills that work there.",
+      "/cm now has every future Champions Meet up to #50, with estimated dates and course maps."
     ]
   }
 ]
