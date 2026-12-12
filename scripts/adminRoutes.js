@@ -44,7 +44,7 @@ import {
 import { applyScheduleCmDate, listScheduleEvents } from './scheduleService.js';
 import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
 import { buildWheelCatalog } from './wheelCatalog.js';
-import { DEFAULT_LEEWAY, cmContextFromMap, recommendSkills } from './skillRecommendations.js';
+import { DEFAULT_LEEWAY, cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
 
 const previewHits = new Map();
 
@@ -239,8 +239,35 @@ export function mountAdmin(app) {
       res.json({
         label,
         track: cm?.track || null,
-        zones: (mapData.zones || []).map(({ start, end, label: zone }) => ({ start, end, label: zone })),
+        ...courseRows(mapData),
         ...result,
+      });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  router.post('/public/tools/skill-markers', async (req, res) => {
+    try {
+      const body = req.body || {};
+      let skill = body.skill;
+      if (!skill && body.skillName) skill = getCachedEntry('skills', body.skillName);
+      if (!skill || typeof skill !== 'object') return res.status(404).json({ error: 'No skill with that name.' });
+      const { mapData, label, cm } = await resolveCourse({ cmNumber: body.cmNumber, mapQuery: body.mapQuery });
+      res.json({
+        label,
+        skill: {
+          name: skill.skill_name || 'Draft skill',
+          rarity: skill.rarity || '',
+          category: skill.category || '',
+          description: skill.description || '',
+          effects: (Array.isArray(skill.effect) ? skill.effect : []).map((effect) => ({
+            description: effect?.description || '',
+            inherited: effect?.inherited || '',
+            conditions: (effect?.conditions || []).map(String),
+          })),
+        },
+        ...skillMarkersOnCourse(skill, cm, mapData),
       });
     } catch (error) {
       jsonError(res, error);

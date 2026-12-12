@@ -234,3 +234,46 @@ export function cmContextFromMap(rawMap) {
     },
   };
 }
+
+/** Course rows the dashboard draws as bars: phases, straights/corners and slopes. */
+export function courseRows(mapData) {
+  const pick = (rows, withType) => (rows || []).map((row) => {
+    const out = { start: Math.round(row.start), end: Math.round(row.end), label: String(row.label || '') };
+    if (withType) out.type = String(row.type || lower(row.label));
+    return out;
+  });
+  return { zones: pick(mapData?.zones), layout: pick(mapData?.layout), elevation: pick(mapData?.elevation, true) };
+}
+
+/**
+ * Where one skill can fire on a course, for drawing on the dashboard's course bars.
+ * Touching boxes with the same behavior and effects are merged.
+ */
+export function skillMarkersOnCourse(skill, cm, mapData) {
+  const overlay = resolveSkillActivationOverlay(skill, cm, mapData);
+  const groups = new Map();
+  const lines = [];
+  for (const marker of overlay.markers || []) {
+    if (marker.type === 'line') {
+      lines.push({ type: 'line', at: Math.round(marker.distance) });
+      continue;
+    }
+    if (marker.type !== 'box') continue;
+    const behavior = marker.trigger_behavior || 'asap';
+    const effects = Array.isArray(marker.effects) ? [...marker.effects].sort() : [];
+    const key = `${behavior}|${effects.join(',')}`;
+    if (!groups.has(key)) groups.set(key, { behavior, effects, ranges: [] });
+    groups.get(key).ranges.push({ start: Math.round(marker.start), end: Math.round(marker.end) });
+  }
+  const boxes = [];
+  for (const group of groups.values()) {
+    for (const range of mergeRanges(group.ranges)) boxes.push({ type: 'box', behavior: group.behavior, effects: group.effects, ...range });
+  }
+  boxes.sort((a, b) => a.start - b.start);
+  return {
+    shouldShowChart: Boolean(overlay.shouldShowChart),
+    doesNotWork: Boolean(overlay.doesNotWork),
+    reasons: overlay.reasons || [],
+    markers: [...boxes, ...lines],
+  };
+}
