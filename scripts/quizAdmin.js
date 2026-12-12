@@ -12,7 +12,7 @@ import cache from './githubCache.js';
 import { reloadQuizLists } from './quizLists.js';
 import { parsePedigree } from './quizPedigree.js';
 import {
-  MAX_UPLOAD_BYTES, copyRescueImages, findRescueImages, mediaBaseUrl, mediaUrl, saveQuizMedia, swapImageUrls,
+  MAX_UPLOAD_BYTES, copyRescueImages, fetchSourceImage, findRescueImages, mediaBaseUrl, mediaUrl, saveQuizMedia, swapImageUrls,
 } from './quizMedia.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1131,6 +1131,17 @@ export function mountQuizAdmin(parent) {
       commitSha: '',
     });
     res.status(201).json({ url: mediaUrl(mediaBaseUrl(req), saved.file), file: saved.file, bytes: saved.bytes });
+  }));
+
+  // A picture from a link, fetched here so the cropper can cut it up (browsers block reading
+  // pixels from other sites). Quiz editors only; private network addresses are refused.
+  router.get('/media/source', wrap(async (req, res) => {
+    await needAccess(req);
+    const { buffer, kind } = await fetchSourceImage(req.query.url);
+    res.set('Content-Type', `image/${kind === 'jpg' ? 'jpeg' : kind}`);
+    res.set('Cache-Control', 'private, max-age=300');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.send(buffer);
   }));
 
   router.get('/media/rescue', wrap(async (req, res) => {

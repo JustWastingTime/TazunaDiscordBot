@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-12-quiz-cropper",
+    "date": "2026-12-12",
+    "lines": [
+      "Quiz editors can now crop \"Who's that uma?\" pictures right in the quiz editor, and the crops go straight into the question."
+    ]
+  },
+  {
     "id": "2026-12-08-quiz-pictures",
     "date": "2026-12-08",
     "lines": [
