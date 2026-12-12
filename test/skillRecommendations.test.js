@@ -1,0 +1,139 @@
+// Skill visualizer recommendations: G's late-race rules for acceleration,
+// target speed and current speed skills.
+import { after, before, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  chanceInWindow,
+  courseTiming,
+  effectDuration,
+  effectKinds,
+  firingFor,
+  recommendSkills,
+  ruleWindow,
+} from '../scripts/skillRecommendations.js';
+import { startTestServer } from './helpers.js';
+
+const map = {
+  length: 2400,
+  layout: [
+    { start: 0, end: 1200, label: 'Straight' },
+    { start: 1200, end: 1500, label: 'Corner 3' },
+    { start: 1500, end: 1800, label: 'Corner 4' },
+    { start: 1800, end: 2400, label: 'Straight' },
+  ],
+  elevation: [{ start: 0, end: 2400, label: 'Flat', type: 'flat' }],
+  zones: [
+    { start: 0, end: 400, label: 'Early Race' },
+    { start: 400, end: 1600, label: 'Mid Race' },
+    { start: 1600, end: 2000, label: 'Late Race' },
+    { start: 2000, end: 2400, label: 'Last spurt' },
+  ],
+};
+
+function skill(name, description, trigger) {
+  return {
+    skill_name: name,
+    rarity: 'rare',
+    category: 'goldenvelocity',
+    effect: [{ description, conditions: [] }],
+    activation_map: { show_chart: true, triggers: [trigger] },
+  };
+}
+
+describe('effect parsing', () => {
+  test('finds speed effects and skips debuffs', () => {
+    assert.deepEqual(effectKinds('Increases current speed by 0.35 and acceleration by 0.1 for 5.0s.'), ['current', 'accel']);
+    assert.deepEqual(effectKinds('Increases target speed by 0.35 and increase acceleration by 0.1 for 4.0s.'), ['target', 'accel']);
+    assert.deepEqual(effectKinds('Reduces current speed of all umas ahead by 0.15.'), []);
+    assert.deepEqual(effectKinds('Recover HP by 5.5%'), []);
+    assert.deepEqual(effectKinds('Increases lane movement speed by 0.02 for 3.0s.'), []);
+    assert.equal(effectDuration('Increases target speed by 0.15 for ~5.0s (based on HP).'), 5);
+    assert.equal(effectDuration('Increases acceleration by 0.2 for 3.0.'), 3);
+  });
+
+  test('course timing uses the Late Race zone and length-scaled durations', () => {
+    const timing = courseTiming(map);
+    assert.equal(timing.lateStart, 1600);
+    assert.equal(timing.baseSpeed, 19.6);
+    assert.equal(timing.durationScale, 2.4);
+  });
+});
+
+describe('windows', () => {
+  const timing = courseTiming(map);
+  test('ASAP fires at its first point', () => {
+    const firing = firingFor([
+      { type: 'box', start: 1600, end: 1800, trigger_behavior: 'asap' },
+      { type: 'box', start: 1800, end: 2400, trigger_behavior: 'asap' },
+    ], 1);
+    assert.deepEqual(firing, { mode: 'point', at: 1600 });
+    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing, 100, 60)), 100);
+  });
+
+  test('random boxes give a partial chance; preconditions are ignored', () => {
+    const firing = firingFor([
+      { type: 'box', start: 1500, end: 1700, trigger_behavior: 'random' },
+      { type: 'box', start: 0, end: 2400, trigger_behavior: 'precondition' },
+    ], 1);
+    assert.deepEqual(firing, { mode: 'random', ranges: [{ start: 1500, end: 1700 }] });
+    // accel window 1540–1660 covers 120 of 200m.
+    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing, 100, 60)), 60);
+    // target window 1500–1600 covers 100 of 200m.
+    assert.equal(chanceInWindow(firing, ruleWindow('target', timing, 100)), 50);
+  });
+
+  test('other effects of a multi-effect skill are left out', () => {
+    assert.equal(firingFor([{ type: 'box', start: 0, end: 100, trigger_behavior: 'asap', effects: [2] }], 1), null);
+  });
+});
+
+describe('recommendSkills', () => {
+  const late = { type: 'box', target: 'layout', phase: 'late_and_beyond', trigger_behavior: 'asap' };
+  const finalCorner = { type: 'box', target: 'layout', match: 'corner', select: 'last', trigger_behavior: 'asap' };
+  const earlyStraight = { type: 'box', target: 'layout', match: 'straight', select: 'first', trigger_behavior: 'random' };
+  const skills = [
+    skill('Late Accel', 'Increases acceleration by 0.4 for 3.0s.', late),
+    skill('Corner Accel', 'Increases acceleration by 0.4 for 3.0s.', finalCorner),
+    skill('Corner Velocity', 'Increases target speed by 0.35 for 5.0s.', finalCorner),
+    skill('Late Current', 'Increases current speed by 0.35 for 3.0s.', late),
+    skill('Early Velocity', 'Increases target speed by 0.35 for 3.0s.', earlyStraight),
+    skill('Distance Gated', 'Increases acceleration by 0.4 for 3.0s.', { ...late, distance_types: ['sprint'] }),
+    skill('Stat Skill', 'Speed stat +40.', late),
+  ];
+  const cm = { track: { distance_type: 'Medium', distance_meters: '2400m', terrain: 'Turf' } };
+
+  test('applies the acceleration, current speed and target speed rules', () => {
+    const result = recommendSkills(skills, cm, map, { leeway: 60 });
+    const names = (rule) => result.recommendations.filter((r) => r.rule === rule).map((r) => r.skill);
+    // Final corner starts at 1500: 100m before late race. Too early for accel.
+    assert.deepEqual(names('accel'), ['Late Accel', 'Late Current']);
+    // Target speed at 1500 for 5s × 2.4 × 19.6 m/s ≈ 235m is still on at 1600.
+    assert.deepEqual(names('target'), ['Corner Velocity']);
+    assert.equal(result.notOnCourse, 1);
+    assert.equal(result.considered, 6);
+  });
+});
+
+describe('GET /api/admin/public/tools/skill-recommendations', () => {
+  let t;
+  before(async () => { t = await startTestServer(); });
+  after(async () => { await t.close(); });
+
+  test('returns ranked picks for a course', async () => {
+    const res = await t.request('/api/admin/public/tools/skill-recommendations?map=Kyoto%202200m&leeway=60');
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.match(body.label, /Kyoto 2200m/);
+    assert.equal(body.timing.length, 2200);
+    assert.ok(body.recommendations.length > 0);
+    assert.ok(body.recommendations.some((r) => r.rule === 'accel'));
+    assert.ok(body.recommendations.some((r) => r.rule === 'target'));
+    const chances = body.recommendations.map((r) => r.chance);
+    assert.deepEqual(chances, [...chances].sort((a, b) => b - a));
+  });
+
+  test('unknown course is a 404', async () => {
+    const res = await t.request('/api/admin/public/tools/skill-recommendations?map=nowhere-9999');
+    assert.equal(res.status, 404);
+  });
+});

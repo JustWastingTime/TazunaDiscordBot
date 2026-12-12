@@ -1,0 +1,236 @@
+// Skill recommendations for one course, for the admin skill visualizer.
+//
+// G's rules (2026-12-12):
+// - Acceleration skills are good when they trigger right at the start of the late race.
+// - Target speed skills are good when they trigger before the late race, because the
+//   boost is still running when the late race starts and carries over into it.
+// - Current speed skills are good almost anywhere, so they use the acceleration rule.
+//
+// Where a skill fires comes from its activation_map, through the same resolver the
+// Discord skill command uses to draw course charts.
+import { resolveSkillActivationOverlay } from './skillCourseMap.js';
+
+const STYLES = ['Front Runner', 'Pace Chaser', 'Late Surger', 'End Closer'];
+export const DEFAULT_LEEWAY = 60;
+const FALLBACK_DURATION = 3;
+
+function lower(value) {
+  return String(value ?? '').toLowerCase();
+}
+
+function toMeters(value) {
+  if (typeof value === 'number') return value;
+  const parsed = parseInt(String(value ?? '').replace(/[^\d]/g, ''), 10);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/** Which speed effects an effect line gives the skill user. Debuffs ("reduces …") don't count. */
+export function effectKinds(description) {
+  const text = lower(description);
+  const kinds = [];
+  // Only the "increase" clauses: "Increases current speed by 0.35 and acceleration by 0.1".
+  for (const clause of text.split(/(?=\b(?:increases?|reduces?|reduce|decreases?|lowers?)\b)/)) {
+    if (!/^increases?\b/.test(clause.trim())) continue;
+    if (/\b(?:of|for) all umas?\b|\bumas? (?:ahead|behind)\b/.test(clause)) continue;
+    if (/target\s*speed/.test(clause) && !kinds.includes('target')) kinds.push('target');
+    if (/current\s*speed/.test(clause) && !kinds.includes('current')) kinds.push('current');
+    if (/acceleration/.test(clause) && !kinds.includes('accel')) kinds.push('accel');
+  }
+  return kinds;
+}
+
+/** Base duration in seconds ("for 3.0s", "for ~5.0s"), or null. */
+export function effectDuration(description) {
+  const match = String(description ?? '').match(/for\s*~?\s*(\d+(?:\.\d+)?)\s*s?\b/i);
+  const seconds = match ? Number(match[1]) : NaN;
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
+export function effectValue(description, kind) {
+  const word = kind === 'accel' ? 'acceleration' : kind === 'current' ? 'current\\s*speed' : 'target\\s*speed';
+  const match = String(description ?? '').match(new RegExp(`${word}\\s+by\\s+(\\d+(?:\\.\\d+)?)`, 'i'));
+  return match ? Number(match[1]) : null;
+}
+
+export function runningStyles(conditions) {
+  const found = new Set();
+  for (const line of conditions || []) {
+    for (const style of STYLES) if (String(line).includes(style)) found.add(style);
+  }
+  return [...found];
+}
+
+/** Late-race start, base speed and how far a skill's duration carries, for one course. */
+export function courseTiming(mapData) {
+  const length = Number(mapData?.length) || 0;
+  const zones = mapData?.zones || [];
+  const late = zones.find((zone) => lower(zone.label).includes('late'));
+  const spurt = zones.find((zone) => lower(zone.label).includes('spurt'));
+  const lateStart = Math.round(late?.start ?? (length * 2) / 3);
+  // Game formula: base speed is 20 m/s at 2000m, 1 m/s slower per extra 1000m.
+  const baseSpeed = 20 - (length - 2000) / 1000;
+  return {
+    length,
+    lateStart,
+    lastSpurtStart: spurt ? Math.round(spurt.start) : null,
+    baseSpeed: Math.round(baseSpeed * 100) / 100,
+    // Skill durations scale with course length (base seconds × length / 1000).
+    durationScale: length / 1000,
+  };
+}
+
+/** Meters the effect stays on once it fires: duration × length/1000 × base speed. */
+export function effectSpan(durationSeconds, timing) {
+  const seconds = (durationSeconds || FALLBACK_DURATION) * timing.durationScale;
+  return Math.round(seconds * timing.baseSpeed);
+}
+
+/** Merge touching boxes so a window split at layout boundaries reads as one range. */
+function mergeRanges(ranges) {
+  const sorted = ranges.filter((r) => r.end > r.start).sort((a, b) => a.start - b.start);
+  const out = [];
+  for (const range of sorted) {
+    const last = out[out.length - 1];
+    if (last && range.start <= last.end + 1) last.end = Math.max(last.end, range.end);
+    else out.push({ start: range.start, end: range.end });
+  }
+  return out;
+}
+
+/**
+ * Where an effect fires. ASAP boxes and lines fire at their first point; random boxes
+ * fire anywhere in their union with even odds.
+ */
+export function firingFor(markers, effectNumber) {
+  const mine = (markers || []).filter((marker) => {
+    if (marker.trigger_behavior === 'precondition') return false;
+    if (Array.isArray(marker.effects) && marker.effects.length && !marker.effects.includes(effectNumber)) return false;
+    return marker.type === 'box' || marker.type === 'line';
+  });
+  if (!mine.length) return null;
+  const points = mine
+    .filter((marker) => marker.type === 'line' || marker.trigger_behavior !== 'random')
+    .map((marker) => (marker.type === 'line' ? marker.distance : marker.start));
+  if (points.length) return { mode: 'point', at: Math.round(Math.min(...points)) };
+  const ranges = mergeRanges(mine.map((marker) => ({ start: Math.round(marker.start), end: Math.round(marker.end) })));
+  if (!ranges.length) return null;
+  return { mode: 'random', ranges };
+}
+
+/** Percent chance (0–100) that the firing point lands inside [start, end]. */
+export function chanceInWindow(firing, window) {
+  if (!firing || window.end < window.start) return 0;
+  if (firing.mode === 'point') return firing.at >= window.start && firing.at <= window.end ? 100 : 0;
+  const total = firing.ranges.reduce((sum, r) => sum + (r.end - r.start), 0);
+  if (!total) return 0;
+  const hit = firing.ranges.reduce((sum, r) => sum + Math.max(0, Math.min(r.end, window.end) - Math.max(r.start, window.start)), 0);
+  return Math.round((hit / total) * 100);
+}
+
+/**
+ * The window a skill must fire in for G's rules.
+ * accel / current: within `leeway` meters either side of the late-race start.
+ * target: before the late race, close enough that the boost is still on when it starts.
+ */
+export function ruleWindow(rule, timing, span, leeway = DEFAULT_LEEWAY) {
+  if (rule === 'target') return { start: Math.max(0, timing.lateStart - span), end: timing.lateStart };
+  return { start: Math.max(0, timing.lateStart - leeway), end: Math.min(timing.length, timing.lateStart + leeway) };
+}
+
+function ruleFor(kind) {
+  return kind === 'target' ? 'target' : 'accel';
+}
+
+const RARITY_ORDER = { unique: 0, evo: 1, rare: 2, normal: 3 };
+
+/**
+ * Recommendations for every skill in `skills` on one course.
+ * `cm` carries `track` (distance type, terrain, …) so distance and terrain gates apply.
+ */
+export function recommendSkills(skills, cm, mapData, { leeway = DEFAULT_LEEWAY } = {}) {
+  const timing = courseTiming(mapData);
+  const recommendations = [];
+  let notOnCourse = 0;
+  let considered = 0;
+  for (const skill of skills || []) {
+    if (!skill?.skill_name || !Array.isArray(skill.effect)) continue;
+    const effects = skill.effect.map((effect, index) => ({ effect, number: index + 1, kinds: effectKinds(effect?.description) }));
+    if (!effects.some((item) => item.kinds.length)) continue;
+    considered += 1;
+    const overlay = resolveSkillActivationOverlay(skill, cm, mapData);
+    if (overlay.doesNotWork) {
+      notOnCourse += 1;
+      continue;
+    }
+    if (!overlay.markers?.length) continue;
+
+    const byRule = new Map();
+    for (const { effect, number, kinds } of effects) {
+      if (!kinds.length) continue;
+      const firing = firingFor(overlay.markers, number);
+      if (!firing) continue;
+      const duration = effectDuration(effect.description);
+      const span = effectSpan(duration, timing);
+      for (const kind of kinds) {
+        const rule = ruleFor(kind);
+        const window = ruleWindow(rule, timing, span, leeway);
+        const chance = chanceInWindow(firing, window);
+        if (chance <= 0) continue;
+        const existing = byRule.get(rule);
+        if (existing && existing.effect === number) {
+          existing.kinds.push(kind);
+          continue;
+        }
+        if (existing && existing.chance >= chance) continue;
+        byRule.set(rule, {
+          rule,
+          kinds: [kind],
+          effect: number,
+          chance,
+          firing,
+          window,
+          span,
+          duration,
+          value: effectValue(effect.description, kind),
+          description: effect.description || '',
+          inherited: effect.inherited || '',
+          conditions: (effect.conditions || []).map(String),
+          styles: runningStyles(effect.conditions),
+        });
+      }
+    }
+    for (const hit of byRule.values()) {
+      recommendations.push({
+        skill: skill.skill_name,
+        rarity: skill.rarity || '',
+        category: skill.category || '',
+        gametoraId: skill.gametora_id || null,
+        horse: skill.horse || null,
+        ...hit,
+      });
+    }
+  }
+  recommendations.sort((a, b) =>
+    b.chance - a.chance
+    || (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9)
+    || (b.value ?? 0) - (a.value ?? 0)
+    || a.skill.localeCompare(b.skill));
+  return { timing, leeway, considered, notOnCourse, recommendations };
+}
+
+/** A CM-shaped context for a bare course pick, so distance/terrain gates still apply. */
+export function cmContextFromMap(rawMap) {
+  if (!rawMap) return null;
+  const meters = toMeters(rawMap.distance_meters);
+  let distanceType = '';
+  if (meters) distanceType = meters <= 1400 ? 'Sprint' : meters <= 1800 ? 'Mile' : meters <= 2400 ? 'Medium' : 'Long';
+  return {
+    track: {
+      racetrack: rawMap.racetrack || '',
+      terrain: rawMap.terrain || '',
+      distance_type: distanceType,
+      distance_meters: rawMap.distance_meters || '',
+      direction: rawMap.direction || '',
+    },
+  };
+}
