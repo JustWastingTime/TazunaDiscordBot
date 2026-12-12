@@ -144,6 +144,16 @@ function ruleFor(kind) {
 const RARITY_ORDER = { unique: 0, evo: 1, rare: 2, normal: 3 };
 
 /**
+ * A unique skill can be used through inheritance only if it has an inherited version.
+ * Weaker base forms (e.g. "Feel the Burn!" under "Let's Pump Some Iron!") have none,
+ * so they're never worth recommending (G, 2026-12-12).
+ */
+export function isUninheritableUnique(skill) {
+  if (String(skill?.rarity || '').toLowerCase() !== 'unique') return false;
+  return !(skill.effect || []).some((effect) => String(effect?.inherited || '').trim());
+}
+
+/**
  * Recommendations for every skill in `skills` on one course.
  * `cm` carries `track` (distance type, terrain, …) so distance and terrain gates apply.
  */
@@ -154,6 +164,7 @@ export function recommendSkills(skills, cm, mapData, { leeway = DEFAULT_LEEWAY }
   let considered = 0;
   for (const skill of skills || []) {
     if (!skill?.skill_name || !Array.isArray(skill.effect)) continue;
+    if (isUninheritableUnique(skill)) continue;
     const effects = skill.effect.map((effect, index) => ({ effect, number: index + 1, kinds: effectKinds(effect?.description) }));
     if (!effects.some((item) => item.kinds.length)) continue;
     considered += 1;

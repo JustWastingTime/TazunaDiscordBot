@@ -3,6 +3,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  isUninheritableUnique,
   chanceInWindow,
   courseTiming,
   effectDuration,
@@ -49,6 +50,12 @@ describe('effect parsing', () => {
     assert.deepEqual(effectKinds('Increases lane movement speed by 0.02 for 3.0s.'), []);
     assert.equal(effectDuration('Increases target speed by 0.15 for ~5.0s (based on HP).'), 5);
     assert.equal(effectDuration('Increases acceleration by 0.2 for 3.0.'), 3);
+  });
+
+  test('uniques without an inherited version are not inheritable', () => {
+    assert.equal(isUninheritableUnique({ rarity: 'unique', effect: [{ description: 'x' }] }), true);
+    assert.equal(isUninheritableUnique({ rarity: 'unique', effect: [{ description: 'x', inherited: 'y' }] }), false);
+    assert.equal(isUninheritableUnique({ rarity: 'rare', effect: [{ description: 'x' }] }), false);
   });
 
   test('course timing uses the Late Race zone and length-scaled durations', () => {
@@ -99,6 +106,12 @@ describe('recommendSkills', () => {
     skill('Early Velocity', 'Increases target speed by 0.35 for 3.0s.', earlyStraight),
     skill('Distance Gated', 'Increases acceleration by 0.4 for 3.0s.', { ...late, distance_types: ['sprint'] }),
     skill('Stat Skill', 'Speed stat +40.', late),
+    { ...skill('Base Form Unique', 'Increases acceleration by 0.3 for 4.0s.', late), rarity: 'unique', upgrade: 'Strong Unique' },
+    {
+      ...skill('Strong Unique', 'Increases acceleration by 0.4 for 4.0s.', late),
+      rarity: 'unique',
+      effect: [{ description: 'Increases acceleration by 0.4 for 4.0s.', inherited: 'Increases acceleration by 0.2 for 2.4s.', conditions: [] }],
+    },
   ];
   const cm = { track: { distance_type: 'Medium', distance_meters: '2400m', terrain: 'Turf' } };
 
@@ -106,11 +119,12 @@ describe('recommendSkills', () => {
     const result = recommendSkills(skills, cm, map, { leeway: 60 });
     const names = (rule) => result.recommendations.filter((r) => r.rule === rule).map((r) => r.skill);
     // Final corner starts at 1500: 100m before late race. Too early for accel.
-    assert.deepEqual(names('accel'), ['Late Accel', 'Late Current']);
+    // Uniques come first; the base form with no inherited version is left out.
+    assert.deepEqual(names('accel'), ['Strong Unique', 'Late Accel', 'Late Current']);
     // Target speed at 1500 for 5s × 2.4 × 19.6 m/s ≈ 235m is still on at 1600.
     assert.deepEqual(names('target'), ['Corner Velocity']);
     assert.equal(result.notOnCourse, 1);
-    assert.equal(result.considered, 6);
+    assert.equal(result.considered, 7);
   });
 });
 
