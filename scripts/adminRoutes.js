@@ -43,6 +43,7 @@ import {
 } from './skillCourseMap.js';
 import { applyScheduleCmDate, listScheduleEvents } from './scheduleService.js';
 import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
+import { buildWheelCatalog } from './wheelCatalog.js';
 
 const previewHits = new Map();
 
@@ -197,6 +198,10 @@ export function mountAdmin(app) {
       date: race.date || '',
     }));
     res.json({ races });
+  });
+
+  router.get('/public/catalog/wheel', (_req, res) => {
+    res.json(buildWheelCatalog(cache));
   });
 
   router.post('/public/skill-preview', async (req, res) => {

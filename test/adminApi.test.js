@@ -63,6 +63,27 @@ describe('/api/admin/public datasets', () => {
     assert.equal(races.status, 200);
     assert.ok(races.body.races.length > 0);
   });
+
+  test('wheelspin catalog has tagged pools', async () => {
+    const { status, body } = await getJson('/api/admin/public/catalog/wheel');
+    assert.equal(status, 200);
+    for (const pool of ['umas', 'tracks', 'races', 'supporters', 'skills', 'epithets']) {
+      assert.ok(body[pool].length > 0, pool);
+    }
+    const spe = body.umas.find((u) => u.name === 'Special Week' && u.outfit === 'Special Dreamer');
+    assert.equal(spe.aptitudes.turf, 'A');
+    assert.equal(spe.aptitudes.long, 'A');
+    assert.ok(body.tracks.every((m) => m.racetrack !== 'Longchamp'));
+    assert.ok(!body.tracks.some((m) => m.name === 'Tokyo 2400m (counterclockwise) (dirt)'));
+    const tokyo = body.tracks.find((m) => m.name === 'Tokyo 2400m (counterclockwise)');
+    assert.deepEqual(
+      { surface: tokyo.surface, distance: tokyo.distance, direction: tokyo.direction },
+      { surface: 'turf', distance: 'medium', direction: 'left' },
+    );
+    const names = body.races.map((r) => r.name);
+    assert.equal(new Set(names).size, names.length, 'races are listed once each');
+    assert.ok(body.races.every((r) => r.grade !== '3'), 'bare "3" grade reads as G3');
+  });
 });
 
 describe('/api/admin owner gate', () => {
