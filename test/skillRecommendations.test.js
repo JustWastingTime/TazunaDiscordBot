@@ -74,7 +74,16 @@ describe('windows', () => {
       { type: 'box', start: 1800, end: 2400, trigger_behavior: 'asap' },
     ], 1);
     assert.deepEqual(firing, { mode: 'point', at: 1600 });
-    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing, 100, 60)), 100);
+    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing)), 100);
+    // Target speed must fire before the late race, not right at its start.
+    assert.equal(chanceInWindow(firing, ruleWindow('target', timing)), 0);
+  });
+
+  test('windows are a share of course length', () => {
+    // 2400m, late race at 1600: target 10% before (240m), accel 5% before (120m) to 10% after (240m).
+    assert.deepEqual(ruleWindow('target', timing), { start: 1360, end: 1600, endExclusive: true });
+    assert.deepEqual(ruleWindow('accel', timing), { start: 1480, end: 1840 });
+    assert.deepEqual(ruleWindow('accel', timing, { targetBefore: 0.1, accelBefore: 0, accelAfter: 0.05 }), { start: 1600, end: 1720 });
   });
 
   test('random boxes give a partial chance; preconditions are ignored', () => {
@@ -83,10 +92,10 @@ describe('windows', () => {
       { type: 'box', start: 0, end: 2400, trigger_behavior: 'precondition' },
     ], 1);
     assert.deepEqual(firing, { mode: 'random', ranges: [{ start: 1500, end: 1700 }] });
-    // accel window 1540–1660 covers 120 of 200m.
-    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing, 100, 60)), 60);
-    // target window 1500–1600 covers 100 of 200m.
-    assert.equal(chanceInWindow(firing, ruleWindow('target', timing, 100)), 50);
+    // accel window 1480–1840 covers all of it.
+    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing)), 100);
+    // target window 1360–1600 covers 100 of 200m.
+    assert.equal(chanceInWindow(firing, ruleWindow('target', timing)), 50);
   });
 
   test('other effects of a multi-effect skill are left out', () => {
@@ -103,6 +112,7 @@ describe('recommendSkills', () => {
     skill('Corner Accel', 'Increases acceleration by 0.4 for 3.0s.', finalCorner),
     skill('Corner Velocity', 'Increases target speed by 0.35 for 5.0s.', finalCorner),
     skill('Late Current', 'Increases current speed by 0.35 for 3.0s.', late),
+    skill('Late Velocity', 'Increases target speed by 0.35 for 3.0s.', late),
     skill('Early Velocity', 'Increases target speed by 0.35 for 3.0s.', earlyStraight),
     skill('Distance Gated', 'Increases acceleration by 0.4 for 3.0s.', { ...late, distance_types: ['sprint'] }),
     skill('Stat Skill', 'Speed stat +40.', late),
@@ -116,15 +126,16 @@ describe('recommendSkills', () => {
   const cm = { track: { distance_type: 'Medium', distance_meters: '2400m', terrain: 'Turf' } };
 
   test('applies the acceleration, current speed and target speed rules', () => {
-    const result = recommendSkills(skills, cm, map, { leeway: 60 });
+    const result = recommendSkills(skills, cm, map);
     const names = (rule) => result.recommendations.filter((r) => r.rule === rule).map((r) => r.skill);
-    // Final corner starts at 1500: 100m before late race. Too early for accel.
+    // Final corner starts at 1500, inside the accel window (1480–1840).
     // Uniques come first; the base form with no inherited version is left out.
-    assert.deepEqual(names('accel'), ['Strong Unique', 'Late Accel', 'Late Current']);
-    // Target speed at 1500 for 5s × 2.4 × 19.6 m/s ≈ 235m is still on at 1600.
+    assert.deepEqual(names('accel'), ['Strong Unique', 'Corner Accel', 'Late Accel', 'Late Current']);
+    // Target speed at 1500 is inside 1360–1600; firing right at 1600 is too late.
     assert.deepEqual(names('target'), ['Corner Velocity']);
+    assert.deepEqual(result.ruleWindows.target, { start: 1360, end: 1600, endExclusive: true });
     assert.equal(result.notOnCourse, 1);
-    assert.equal(result.considered, 7);
+    assert.equal(result.considered, 8);
   });
 });
 
@@ -134,11 +145,12 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
   after(async () => { await t.close(); });
 
   test('returns ranked picks for a course', async () => {
-    const res = await t.request('/api/admin/public/tools/skill-recommendations?map=Kyoto%202200m&leeway=60');
+    const res = await t.request('/api/admin/public/tools/skill-recommendations?map=Kyoto%202200m&target=10&accelBefore=5&accelAfter=10');
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.match(body.label, /Kyoto 2200m/);
     assert.equal(body.timing.length, 2200);
+    assert.deepEqual(body.windows, { targetBefore: 0.1, accelBefore: 0.05, accelAfter: 0.1 });
     assert.ok(body.recommendations.length > 0);
     assert.ok(body.recommendations.some((r) => r.rule === 'accel'));
     assert.ok(body.recommendations.some((r) => r.rule === 'target'));

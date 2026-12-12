@@ -44,7 +44,7 @@ import {
 import { applyScheduleCmDate, listScheduleEvents } from './scheduleService.js';
 import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
 import { buildWheelCatalog } from './wheelCatalog.js';
-import { DEFAULT_LEEWAY, cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
+import { cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
 
 const previewHits = new Map();
 
@@ -233,9 +233,11 @@ export function mountAdmin(app) {
         cmNumber: mapQuery ? undefined : String(req.query.cm || ''),
         mapQuery: mapQuery || undefined,
       });
-      const raw = Number(req.query.leeway);
-      const leeway = Number.isFinite(raw) ? Math.max(0, Math.min(400, raw)) : DEFAULT_LEEWAY;
-      const result = recommendSkills(cache.skills || [], cm, mapData, { leeway });
+      // Window sizes come in as percent of course length (target=10, accelBefore=5, accelAfter=10).
+      const percent = (key) => (req.query[key] == null || req.query[key] === '' ? undefined : Number(req.query[key]) / 100);
+      const result = recommendSkills(cache.skills || [], cm, mapData, {
+        windows: { targetBefore: percent('target'), accelBefore: percent('accelBefore'), accelAfter: percent('accelAfter') },
+      });
       res.json({
         label,
         track: cm?.track || null,

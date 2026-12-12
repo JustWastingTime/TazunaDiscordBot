@@ -5,13 +5,17 @@
 // - Target speed skills are good when they trigger before the late race, because the
 //   boost is still running when the late race starts and carries over into it.
 // - Current speed skills are good almost anywhere, so they use the acceleration rule.
+// Windows are a share of course length, because skill durations scale with it (G, later
+// on 2026-12-12): target speed from 10% before the late race up to it; acceleration from
+// 5% before to 10% after.
 //
 // Where a skill fires comes from its activation_map, through the same resolver the
 // Discord skill command uses to draw course charts.
 import { resolveSkillActivationOverlay } from './skillCourseMap.js';
 
 const STYLES = ['Front Runner', 'Pace Chaser', 'Late Surger', 'End Closer'];
-export const DEFAULT_LEEWAY = 60;
+/** Window sizes as fractions of course length. */
+export const DEFAULT_WINDOWS = Object.freeze({ targetBefore: 0.10, accelBefore: 0.05, accelAfter: 0.10 });
 const FALLBACK_DURATION = 3;
 
 function lower(value) {
@@ -117,24 +121,46 @@ export function firingFor(markers, effectNumber) {
   return { mode: 'random', ranges };
 }
 
-/** Percent chance (0–100) that the firing point lands inside [start, end]. */
+/**
+ * Percent chance (0–100) that the firing point lands inside the window.
+ * A window with `endExclusive` doesn't count a skill that fires exactly at its end.
+ */
 export function chanceInWindow(firing, window) {
-  if (!firing || window.end < window.start) return 0;
-  if (firing.mode === 'point') return firing.at >= window.start && firing.at <= window.end ? 100 : 0;
+  if (!firing || window.end <= window.start) return 0;
+  if (firing.mode === 'point') {
+    const beforeEnd = window.endExclusive ? firing.at < window.end : firing.at <= window.end;
+    return firing.at >= window.start && beforeEnd ? 100 : 0;
+  }
   const total = firing.ranges.reduce((sum, r) => sum + (r.end - r.start), 0);
   if (!total) return 0;
   const hit = firing.ranges.reduce((sum, r) => sum + Math.max(0, Math.min(r.end, window.end) - Math.max(r.start, window.start)), 0);
   return Math.round((hit / total) * 100);
 }
 
+/** Clamp a fraction-of-course setting to something sensible (0–50%). */
+export function windowSettings(input = {}) {
+  const pick = (key) => {
+    const value = Number(input[key]);
+    return Number.isFinite(value) ? Math.max(0, Math.min(0.5, value)) : DEFAULT_WINDOWS[key];
+  };
+  return { targetBefore: pick('targetBefore'), accelBefore: pick('accelBefore'), accelAfter: pick('accelAfter') };
+}
+
 /**
- * The window a skill must fire in for G's rules.
- * accel / current: within `leeway` meters either side of the late-race start.
- * target: before the late race, close enough that the boost is still on when it starts.
+ * The window a skill must fire in for G's rules, as a share of course length.
+ * target: from `targetBefore` of the course before the late race, up to (not at) its start,
+ *   so the boost is already running when the late race begins.
+ * accel / current: from `accelBefore` before the late-race start to `accelAfter` after it.
  */
-export function ruleWindow(rule, timing, span, leeway = DEFAULT_LEEWAY) {
-  if (rule === 'target') return { start: Math.max(0, timing.lateStart - span), end: timing.lateStart };
-  return { start: Math.max(0, timing.lateStart - leeway), end: Math.min(timing.length, timing.lateStart + leeway) };
+export function ruleWindow(rule, timing, windows = DEFAULT_WINDOWS) {
+  const { length, lateStart } = timing;
+  if (rule === 'target') {
+    return { start: Math.max(0, Math.round(lateStart - length * windows.targetBefore)), end: lateStart, endExclusive: true };
+  }
+  return {
+    start: Math.max(0, Math.round(lateStart - length * windows.accelBefore)),
+    end: Math.min(length, Math.round(lateStart + length * windows.accelAfter)),
+  };
 }
 
 function ruleFor(kind) {
@@ -157,8 +183,9 @@ export function isUninheritableUnique(skill) {
  * Recommendations for every skill in `skills` on one course.
  * `cm` carries `track` (distance type, terrain, …) so distance and terrain gates apply.
  */
-export function recommendSkills(skills, cm, mapData, { leeway = DEFAULT_LEEWAY } = {}) {
+export function recommendSkills(skills, cm, mapData, options = {}) {
   const timing = courseTiming(mapData);
+  const windows = windowSettings(options.windows);
   const recommendations = [];
   let notOnCourse = 0;
   let considered = 0;
@@ -184,7 +211,7 @@ export function recommendSkills(skills, cm, mapData, { leeway = DEFAULT_LEEWAY }
       const span = effectSpan(duration, timing);
       for (const kind of kinds) {
         const rule = ruleFor(kind);
-        const window = ruleWindow(rule, timing, span, leeway);
+        const window = ruleWindow(rule, timing, windows);
         const chance = chanceInWindow(firing, window);
         if (chance <= 0) continue;
         const existing = byRule.get(rule);
@@ -226,7 +253,14 @@ export function recommendSkills(skills, cm, mapData, { leeway = DEFAULT_LEEWAY }
     || (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9)
     || (b.value ?? 0) - (a.value ?? 0)
     || a.skill.localeCompare(b.skill));
-  return { timing, leeway, considered, notOnCourse, recommendations };
+  return {
+    timing,
+    windows,
+    ruleWindows: { accel: ruleWindow('accel', timing, windows), target: ruleWindow('target', timing, windows) },
+    considered,
+    notOnCourse,
+    recommendations,
+  };
 }
 
 /** A CM-shaped context for a bare course pick, so distance/terrain gates still apply. */
