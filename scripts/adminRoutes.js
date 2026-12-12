@@ -44,6 +44,7 @@ import {
 import { applyScheduleCmDate, listScheduleEvents } from './scheduleService.js';
 import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
 import { buildWheelCatalog } from './wheelCatalog.js';
+import { DEFAULT_LEEWAY, cmContextFromMap, recommendSkills } from './skillRecommendations.js';
 
 const previewHits = new Map();
 
@@ -83,7 +84,7 @@ function findMap(query) {
   }) || null;
 }
 
-async function renderPreview(skill, { cmNumber, mapQuery }) {
+async function resolveCourse({ cmNumber, mapQuery }) {
   let mapData = null;
   let label = '';
   let cm = null;
@@ -92,6 +93,8 @@ async function renderPreview(skill, { cmNumber, mapQuery }) {
     if (!raw) throw httpError(404, `No map matching "${mapQuery}".`);
     mapData = getCourseMapDataFromMap(raw, null);
     label = raw.name || mapQuery;
+    // A bare course still has a distance, terrain and direction, so skill gates apply.
+    cm = cmContextFromMap(raw);
   } else {
     cm = await findCm(cmNumber);
     if (!cm) throw httpError(404, 'No Champions Meet found.');
@@ -99,6 +102,11 @@ async function renderPreview(skill, { cmNumber, mapQuery }) {
     label = cm.name ? `${cm.name} (${cm.number})` : `CM ${cm.number}`;
   }
   if (!mapData) throw httpError(404, 'That course has no map data.');
+  return { mapData, label, cm };
+}
+
+async function renderPreview(skill, course) {
+  const { mapData, label, cm } = await resolveCourse(course);
   const overlay = resolveSkillActivationOverlay(skill, cm, mapData);
   if (!overlay.shouldShowChart) {
     return { label, shouldShowChart: false, doesNotWork: overlay.doesNotWork, reasons: overlay.reasons || [], pngBase64: null };
@@ -213,6 +221,27 @@ export function mountAdmin(app) {
       if (!skill && body.skillName) skill = getCachedEntry('skills', body.skillName);
       if (!skill || typeof skill !== 'object') return res.status(400).json({ error: 'Missing skill.' });
       res.json(await renderPreview(skill, { cmNumber: body.cmNumber, mapQuery: body.mapQuery }));
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  router.get('/public/tools/skill-recommendations', async (req, res) => {
+    try {
+      const mapQuery = String(req.query.map || '').trim();
+      const { mapData, label, cm } = await resolveCourse({
+        cmNumber: mapQuery ? undefined : String(req.query.cm || ''),
+        mapQuery: mapQuery || undefined,
+      });
+      const raw = Number(req.query.leeway);
+      const leeway = Number.isFinite(raw) ? Math.max(0, Math.min(400, raw)) : DEFAULT_LEEWAY;
+      const result = recommendSkills(cache.skills || [], cm, mapData, { leeway });
+      res.json({
+        label,
+        track: cm?.track || null,
+        zones: (mapData.zones || []).map(({ start, end, label: zone }) => ({ start, end, label: zone })),
+        ...result,
+      });
     } catch (error) {
       jsonError(res, error);
     }

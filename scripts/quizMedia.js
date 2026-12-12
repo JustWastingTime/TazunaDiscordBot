@@ -4,7 +4,9 @@
 // /assets/quiz-media/<file>. Discord fetches embed images through its own image proxy and
 // caches them, so players never download from us directly; each file goes out now and then.
 import crypto from 'crypto';
+import dns from 'dns/promises';
 import fs from 'fs/promises';
+import net from 'net';
 import path from 'path';
 import { DATA_DIR } from './dataDir.js';
 
@@ -232,4 +234,89 @@ export function swapImageUrls(data, urlMap) {
     return touched ? { ...question, entries } : question;
   });
   return { data: { ...data, questions }, changed };
+}
+
+// ---------------------------------------------------------------------------
+// Source pictures for the quiz cropper. The browser can only cut up a picture from
+// another site if that site allows it, so the cropper asks us to fetch it instead.
+
+/** Big enough for a full-size stand or a phone screenshot. */
+const MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+
+/** Addresses on our own machine or network. The fetcher refuses these so a link can't reach inside. */
+const PRIVATE = new net.BlockList();
+for (const [address, prefix] of [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15], ['224.0.0.0', 3],
+]) PRIVATE.addSubnet(address, prefix, 'ipv4');
+for (const [address, prefix] of [['::', 128], ['::1', 128], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) PRIVATE.addSubnet(address, prefix, 'ipv6');
+
+export function isPrivateAddress(address) {
+  const value = String(address || '').replace(/^\[|\]$/g, '');
+  const mapped = value.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return PRIVATE.check(mapped[1], 'ipv4');
+  const kind = net.isIP(value);
+  if (!kind) return true;
+  return PRIVATE.check(value, kind === 4 ? 'ipv4' : 'ipv6');
+}
+
+function sourceError(statusCode, message) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+}
+
+async function assertPublicHost(url, lookup) {
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  const addresses = net.isIP(host) ? [{ address: host }] : await lookup(host, { all: true }).catch(() => []);
+  if (!addresses.length) throw sourceError(400, `Couldn't find ${host}. Check the link.`);
+  if (addresses.some((entry) => isPrivateAddress(entry.address))) throw sourceError(400, 'That link points inside a private network.');
+}
+
+/**
+ * Get the bytes of a picture for the cropper. Links to our own quiz pictures are read
+ * from disk; anything else is downloaded from a public web address.
+ * Returns { buffer, kind }.
+ */
+export async function fetchSourceImage(link, { fetchImpl = globalThis.fetch, lookup = dns.lookup } = {}) {
+  let url;
+  try {
+    url = new URL(String(link || '').trim());
+  } catch {
+    throw sourceError(400, 'That is not a link.');
+  }
+  if (!/^https?:$/.test(url.protocol)) throw sourceError(400, 'Use an http or https link.');
+
+  if (isOwnMediaUrl(url.href)) {
+    const file = decodeURIComponent(url.pathname.slice(MEDIA_ROUTE.length + 1));
+    if (isMediaFileName(file)) {
+      const buffer = await fs.readFile(path.join(MEDIA_DIR, file)).catch(() => null);
+      if (buffer) return { buffer, kind: sniffImage(buffer) };
+    }
+  }
+
+  for (let hop = 0; ; hop += 1) {
+    await assertPublicHost(url, lookup);
+    let response;
+    try {
+      response = await fetchImpl(url.href, { redirect: 'manual', signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
+    } catch (error) {
+      throw sourceError(502, error?.name === 'TimeoutError' ? 'That site took too long to answer.' : 'Couldn\'t reach that site.');
+    }
+    const location = response.headers.get('location');
+    if (response.status >= 300 && response.status < 400 && location) {
+      if (hop >= MAX_REDIRECTS) throw sourceError(502, 'That link redirects too many times.');
+      url = new URL(location, url);
+      if (!/^https?:$/.test(url.protocol)) throw sourceError(400, 'That link redirects somewhere that is not a web page.');
+      continue;
+    }
+    if (!response.ok) throw sourceError(502, `That site answered HTTP ${response.status}.`);
+    if (Number(response.headers.get('content-length') || 0) > MAX_SOURCE_BYTES) throw sourceError(413, 'That picture is over 16 MB.');
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length > MAX_SOURCE_BYTES) throw sourceError(413, 'That picture is over 16 MB.');
+    const kind = sniffImage(buffer);
+    if (!kind) throw sourceError(400, 'That link is not a GIF, PNG, JPEG, or WebP picture.');
+    return { buffer, kind };
+  }
 }

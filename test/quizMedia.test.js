@@ -183,3 +183,59 @@ describe('ImgBB rescue', () => {
     assert.deepEqual(view.result.moved, []);
   });
 });
+
+describe('cropper source pictures', () => {
+  const publicLookup = async () => [{ address: '93.184.216.34', family: 4 }];
+
+  test('knows which addresses are private', () => {
+    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', 'nonsense']) {
+      assert.equal(media.isPrivateAddress(ip), true, ip);
+    }
+    for (const ip of ['93.184.216.34', '1.1.1.1', '2606:4700::1111']) assert.equal(media.isPrivateAddress(ip), false, ip);
+  });
+
+  test('downloads a public picture, following a redirect', async () => {
+    const seen = [];
+    const fetchImpl = async (url) => {
+      seen.push(url);
+      if (url === 'https://cdn.example.com/a.png') return new Response(null, { status: 302, headers: { location: '/b.png' } });
+      return new Response(png('stand'), { status: 200 });
+    };
+    const { buffer, kind } = await media.fetchSourceImage('https://cdn.example.com/a.png', { fetchImpl, lookup: publicLookup });
+    assert.equal(kind, 'png');
+    assert.deepEqual(buffer, png('stand'));
+    assert.deepEqual(seen, ['https://cdn.example.com/a.png', 'https://cdn.example.com/b.png']);
+  });
+
+  test('refuses private addresses, also behind a redirect or a DNS name', async () => {
+    const never = async () => { throw new Error('should not fetch'); };
+    await assert.rejects(media.fetchSourceImage('http://127.0.0.1:3000/x.png', { fetchImpl: never }), /private network/);
+    await assert.rejects(media.fetchSourceImage('http://[::1]/x.png', { fetchImpl: never }), /private network/);
+    await assert.rejects(media.fetchSourceImage('http://inside.example/x.png', { fetchImpl: never, lookup: async () => [{ address: '10.0.0.5', family: 4 }] }), /private network/);
+    const redirectInside = async () => new Response(null, { status: 301, headers: { location: 'http://169.254.169.254/latest' } });
+    await assert.rejects(media.fetchSourceImage('https://cdn.example.com/a.png', { fetchImpl: redirectInside, lookup: publicLookup }), /private network/);
+    await assert.rejects(media.fetchSourceImage('file:///etc/passwd'), /http or https/);
+  });
+
+  test('refuses things that are not pictures', async () => {
+    const html = async () => new Response('<html>hi</html>', { status: 200 });
+    await assert.rejects(media.fetchSourceImage('https://cdn.example.com/a.png', { fetchImpl: html, lookup: publicLookup }), /not a GIF, PNG/);
+    const gone = async () => new Response('', { status: 404 });
+    await assert.rejects(media.fetchSourceImage('https://cdn.example.com/a.png', { fetchImpl: gone, lookup: publicLookup }), /HTTP 404/);
+  });
+
+  test('GET /media/source needs quiz access and reads our own pictures from disk', async () => {
+    const saved = await (await upload(png('own'), { type: 'image/png', name: 'own.png' })).json();
+    const source = (url, headers = owner) => t.request(`/api/admin/quiz/media/source?url=${encodeURIComponent(url)}`, { headers });
+    assert.equal((await source(saved.url, {})).status, 401);
+    assert.equal((await source(saved.url, member)).status, 403);
+    // Any host: the file name is what counts, and it is read locally (tests have no network).
+    const res = await source(`https://tazuna.example${new URL(saved.url).pathname}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()), png('own'));
+    const inside = await source('http://127.0.0.1:1/x.png');
+    assert.equal(inside.status, 400);
+    assert.match((await inside.json()).error, /private network/);
+  });
+});
