@@ -128,8 +128,26 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     assert.ok(body.recommendations.length > 0);
     assert.ok(body.recommendations.some((r) => r.rule === 'accel'));
     assert.ok(body.recommendations.some((r) => r.rule === 'target'));
+    assert.ok(body.layout.some((row) => row.label.startsWith('Corner')));
+    assert.ok(body.elevation.some((row) => row.type === 'uphill'));
     const chances = body.recommendations.map((r) => r.chance);
     assert.deepEqual(chances, [...chances].sort((a, b) => b - a));
+  });
+
+  test('markers for one skill, saved or a draft', async () => {
+    const post = (body) => t.request('/api/admin/public/tools/skill-markers', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-tazuna-admin': '1' },
+      body: JSON.stringify({ mapQuery: 'Kyoto 2200m', ...body }),
+    });
+    const saved = await (await post({ skillName: 'Shooting Star' })).json();
+    assert.equal(saved.skill.name, 'Shooting Star');
+    // Late race and beyond, split at corners by the resolver, comes back as one box.
+    assert.deepEqual(saved.markers, [{ type: 'box', behavior: 'asap', effects: [1], start: 1467, end: 2200 }]);
+    const draft = await (await post({ skill: skill('Draft', 'Increases acceleration by 0.4 for 3.0s.', { type: 'box', target: 'layout', match: 'corner', select: 'last', trigger_behavior: 'random' }) })).json();
+    assert.equal(draft.markers.length, 1);
+    assert.equal(draft.markers[0].behavior, 'random');
+    assert.equal((await post({ skillName: 'No Such Skill' })).status, 404);
   });
 
   test('unknown course is a 404', async () => {
