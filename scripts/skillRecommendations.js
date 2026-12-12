@@ -280,14 +280,28 @@ export function cmContextFromMap(rawMap) {
   };
 }
 
-/** Course rows the dashboard draws as bars: phases, straights/corners and slopes. */
+/**
+ * Course rows the dashboard draws as bars: phases, straights/corners, slopes (with their
+ * grade, so the page can draw the height profile like the bot's chart) and position keep ends.
+ */
 export function courseRows(mapData) {
   const pick = (rows, withType) => (rows || []).map((row) => {
     const out = { start: Math.round(row.start), end: Math.round(row.end), label: String(row.label || '') };
-    if (withType) out.type = String(row.type || lower(row.label));
+    if (withType) {
+      out.type = String(row.type || lower(row.label));
+      const change = Number(row.change);
+      if (Number.isFinite(change)) out.change = change;
+    }
     return out;
   });
-  return { zones: pick(mapData?.zones), layout: pick(mapData?.layout), elevation: pick(mapData?.elevation, true) };
+  const scale = Number(mapData?.elevationScale);
+  return {
+    zones: pick(mapData?.zones),
+    layout: pick(mapData?.layout),
+    elevation: pick(mapData?.elevation, true),
+    elevationScale: Number.isFinite(scale) && scale > 0 ? scale : null,
+    positionKeepEnds: (mapData?.positionKeepEnds || []).map((value) => Math.round(Number(value))).filter(Number.isFinite),
+  };
 }
 
 /**
