@@ -1,0 +1,31 @@
+{
+  "id": "hanshin-juvenile-fillies",
+  "name": "Hanshin Juvenile Fillies",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-12T18:03:00.000Z",
+  "endsAt": "2026-12-13T06:40:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "G T Maika", "ageSex": "2F", "jockey": "K.Matsuyama", "odds": 2.6 },
+    { "number": 2, "name": "Rapturous", "ageSex": "2F", "jockey": "K.Kokubun", "odds": 125.8 },
+    { "number": 3, "name": "Rose Salute", "ageSex": "2F", "jockey": "M.Kobayashi", "odds": 15.1 },
+    { "number": 4, "name": "Tanta Felicia", "ageSex": "2F", "jockey": "S.Yoshimura", "odds": 109.3 },
+    { "number": 5, "name": "Silver Will", "ageSex": "2F", "jockey": "S.Hamanaka", "odds": 19.6 },
+    { "number": 6, "name": "Ray Queen", "ageSex": "2F", "jockey": "T.Fujikake", "odds": 54.3 },
+    { "number": 7, "name": "Lukewarm", "ageSex": "2F", "jockey": "A.Tsumura", "odds": 7.2 },
+    { "number": 8, "name": "Imogen", "ageSex": "2F", "jockey": "Y.Kitamura", "odds": 69.6 },
+    { "number": 9, "name": "Pulvinar", "ageSex": "2F", "jockey": "C.Lemaire", "odds": 3.4 },
+    { "number": 10, "name": "Tapputi", "ageSex": "2F", "jockey": "K.Ikezoe", "odds": 250 },
+    { "number": 11, "name": "Salud Mi Amor", "ageSex": "2F", "jockey": "H.Miyuki", "odds": 146.7 },
+    { "number": 12, "name": "Risanautr", "ageSex": "2F", "jockey": "R.Sakai", "odds": 13.2 },
+    { "number": 13, "name": "Felicita", "ageSex": "2F", "jockey": "R.King", "odds": 21.1 },
+    { "number": 14, "name": "Cosmo Hanamizuki", "ageSex": "2F", "jockey": "D.Sasaki", "odds": 98.8 },
+    { "number": 15, "name": "Ramla Bay", "ageSex": "2F", "jockey": "F.Matsuwaka", "odds": 48.3 },
+    { "number": 16, "name": "Vip Venus", "ageSex": "2F", "jockey": "A.Nishimura", "odds": 51.3 },
+    { "number": 17, "name": "City of Dream", "ageSex": "2F", "jockey": "N.Yokoyama", "odds": 13.3 },
+    { "number": 18, "name": "Wonderful World", "ageSex": "2F", "jockey": "A.Saito", "odds": 60.6 }
+  ]
+}
