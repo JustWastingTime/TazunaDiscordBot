@@ -155,7 +155,8 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     assert.ok(body.recommendations.some((r) => r.rule === 'accel'));
     assert.ok(body.recommendations.some((r) => r.rule === 'target'));
     assert.ok(body.layout.some((row) => row.label.startsWith('Corner')));
-    assert.ok(body.elevation.some((row) => row.type === 'uphill'));
+    assert.ok(body.elevation.some((row) => row.type === 'uphill' && typeof row.change === 'number'));
+    assert.ok(body.positionKeepEnds.length > 0);
     const chances = body.recommendations.map((r) => r.chance);
     assert.deepEqual(chances, [...chances].sort((a, b) => b - a));
   });
