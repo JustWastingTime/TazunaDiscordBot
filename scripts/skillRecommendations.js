@@ -4,7 +4,11 @@
 // - Acceleration skills are good when they trigger right at the start of the late race.
 // - Target speed skills are good when they trigger before the late race, because the
 //   boost is still running when the late race starts and carries over into it.
-// - Current speed skills are good almost anywhere, so they use the acceleration rule.
+// - Current speed skills are good almost anywhere, so they use the acceleration window,
+//   on their own tab (G, 2026-12-13).
+// - A skill whose as-soon-as-possible box starts before the window but runs into it is
+//   still listed at 0%: if its other conditions (position, say) are only met late, it can
+//   land in the window (G, 2026-12-13, e.g. Moving Past, and Beyond; Red Shift/LP1211-M).
 // Windows are a share of course length, because skill durations scale with it (G, later
 // on 2026-12-12): target speed from 10% before the late race up to it; acceleration from
 // 5% before to 10% after.
@@ -103,7 +107,8 @@ function mergeRanges(ranges) {
 
 /**
  * Where an effect fires. ASAP boxes and lines fire at their first point; random boxes
- * fire anywhere in their union with even odds.
+ * fire anywhere in their union with even odds. A point firing also carries `reach`, the
+ * ASAP boxes it could still fire in if its other conditions are met late.
  */
 export function firingFor(markers, effectNumber) {
   const mine = (markers || []).filter((marker) => {
@@ -115,7 +120,12 @@ export function firingFor(markers, effectNumber) {
   const points = mine
     .filter((marker) => marker.type === 'line' || marker.trigger_behavior !== 'random')
     .map((marker) => (marker.type === 'line' ? marker.distance : marker.start));
-  if (points.length) return { mode: 'point', at: Math.round(Math.min(...points)) };
+  if (points.length) {
+    const reach = mergeRanges(mine
+      .filter((marker) => marker.type === 'box' && marker.trigger_behavior !== 'random')
+      .map((marker) => ({ start: Math.round(marker.start), end: Math.round(marker.end) })));
+    return { mode: 'point', at: Math.round(Math.min(...points)), reach };
+  }
   const ranges = mergeRanges(mine.map((marker) => ({ start: Math.round(marker.start), end: Math.round(marker.end) })));
   if (!ranges.length) return null;
   return { mode: 'random', ranges };
@@ -137,6 +147,15 @@ export function chanceInWindow(firing, window) {
   return Math.round((hit / total) * 100);
 }
 
+/**
+ * True when a point firing misses the window but one of its ASAP boxes runs into it,
+ * so it can still land there if it fires late.
+ */
+export function canReachWindow(firing, window) {
+  if (firing?.mode !== 'point' || !Array.isArray(firing.reach)) return false;
+  return firing.reach.some((range) => range.end > window.start && range.start < window.end);
+}
+
 /** Clamp a fraction-of-course setting to something sensible (0–50%). */
 export function windowSettings(input = {}) {
   const pick = (key) => {
@@ -154,6 +173,7 @@ export function windowSettings(input = {}) {
  */
 export function ruleWindow(rule, timing, windows = DEFAULT_WINDOWS) {
   const { length, lateStart } = timing;
+  // Current speed uses the acceleration window.
   if (rule === 'target') {
     return { start: Math.max(0, Math.round(lateStart - length * windows.targetBefore)), end: lateStart, endExclusive: true };
   }
@@ -164,7 +184,7 @@ export function ruleWindow(rule, timing, windows = DEFAULT_WINDOWS) {
 }
 
 function ruleFor(kind) {
-  return kind === 'target' ? 'target' : 'accel';
+  return kind === 'target' || kind === 'current' ? kind : 'accel';
 }
 
 const RARITY_ORDER = { unique: 0, evo: 1, rare: 2, normal: 3 };
@@ -213,18 +233,20 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
         const rule = ruleFor(kind);
         const window = ruleWindow(rule, timing, windows);
         const chance = chanceInWindow(firing, window);
-        if (chance <= 0) continue;
+        const possible = chance <= 0 && canReachWindow(firing, window);
+        if (chance <= 0 && !possible) continue;
         const existing = byRule.get(rule);
         if (existing && existing.effect === number) {
           existing.kinds.push(kind);
           continue;
         }
-        if (existing && existing.chance >= chance) continue;
+        if (existing && (existing.chance > chance || (existing.chance === chance && !existing.possible))) continue;
         byRule.set(rule, {
           rule,
           kinds: [kind],
           effect: number,
           chance,
+          possible,
           firing,
           window,
           span,
@@ -256,7 +278,11 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
   return {
     timing,
     windows,
-    ruleWindows: { accel: ruleWindow('accel', timing, windows), target: ruleWindow('target', timing, windows) },
+    ruleWindows: {
+      accel: ruleWindow('accel', timing, windows),
+      current: ruleWindow('current', timing, windows),
+      target: ruleWindow('target', timing, windows),
+    },
     considered,
     notOnCourse,
     recommendations,
