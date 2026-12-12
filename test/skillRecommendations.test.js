@@ -4,6 +4,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isUninheritableUnique,
+  canReachWindow,
   chanceInWindow,
   courseTiming,
   effectDuration,
@@ -73,10 +74,19 @@ describe('windows', () => {
       { type: 'box', start: 1600, end: 1800, trigger_behavior: 'asap' },
       { type: 'box', start: 1800, end: 2400, trigger_behavior: 'asap' },
     ], 1);
-    assert.deepEqual(firing, { mode: 'point', at: 1600 });
+    assert.deepEqual(firing, { mode: 'point', at: 1600, reach: [{ start: 1600, end: 2400 }] });
     assert.equal(chanceInWindow(firing, ruleWindow('accel', timing)), 100);
     // Target speed must fire before the late race, not right at its start.
     assert.equal(chanceInWindow(firing, ruleWindow('target', timing)), 0);
+    // And it can't wait its way back into the target window either.
+    assert.equal(canReachWindow(firing, ruleWindow('target', timing)), false);
+  });
+
+  test('an ASAP box that runs into the window can still land there late', () => {
+    const firing = firingFor([{ type: 'box', start: 825, end: 1067, trigger_behavior: 'asap' }], 1);
+    assert.equal(chanceInWindow(firing, { start: 987, end: 1227 }), 0);
+    assert.equal(canReachWindow(firing, { start: 987, end: 1227 }), true);
+    assert.equal(canReachWindow(firing, { start: 1100, end: 1227 }), false);
   });
 
   test('windows are a share of course length', () => {
@@ -106,6 +116,7 @@ describe('windows', () => {
 describe('recommendSkills', () => {
   const late = { type: 'box', target: 'layout', phase: 'late_and_beyond', trigger_behavior: 'asap' };
   const finalCorner = { type: 'box', target: 'layout', match: 'corner', select: 'last', trigger_behavior: 'asap' };
+  const midRace = { type: 'box', target: 'layout', phase: 'mid', trigger_behavior: 'asap' };
   const earlyStraight = { type: 'box', target: 'layout', match: 'straight', select: 'first', trigger_behavior: 'random' };
   const skills = [
     skill('Late Accel', 'Increases acceleration by 0.4 for 3.0s.', late),
@@ -113,6 +124,7 @@ describe('recommendSkills', () => {
     skill('Corner Velocity', 'Increases target speed by 0.35 for 5.0s.', finalCorner),
     skill('Late Current', 'Increases current speed by 0.35 for 3.0s.', late),
     skill('Late Velocity', 'Increases target speed by 0.35 for 3.0s.', late),
+    skill('Mid Accel', 'Increases acceleration by 0.4 for 3.0s.', midRace),
     skill('Early Velocity', 'Increases target speed by 0.35 for 3.0s.', earlyStraight),
     skill('Distance Gated', 'Increases acceleration by 0.4 for 3.0s.', { ...late, distance_types: ['sprint'] }),
     skill('Stat Skill', 'Speed stat +40.', late),
@@ -130,12 +142,20 @@ describe('recommendSkills', () => {
     const names = (rule) => result.recommendations.filter((r) => r.rule === rule).map((r) => r.skill);
     // Final corner starts at 1500, inside the accel window (1480–1840).
     // Uniques come first; the base form with no inherited version is left out.
-    assert.deepEqual(names('accel'), ['Strong Unique', 'Corner Accel', 'Late Accel', 'Late Current']);
+    assert.deepEqual(names('accel'), ['Strong Unique', 'Corner Accel', 'Late Accel', 'Mid Accel']);
+    // Current speed has its own tab, with the acceleration window.
+    assert.deepEqual(names('current'), ['Late Current']);
+    assert.deepEqual(result.ruleWindows.current, result.ruleWindows.accel);
+    // Mid race fires at its start, but if it waits (position, say) it can reach the window.
+    const mid = result.recommendations.find((r) => r.skill === 'Mid Accel');
+    assert.equal(mid.chance, 0);
+    assert.equal(mid.possible, true);
+    assert.equal(result.recommendations.find((r) => r.skill === 'Corner Accel').possible, false);
     // Target speed at 1500 is inside 1360–1600; firing right at 1600 is too late.
     assert.deepEqual(names('target'), ['Corner Velocity']);
     assert.deepEqual(result.ruleWindows.target, { start: 1360, end: 1600, endExclusive: true });
     assert.equal(result.notOnCourse, 1);
-    assert.equal(result.considered, 8);
+    assert.equal(result.considered, 9);
   });
 });
 
