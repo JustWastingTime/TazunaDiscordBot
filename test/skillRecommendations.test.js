@@ -249,8 +249,9 @@ describe('visualizer tourney list', () => {
     ];
     const list = visualizerTourneys(maps, tourneys, legacy);
     assert.deepEqual(list.map((x) => x.name), ['Cup', 'Other Cup']);
-    assert.deepEqual(list[0].races, [{ key: 't-cup-mile', label: 'Mile (Grand Finals)', course: 'Tokyo 1600m (counterclockwise)', racetrack: 'Tokyo', distance: '1600m', conditions: 'Winter · Snowy · Heavy' }]);
+    assert.deepEqual(list[0].races, [{ key: 't-cup-mile', label: 'Mile (Grand Finals)', category: 'Mile', rounds: 'Grand Finals', course: 'Tokyo 1600m (counterclockwise)', racetrack: 'Tokyo', distance: '1600m', conditions: 'Winter · Snowy · Heavy' }]);
     assert.equal(list[1].races[0].conditions, 'Fall');
+    assert.equal(list[1].races[0].category, 'Sprint', 'old rows use the part after the dash as the category');
     const race = findEventRace('t-cup-mile', maps, tourneys, legacy);
     assert.equal(race.map_id, 'Tokyo 1600m (counterclockwise)');
     assert.equal(race.track.weather, 'Snowy');

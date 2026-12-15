@@ -20,7 +20,8 @@ function conditionsOf(track) {
 
 /**
  * Tourneys with their races, for the visualizer's Tourney picker. Each race carries the
- * key `/map` uses for it (the customraces id), its maps.json course and its conditions.
+ * key `/map` uses for it (the customraces id), its category and rounds as set in Staff →
+ * Tourneys, its maps.json course and its conditions.
  * Old customraces.json rows (Bunny Invitational 2) are grouped by name prefix, unless a
  * dashboard tourney already holds them: same name (ignoring case and spacing), or every
  * one of the group's courses is already in one dashboard tourney (staff re-entered it).
@@ -37,6 +38,8 @@ export function visualizerTourneys(maps, tourneys = [], legacyRaces = []) {
       races.push({
         key: `t-${tourney.id}-${race.id}`,
         label: raceName(race),
+        category: race.label || '',
+        rounds: race.rounds || '',
         course: course.name,
         racetrack: course.racetrack || '',
         distance: course.distance_meters || '',
@@ -56,6 +59,8 @@ export function visualizerTourneys(maps, tourneys = [], legacyRaces = []) {
     legacy.get(group).races.push({
       key: String(row.id),
       label,
+      category: label,
+      rounds: '',
       course: course.name,
       racetrack: course.racetrack || row.track?.racetrack || '',
       distance: course.distance_meters || row.track?.distance_meters || '',
