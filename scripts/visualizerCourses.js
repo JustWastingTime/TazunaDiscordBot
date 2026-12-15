@@ -1,14 +1,7 @@
 // Course choices for the admin skill visualizer: League of Heroes rows and tourney
 // races next to Champions Meets and bare maps.json courses (G, 2026-12-15).
 import { sortedLohs, lohCourseLabel } from './leagueOfHeroes.js';
-import { raceConditions, raceName, sortTourneys, tourneyCustomRaces } from './tourneys.js';
-
-/** Old customraces.json rows are named "<Tourney> - <Race>"; split them into those two parts. */
-function splitLegacyName(name) {
-  const text = String(name ?? '');
-  const at = text.lastIndexOf(' - ');
-  return at > 0 ? [text.slice(0, at).trim(), text.slice(at + 3).trim()] : [text.trim(), text.trim()];
-}
+import { raceConditions, raceName, sortTourneys, splitLegacyName, tourneyCustomRaces } from './tourneys.js';
 
 function looseName(name) {
   return String(name ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -49,6 +42,7 @@ export function visualizerTourneys(maps, tourneys = [], legacyRaces = []) {
     if (races.length) out.push({ id: `t-${tourney.id}`, name: tourney.name, races });
   }
   const taken = new Set(out.map((tourney) => looseName(tourney.name)));
+  for (const tourney of tourneys || []) if (tourney.legacyGroup) taken.add(looseName(tourney.legacyGroup));
   const legacy = new Map();
   for (const row of legacyRaces || []) {
     if (!row?.id || !known.has(String(row.map_id || '').toLowerCase())) continue;

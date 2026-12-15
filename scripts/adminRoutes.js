@@ -50,6 +50,7 @@ import { findLoh } from './leagueOfHeroes.js';
 import {
   deleteTourney,
   GROUNDS,
+  importLegacyTourneys,
   listTourneys,
   saveTourney,
   SEASONS,
@@ -470,6 +471,11 @@ export function mountAdmin(app) {
 
   router.get('/tourneys', (_req, res) => {
     try {
+      // Old customraces.json tourneys (Bunny Invitational 2) show up here once, ready for teams.
+      if ((cache.customraces || []).length && (cache.maps || []).length) {
+        const added = importLegacyTourneys(cache.customraces, cache.maps);
+        if (added.length) console.log(`[tourney] imported ${added.map((t) => t.name).join(', ')} from customraces.json`);
+      }
       res.json(tourneyPayload());
     } catch (error) {
       jsonError(res, error);
