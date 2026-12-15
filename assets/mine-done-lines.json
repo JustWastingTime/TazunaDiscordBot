@@ -668,6 +668,10 @@
     "done": "I finished my training, and I give myself an A+! ♪ Hehe, just kidding. I need you to come check my work!",
     "lines": []
   },
+  "Sakura Laurel": {
+    "done": "I've finished training! Hehe, don't worry, I didn't push myself too hard. If you don't believe me, come see for yourself. ♪",
+    "lines": []
+  },
   "Satono Diamond": {
     "done": "I've finished training! Guess what? I ran by a mysterious alleyway near campus. Want to check it out together?",
     "lines": []
@@ -702,6 +706,10 @@
   },
   "Sweep Tosho": {
     "done": "I'm done training! You have some nerve for a familiar, not showing up until I message you! Hurry up!",
+    "lines": []
+  },
+  "Symboli Kris S": {
+    "done": "Solo training, complete. Standing by. I want you to see the results.",
     "lines": []
   },
   "Symboli Rudolf": {

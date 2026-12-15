@@ -4985,6 +4985,400 @@
             ]
         }
     },
+    {   "skill_name": "Simple and Sturdy", "description": "Moderately expend endurance to increase acceleration when in midpack or further back in the last spurt. If at Nakayama Racecourse, slightly recover endurance instead of expending it. (Late, Long)",
+        "effect": [
+            {
+                "description": "Increases acceleration by 0.4 for 1.5s. Recover HP by 1.5%.",
+                "conditions": [
+                    "Late Surger",
+                    "Long",
+                    "4th to 9th (CM), 5th to 12th (TT)",
+                    "Character is in their last spurt mode",
+                    "Nakayama Racecourse"
+                ]
+            },
+            {
+                "description": "Increases acceleration by 0.4 for 1.5s. Reduces HP by 2%.",
+                "conditions": [
+                    "Late Surger",
+                    "Long",
+                    "4th to 9th (CM), 5th to 12th (TT)",
+                    "Character is in their last spurt mode"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evoaccel",
+        "aliases": [
+            "simple and sturdy",
+            "ironclad",
+            "symboli kris s original evo"
+        ],
+        "horse": "Symboli Kris S (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "Win the Tenno Sho (Autumn) and Arima Kinen in both Classic and Senior Year",
+                    "Have at least 800 Power"
+                ]
+            },
+            {
+                "description": "Get at least 2 skills for Late aptitude"
+            }
+        ],
+        "downgrade": "Claw Forward",
+        "gametora_id": "108301111",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": [
+                        "long"
+                    ]
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Imposing Innovation", "description": "Increase velocity and slightly recover endurance when positioned toward the back upon approaching late-race. (Medium/Long)",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.35 for 2.4s. Recover HP by 1.5%.",
+                "conditions": [
+                    "Medium / Long",
+                    "5th to 9th (CM), 6th to 12th (TT)",
+                    "Random point in the second half of mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "imposing innovation",
+            "revolutionary presence",
+            "symboli kris s original evo"
+        ],
+        "horse": "Symboli Kris S (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "In the 「突撃！商店街セール」 (Shopping District Sale) training event, get the good outcome after selecting choice #2",
+                    "Have at least 600 Stamina"
+                ]
+            },
+            {
+                "description": [
+                    "Get at least 2 skills for Long aptitude",
+                    "Get at least 2 skills for Medium aptitude"
+                ]
+            },
+            {
+                "description": "Get at least 2 Recovery-type skills"
+            }
+        ],
+        "downgrade": "Sure Shot",
+        "gametora_id": "108301211",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": [
+                        "medium",
+                        "long"
+                    ]
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Bloom Down the Branch", "description": "Greatly increase velocity on a straight.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.45 for 3.0s. 30s cooldown.",
+                "conditions": [
+                    "Random point on a random straight"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "bloom down the branch",
+            "trail of blooming sakura",
+            "sakura chiyono o ballroom evo"
+        ],
+        "horse": "Sakura Chiyono O (Ballroom)",
+        "requirements": [
+            {
+                "description": "Get at least 3 Speed-type skills"
+            },
+            {
+                "description": "Have at least 800 Speed"
+            }
+        ],
+        "downgrade": "Beeline Burst",
+        "gametora_id": "106902111",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "straight",
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "I Don't Wanna Lose!", "description": "Recover endurance and increase velocity when engaging in a challenge midpack mid-race. (Medium)",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.35 for 2.4s. Recover HP by 5.5%.",
+                "conditions": [
+                    "Medium",
+                    "3rd to 7th (CM), 4th to 10th (TT)",
+                    "Blocked at the sides for ≥2s",
+                    "Mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "i don't wanna lose!",
+            "i dont wanna lose",
+            "i don't want to lose",
+            "sakura chiyono o ballroom evo"
+        ],
+        "horse": "Sakura Chiyono O (Ballroom)",
+        "requirements": [
+            {
+                "description": [
+                    "Win any G1 race as Pace Chaser 2 times",
+                    "Have at least 800 Power"
+                ]
+            },
+            {
+                "description": "Get at least 4 skills for Medium aptitude"
+            }
+        ],
+        "downgrade": "Burning Soul",
+        "gametora_id": "106902211",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "phase": "mid",
+                    "trigger_behavior": "asap",
+                    "distance_types": [
+                        "medium"
+                    ]
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Elegant Phosphorescence", "description": "Recover endurance and slightly increase velocity upon approaching late-race. (Pace Chaser)",
+        "effect": [
+            {
+                "description": "Recover HP by 5.5%. Increases target speed by 0.15 for 3.0s.",
+                "conditions": [
+                    "Pace Chaser",
+                    "Random point in the second half of mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evorecovery",
+        "aliases": [
+            "elegant phosphorescence",
+            "beautiful phosphorescence",
+            "mejiro ardan ballroom evo"
+        ],
+        "horse": "Mejiro Ardan (Ballroom)",
+        "requirements": [
+            {
+                "description": "Get at least 2 Recovery-type skills"
+            },
+            {
+                "description": "Have at least 600 Stamina"
+            }
+        ],
+        "downgrade": "Indomitable",
+        "gametora_id": "107102111",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "mid",
+                    "clip_within_segment_start_ratio": 0.5,
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Fleeting Afterglow", "description": "Moderately expend endurance to massively increase velocity on a straight during the last spurt. (Pace, Medium)",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.55 for 3.0s. Reduces HP by 2%.",
+                "conditions": [
+                    "Pace Chaser",
+                    "Medium",
+                    "Late race and beyond",
+                    "Final non-corner"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "fleeting afterglow",
+            "ephemeral afterglow",
+            "mejiro ardan ballroom evo"
+        ],
+        "horse": "Mejiro Ardan (Ballroom)",
+        "requirements": [
+            {
+                "description": [
+                    "Win the Tokyo Yushun (Japanese Derby) and Tenno Sho (Autumn)",
+                    "Get at least 4 skills for Medium aptitude"
+                ]
+            },
+            {
+                "description": "Get at least 2 skills for Pace aptitude"
+            },
+            {
+                "description": "Have at least 800 Speed"
+            }
+        ],
+        "downgrade": "Flash Forward",
+        "gametora_id": "107102211",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "select": "last",
+                    "trigger_behavior": "asap",
+                    "distance_types": [
+                        "medium"
+                    ]
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Open All the Buds", "description": "Greatly increase velocity mid-race. (Late Surger)",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.45 for 2.4s.",
+                "conditions": [
+                    "Late Surger",
+                    "Random point in mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "open all the buds",
+            "advancing sakura front",
+            "sakura laurel original evo"
+        ],
+        "horse": "Sakura Laurel (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "Win the Tenno Sho (Spring)",
+                    "Have at least 600 Stamina"
+                ]
+            },
+            {
+                "description": "Get at least 2 skills for Late aptitude"
+            }
+        ],
+        "downgrade": "Keep Going!",
+        "gametora_id": "107601111",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "phase": "mid",
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Blossom for Us!", "description": "Greatly surge ahead if still going strong in the early part of late-race. (Late, Long)",
+        "effect": [
+            {
+                "description": "Increases current speed by 0.45 for 3.0s.",
+                "conditions": [
+                    "Long",
+                    "Late Surger",
+                    "Enough stamina to do a full last spurt",
+                    "Random point in the first half of late race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "blossom for us!",
+            "blossom for us",
+            "let's bloom in the moment",
+            "sakura laurel original evo"
+        ],
+        "horse": "Sakura Laurel (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "Trigger the 「その体には努力が宿っている」 (Senior Year, early November) training event",
+                    "Get at least 3 Speed-type skills"
+                ]
+            },
+            {
+                "description": "Have at least 800 Speed"
+            },
+            {
+                "description": "Get at least 2 skills for Long aptitude"
+            }
+        ],
+        "downgrade": "In One Fell Swoop",
+        "gametora_id": "107601211",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late",
+                    "clip_within_segment_end_ratio": 0.5,
+                    "trigger_behavior": "random",
+                    "distance_types": [
+                        "long"
+                    ]
+                }
+            ]
+        }
+    },
     {   "skill_name": "Rising to Umadol Stardom!",
         "description": "Increase velocity and slightly recover endurance when engaging in a challenge mid-race. (Dirt)",
         "effect": [
@@ -13766,7 +14160,8 @@
         "evolutions": [
             "I Won't Lose!",
             "I-I'm Doing My Best!",
-            "Ladylike Resolve"
+            "Ladylike Resolve",
+            "Elegant Phosphorescence"
         ],
         "gametora_id": "200471",
         "activation_map": {
@@ -24400,6 +24795,194 @@
                     "clip_start_ratio": 0.66,
                     "clip_end_ratio": 0.68,
                     "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Mission: Triumph", "description": "Increase velocity when positioned midpack on a straight around halfway through the race or later. If it's downhill, increase velocity continuously.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.35 for 6.0s.",
+                "inherited": "Increases target speed by 0.15 for 3.6s.",
+                "conditions": [
+                    "4th to 7th (CM), 5th to 10th (TT)",
+                    "Not a corner",
+                    "Downhill",
+                    "After 40% of the race"
+                ]
+            },
+            {
+                "description": "Increases target speed by 0.35 for 5.0s.",
+                "inherited": "Increases target speed by 0.15 for 3.0s.",
+                "conditions": [
+                    "4th to 7th (CM), 5th to 10th (TT)",
+                    "Not a corner",
+                    "After 40% of the race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "mission: triumph",
+            "mission triumph",
+            "symboli kris s original"
+        ],
+        "horse": "Symboli Kris S (Original)",
+        "gametora_id": "100831",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "elevation",
+                    "match": "downhill",
+                    "clip_start_ratio": 0.4,
+                    "trigger_behavior": "asap",
+                    "effect": 1
+                },
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "clip_start_ratio": 0.4,
+                    "trigger_behavior": "asap",
+                    "effect": 2
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Watch! Me! BLOOM!", "description": "If the skill user engaged in a challenge mid-race, her determination to realize her dreams increases acceleration continuously when well-positioned with 650m remaining.",
+        "effect": [
+            {
+                "description": "Increases acceleration by 0.4 for 5.0s.",
+                "inherited": "Increases acceleration by 0.2 for 3.0s.",
+                "conditions": [
+                    "3rd to 4th (CM), 4th to 5th (TT)",
+                    "≤651m of the race remaining",
+                    "≥649m of the race remaining"
+                ],
+                "preconditions": [
+                    "Blocked at the sides for ≥2s",
+                    "Mid race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowaccel",
+        "aliases": [
+            "watch! me! bloom!",
+            "watch me bloom",
+            "sakura chiyono o ballroom"
+        ],
+        "horse": "Sakura Chiyono O (Ballroom)",
+        "gametora_id": "110691",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "phase": "mid",
+                    "trigger_behavior": "precondition",
+                    "disable_auto_phase_clip": true
+                },
+                {
+                    "type": "line",
+                    "distance_mode": "remaining",
+                    "value": 650
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Danser le Présent", "description": "Expend endurance to increase velocity and slightly surge ahead when well-positioned on the final straight late-race with another runner close behind.",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.35 and current speed by 0.15 for 5.0s. Reduces HP by 3%.",
+                "inherited": "Increases target speed by 0.15 and current speed by 0.035 for 3.0s. Reduces HP by 3%.",
+                "conditions": [
+                    "2nd to 4th (CM), 2nd to 5th (TT)",
+                    "≤1 length ahead",
+                    "Late race and beyond",
+                    "Final non-corner"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "danser le présent",
+            "danser le present",
+            "mejiro ardan ballroom"
+        ],
+        "horse": "Mejiro Ardan (Ballroom)",
+        "gametora_id": "110711",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "not_a_corner",
+                    "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "World in Bloom", "description": "Moderately increase velocity when positioned midpack halfway through the race. If it's a long-distance race, increase this skill's duration and greatly recover endurance.",
+        "effect": [
+            {
+                "description": "Recover HP by 7.5%. Increases target speed by 0.25 for 6.0s.",
+                "inherited": "Recover HP by 3.5%. Increases target speed by 0.05 for 3.6s.",
+                "conditions": [
+                    "Long",
+                    "3rd to 7th (CM), 4th to 10th (TT)",
+                    "After 50% of the race",
+                    "Before 51% of the race"
+                ]
+            },
+            {
+                "description": "Increases target speed by 0.25 for 5.0s.",
+                "inherited": "Increases target speed by 0.05 for 3.0s.",
+                "conditions": [
+                    "3rd to 7th (CM), 4th to 10th (TT)",
+                    "After 50% of the race",
+                    "Before 51% of the race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "world in bloom",
+            "sakura laurel original"
+        ],
+        "horse": "Sakura Laurel (Original)",
+        "gametora_id": "100761",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start_ratio": 0.5,
+                    "clip_end_ratio": 0.51,
+                    "trigger_behavior": "asap",
+                    "distance_types": [
+                        "long"
+                    ],
+                    "effect": 1
+                },
+                {
+                    "type": "box",
+                    "clip_start_ratio": 0.5,
+                    "clip_end_ratio": 0.51,
+                    "trigger_behavior": "asap",
+                    "effect": 2
                 }
             ]
         }
