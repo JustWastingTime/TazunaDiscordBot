@@ -120,6 +120,13 @@ export const COMMAND_DOCS = {
       'Draws a course map: straights, corners, slopes and the race phases, so you can plan where skills land. Start typing a track and pick it from the list.',
     examples: ['/map name:Tokyo 2400m'],
   },
+  tourney: {
+    audience: 'member',
+    category: 'lookups',
+    details:
+      "Shows a tourney: its stage dates in your own time zone, every race's track and conditions (season, weather, ground), the teams and, once it's over, the podium. Pick a race from the dropdown to see its course map. Tourney races also show up in `/map`.\n\nServer staff add tourneys on the dashboard under **Staff → Tourneys**. Everyone on a team gets a tourney badge on `/profile` when the tourney ends: a gold, silver or bronze rosette for the top 3 teams and a pin for taking part.",
+    examples: ['/tourney name:Bunny Invitational 2'],
+  },
   epithet: {
     audience: 'member',
     category: 'lookups',

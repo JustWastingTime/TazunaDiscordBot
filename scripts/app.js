@@ -17,6 +17,17 @@ import {
   verifyKeyMiddleware,
 } from 'discord-interactions';
 import { buildLohEmbed, findLoh, lohAutocompleteChoices, lohNotFoundMessage } from './leagueOfHeroes.js';
+import {
+  buildTourneyMessage,
+  findTourney,
+  getTourney,
+  listTourneys,
+  tourneyAutocompleteChoices,
+  tourneyCustomRaces,
+  tourneyNotFoundMessage,
+  tourneyRaceMapKey,
+} from './tourneys.js';
+import { guildNames } from './guildNames.js';
 import { scheduleColors, truncate, buildSupporterEmbed, buildSupporterComponents, buildSupporterEventEmbed, buildSkillEmbed, buildSkillComponents, parseSkillNavCustomId, getColor, getCustomEmoji, parseEmojiForDropdown, buildEventEmbed, buildUmaEmbed, buildUmaComponents, buildRaceEmbed, buildCMEmbed, buildMapEmbed, capitalize, buildResourceEmbed, buildEpithetEmbed, buildEpithetListPayload, EPITHET_PAGINATION_ID_PREFIX, DiscordRequest } from './utils.js';
 import cache, { updateCache } from './githubCache.js';
 import { handleHelpCommand, handleHelpComponent, helpAutocompleteChoices, isHelpCommand, isHelpComponent } from './helpHandlers.js';
@@ -556,11 +567,11 @@ async function buildSkillEmbedWithMap(skill, supporterList, req, options = {}) {
 
   if (mapOverride) {
     if (mapOverrideQuery) {
-      override = resolveMapOverride(mapOverride, cache.maps, cache.customraces);
-      mapOverrideCandidates = resolveMapCatalogMatches(mapOverrideQuery, cache.maps, cache.customraces);
+      override = resolveMapOverride(mapOverride, cache.maps, mapCustomRaces());
+      mapOverrideCandidates = resolveMapCatalogMatches(mapOverrideQuery, cache.maps, mapCustomRaces());
       if (mapOverrideCandidates.length < 2) mapOverrideCandidates = [];
     } else {
-      const selection = resolveMapOverrideSelection(mapOverride, cache.maps, cache.customraces);
+      const selection = resolveMapOverrideSelection(mapOverride, cache.maps, mapCustomRaces());
       override = selection.entry;
       mapOverrideCandidates = selection.candidates;
       activeMapOverrideQuery = selection.query;
@@ -727,6 +738,25 @@ async function resolveCatalogMapImageUrl(resolved, req) {
 async function buildMapLookupPayload(resolved, req) {
   const imageUrl = await resolveCatalogMapImageUrl(resolved, req);
   return buildMapEmbed(resolved, imageUrl);
+}
+
+// customraces.json plus every tourney race, so /map and /skill map_override find tourney tracks.
+function mapCustomRaces() {
+  let tourneyRaces = [];
+  try {
+    tourneyRaces = tourneyCustomRaces(cache.maps);
+  } catch (err) {
+    console.warn('[tourney] could not read tourneys for /map:', err.message);
+  }
+  return [...(cache.customraces || []), ...tourneyRaces];
+}
+
+// The hosting server's name for /tourney, without holding the reply up for long.
+async function tourneyHostName(guildId) {
+  if (!guildId) return null;
+  const lookup = guildNames([guildId]).then((names) => names.get(String(guildId)) || null).catch(() => null);
+  const timeout = new Promise((resolve) => { const t = setTimeout(() => resolve(null), 1200); t.unref?.(); });
+  return Promise.race([lookup, timeout]);
 }
 
 // Bug report destination (overridable via env)
@@ -905,8 +935,15 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    if (data.name === 'tourney' && focus.optionName === 'name') {
+      return res.send({
+        type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
+        data: { choices: tourneyAutocompleteChoices(listTourneys(), focus.value, { guildId: req.body.guild_id || null }) },
+      });
+    }
+
     if (data.name === 'map' && focus.optionName === 'name') {
-      const choices = buildMapCatalogAutocompleteChoices(focus.value, cache.maps, cache.customraces);
+      const choices = buildMapCatalogAutocompleteChoices(focus.value, cache.maps, mapCustomRaces());
       return res.send({
         type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
         data: { choices },
@@ -914,7 +951,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
     }
 
     if (data.name === 'skill' && focus.optionName === 'map_override') {
-      const choices = buildMapOverrideAutocompleteChoices(focus.value, cache.maps, cache.customraces);
+      const choices = buildMapOverrideAutocompleteChoices(focus.value, cache.maps, mapCustomRaces());
       return res.send({
         type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
         data: { choices },
@@ -1377,10 +1414,28 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    // "tourney" command: a tourney's schedule, race tracks and conditions, teams and podium
+    if (name === 'tourney') {
+      const query = data.options?.find((opt) => opt.name === 'name')?.value ?? '';
+      const list = listTourneys();
+      const tourney = findTourney(list, query);
+      if (!tourney) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { flags: InteractionResponseFlags.EPHEMERAL, content: tourneyNotFoundMessage(list, query) },
+        });
+      }
+      const hostName = await tourneyHostName(tourney.guildId);
+      return res.send({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: buildTourneyMessage(tourney, cache.maps, { hostName }),
+      });
+    }
+
     // "map" command
     if (name === 'map') {
       const mapQuery = data.options?.find((opt) => opt.name === 'name')?.value ?? '';
-      const matches = resolveMapCatalogMatches(mapQuery, cache.maps, cache.customraces);
+      const matches = resolveMapCatalogMatches(mapQuery, cache.maps, mapCustomRaces());
 
       if (matches.length === 0) {
         return res.send({
@@ -2911,9 +2966,27 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
+    // /tourney race dropdown: that race's course map, just for the person who picked it
+    if (custom_id.startsWith('tourney_map:')) {
+      const tourney = getTourney(custom_id.slice('tourney_map:'.length));
+      const race = tourney?.races?.find((r) => r.id === values?.[0]);
+      const resolved = tourney && race ? resolveMapOverride(tourneyRaceMapKey(tourney, race), cache.maps, mapCustomRaces()) : null;
+      if (!resolved) {
+        return res.send({
+          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+          data: { flags: InteractionResponseFlags.EPHEMERAL, content: '❌ That race is no longer in the tourney.' },
+        });
+      }
+      const mapPayload = await buildMapLookupPayload(resolved, req);
+      return res.send({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: { flags: InteractionResponseFlags.EPHEMERAL, ...mapPayload },
+      });
+    }
+
     if (custom_id === "map_select") {
       const selectedKey = values[0];
-      const resolved = resolveMapOverride(selectedKey, cache.maps, cache.customraces);
+      const resolved = resolveMapOverride(selectedKey, cache.maps, mapCustomRaces());
 
       if (!resolved) {
         return res.send({

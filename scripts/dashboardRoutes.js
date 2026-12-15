@@ -79,6 +79,7 @@ import {
 } from './dashboardAuth.js';
 import { mountAdmin } from './adminRoutes.js';
 import cache from './githubCache.js';
+import { deleteTourney, listGuildTourneys, saveTourney, tourneyPhase, TOURNEY_LIMITS, SEASONS, WEATHERS, GROUNDS } from './tourneys.js';
 import { sendAsPersona, sendChannelMessage } from './quizDiscord.js';
 import {
   FIX_WINDOW_MS,
@@ -827,6 +828,51 @@ export function mountDashboard(app) {
         console.warn(`[dashboard] could not list channels for ${ctx.guildId}: ${error.message}`);
         res.json({ channels: [], error: 'Could not load this server’s channels from Discord. Is the bot still in the server?' });
       }
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  // Tourneys this server hosts: race tracks and conditions, stage dates, teams and placings.
+  const tourneyPayload = (guildId) => ({
+    tourneys: listGuildTourneys(guildId).map((t) => ({ ...t, phase: tourneyPhase(t) })),
+    courses: (cache.maps || []).filter((m) => m?.name).map((m) => ({
+      name: m.name,
+      racetrack: m.racetrack || '',
+      distance: m.distance_meters || '',
+      terrain: m.terrain || '',
+    })),
+    options: { seasons: SEASONS, weathers: WEATHERS, grounds: GROUNDS, limits: TOURNEY_LIMITS },
+  });
+
+  api.get('/tourneys', async (req, res) => {
+    try {
+      const ctx = await requireManager(req, res);
+      if (!ctx) return;
+      res.json(tourneyPayload(ctx.guildId));
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  api.put('/tourneys', async (req, res) => {
+    try {
+      const ctx = await requireManager(req, res);
+      if (!ctx) return;
+      const saved = saveTourney(ctx.guildId, req.body?.tourney, { maps: cache.maps, editorId: ctx.user.discordId });
+      res.json({ ...tourneyPayload(ctx.guildId), savedId: saved.id });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  api.delete('/tourneys', async (req, res) => {
+    try {
+      const ctx = await requireManager(req, res);
+      if (!ctx) return;
+      const removed = deleteTourney(ctx.guildId, req.query.id);
+      if (!removed) return res.status(404).json({ error: 'Tourney not found.' });
+      res.json(tourneyPayload(ctx.guildId));
     } catch (error) {
       jsonError(res, error);
     }

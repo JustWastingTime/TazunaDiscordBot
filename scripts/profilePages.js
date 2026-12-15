@@ -9,6 +9,7 @@ import cache from './githubCache.js';
 import { buildProfileEmbedForViewerId, buildProfileFunEmbed, commandCircleMaxAgeMs } from './clubService.js';
 import { getUserLinkByViewerId } from './clubDatabase.js';
 import { buildProfileBadgesFull } from './clubTenure.js';
+import { withTourneyBadges } from './tourneys.js';
 import { BADGE_IMAGE_NAME, badgeCaption, renderBadgeImage } from './badgeImage.js';
 import { getOshi, oshiThumbnail } from './oshi.js';
 
@@ -70,7 +71,12 @@ export async function buildFunPage(entry, options = {}) {
       monthly: entry.monthly,
       currentCircleId: entry.currentCircleId,
       ...options,
+    }).catch((err) => {
+      console.warn('[badges] profile badges failed:', err.message);
+      return null;
     });
+    // Tourney badges count everywhere, also outside a server with registered clubs.
+    badges = withTourneyBadges(badges, { umaId: entry.viewerId, discordId: link?.discordUserId || null });
     const png = badges ? renderBadgeImage(badges) : null;
     if (png) file = { filename: BADGE_IMAGE_NAME, buffer: png, mime: 'image/png' };
   } catch (err) {

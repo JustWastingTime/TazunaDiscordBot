@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-12-15-tourneys",
+    "date": "2026-12-15",
+    "lines": [
+      "New /tourney command: see a tourney's stage dates, every race track with its conditions, the teams and the podium, and open any race's course map.",
+      "Club staff can add tourneys on the dashboard under Staff > Tourneys. Tourney races also show up in /map.",
+      "New tourney badges on /profile: gold, silver and bronze rosettes for the top 3 teams and a pin for everyone who took part."
+    ]
+  },
+  {
     "id": "2026-12-15-support-events",
     "date": "2026-12-15",
     "lines": [
