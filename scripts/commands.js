@@ -233,6 +233,23 @@ const LOH_COMMAND = {
   contexts: [0, 1, 2],
 };
 
+const TOURNEY_COMMAND = {
+  name: 'tourney',
+  description: "A tourney's schedule, race tracks and conditions, and results",
+  options: [
+    {
+      type: 3,
+      name: 'name',
+      description: 'Name of the tourney',
+      required: true,
+      autocomplete: true,
+    },
+  ],
+  type: 1,
+  integration_types: [0, 1],
+  contexts: [0, 1, 2],
+};
+
 const MAP_COMMAND = {
   name: 'map',
   description: 'Lookup a course map',
@@ -907,6 +924,7 @@ const ALL_COMMANDS = [
   CM_COMMAND,
   LOH_COMMAND,
   MAP_COMMAND,
+  TOURNEY_COMMAND,
   REGISTER_COMMAND,
   PROFILE_COMMAND,
   CLUB_COMMAND,

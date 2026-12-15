@@ -2,7 +2,8 @@
 //
 // Same patches as the dashboard's trainer profile (DustBunnyDashboard src/TrainerPatches.tsx):
 // round tenure patches with an icon per milestone, shield patches for gold, silver and bronze
-// with a count bubble, and the next tenure patch greyed out at the end.
+// with a count bubble, a rosette per tourney played (gold/silver/bronze for the top 3 teams, teal
+// for taking part), and the next tenure patch greyed out at the end.
 import { Resvg } from '@resvg/resvg-js';
 import { premiumImageFontOptions } from './leaderboardImage.js';
 
@@ -30,8 +31,49 @@ const MEDALS = {
   3: { palette: { edge: '#b06b3a', fabric: '#f8dcc6', ink: '#94532a', band: '#a5612f' }, band: '3rd' },
 };
 
-const tenurePalette = (index) => (index < 5 ? TENURE_PALETTES[index] : TENURE_PALETTES[4 + ((index - 4) % 3)]);
 const f = (n) => Number(n.toFixed(2));
+const TOURNEY_PALETTE = { edge: '#3f8f95', fabric: '#d6f0f0', ink: '#2c7076', band: '#378188' };
+
+/** Scalloped rosette edge around (32, 30). */
+export function rosettePath(n = 16, inner = 24, outer = 30.5) {
+  const pt = (r, a) => `${f(32 + Math.cos(a) * r)} ${f(30 + Math.sin(a) * r)}`;
+  let d = `M${pt(inner, -Math.PI / 2)}`;
+  for (let i = 0; i < n; i += 1) {
+    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const a1 = a0 + (2 * Math.PI) / n;
+    d += ` Q${pt(outer, (a0 + a1) / 2)} ${pt(inner, a1)}`;
+  }
+  return `${d}Z`;
+}
+const ROSETTE = rosettePath();
+const ROSETTE_SHADOW = rosettePath(16, 25.5, 32);
+
+/** Laurel sprigs with the place number (top 3), or a little race flag (took part). */
+function tourneyIcon(place, color) {
+  if (!place) {
+    return `<g fill="${color}"><rect x="25" y="16" width="2.4" height="21" rx="1.2"/>`
+      + '<path d="M27.4 17.5h12.6l-3.2 4.6 3.2 4.6H27.4z"/>'
+      + '<path d="M30.5 17.5h3.1v3.1h-3.1zM36.7 17.5h3.1M33.6 20.6h3.1v3h-3.1zM30.5 23.6h3.1v3.1h-3.1z" fill="#fff" opacity=".75"/></g>';
+  }
+  // Four leaves a side on an arc around the number, each tilted along the arc.
+  const leaves = [0, 1, 2, 3].map((i) => {
+    const deg = 118 + i * 30;
+    const r = (deg * Math.PI) / 180;
+    const x = 32 + Math.cos(r) * 12.5;
+    const y = 27 + Math.sin(r) * 12.5;
+    const tilt = deg + 25;
+    return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="1.6" ry="3.3" transform="rotate(${f(tilt)} ${f(x)} ${f(y)})"/>`
+      + `<ellipse cx="${f(64 - x)}" cy="${f(y)}" rx="1.6" ry="3.3" transform="rotate(${f(-tilt)} ${f(64 - x)} ${f(y)})"/>`;
+  }).join('');
+  return `<g fill="${color}">${leaves}</g>`
+    + `<text x="32" y="33" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="15" fill="${color}">${place}</text>`;
+}
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
+}
+
+const tenurePalette = (index) => (index < 5 ? TENURE_PALETTES[index] : TENURE_PALETTES[4 + ((index - 4) % 3)]);
 
 function tenureIcon(months, color) {
   if (months === 3) {
@@ -71,24 +113,39 @@ function trophyIcon(color) {
     + '<path d="M29.5 20.5l1.6 1.4-.5 2.1 1.4-1 1.4 1-.5-2.1 1.6-1.4h-2l-.5-1.9-.5 1.9z" fill="#fff" opacity=".85"/></g>';
 }
 
+const OUTLINES = {
+  round: '<circle cx="32" cy="32" r="29"/>',
+  shield: '<path d="M32 3.5 56 11v20.5C56 46 45.5 55.5 32 60.5 18.5 55.5 8 46 8 31.5V11z"/>',
+  rosette: `<path d="${ROSETTE}"/>`,
+};
+const STITCHES = {
+  round: '<circle cx="32" cy="32" r="24.5"/>',
+  shield: '<path d="M32 8.6 51.2 14.6v16.9C51.2 43.4 42.9 51.4 32 55.6 21.1 51.4 12.8 43.4 12.8 31.5V14.6z"/>',
+  rosette: '<circle cx="32" cy="30" r="19.5"/>',
+};
+const SHADOWS = {
+  round: '<circle cx="32" cy="32" r="31" fill="#2c2026"/>',
+  shield: '<path d="M32 2 58 10v21.5C58 47 47 57 32 62 17 57 6 47 6 31.5V10z" fill="#2c2026"/>',
+  rosette: `<path d="${ROSETTE_SHADOW}" fill="#2c2026"/>`,
+};
+/** The two ribbon tails hanging under a rosette. */
+const ROSETTE_TAILS = 'M24 44 17 62.5l4.6-2.2 2.6 4L31 46zM40 44l7 18.5-4.6-2.2-2.6 4L33 46z';
+
 function patchSvg({ shape, palette, icon, band, count = 0, locked = false }) {
-  const outline = shape === 'round'
-    ? '<circle cx="32" cy="32" r="29"/>'
-    : '<path d="M32 3.5 56 11v20.5C56 46 45.5 55.5 32 60.5 18.5 55.5 8 46 8 31.5V11z"/>';
-  const stitch = shape === 'round'
-    ? '<circle cx="32" cy="32" r="24.5"/>'
-    : '<path d="M32 8.6 51.2 14.6v16.9C51.2 43.4 42.9 51.4 32 55.6 21.1 51.4 12.8 43.4 12.8 31.5V14.6z"/>';
+  const outline = OUTLINES[shape];
+  const stitch = STITCHES[shape];
   const bubble = count > 1
     ? `<g><rect x="42" y="0" width="${count > 9 ? 24 : 21}" height="17" rx="8.5" fill="${palette.band}" stroke="#fff" stroke-width="2"/>`
       + `<text x="${count > 9 ? 54 : 52.5}" y="12.6" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="10" fill="#fff">×${count}</text></g>`
     : '';
   return `<g opacity="${locked ? 0.8 : 1}">`
-    + `<g transform="translate(0 2)" opacity=".22">${shape === 'round' ? '<circle cx="32" cy="32" r="31" fill="#2c2026"/>' : '<path d="M32 2 58 10v21.5C58 47 47 57 32 62 17 57 6 47 6 31.5V10z" fill="#2c2026"/>'}</g>`
-    + `<g fill="${palette.fabric}" stroke="${palette.edge}" stroke-width="5">${outline}</g>`
+    + `<g transform="translate(0 2)" opacity=".22">${SHADOWS[shape]}</g>`
+    + (shape === 'rosette' ? `<path d="${ROSETTE_TAILS}" fill="${palette.band}" stroke="${palette.edge}" stroke-width="1.2" stroke-linejoin="round"/>` : '')
+    + `<g fill="${palette.fabric}" stroke="${palette.edge}" stroke-width="${shape === 'rosette' ? 3.5 : 5}">${outline}</g>`
     + `<g fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.3" stroke-dasharray="2.6 2.2" stroke-linecap="round">${stitch}</g>`
     + icon
     + `<path d="M14 41.5h36l-2.5 5 2.5 5H14l2.5-5z" fill="${palette.band}"/>`
-    + `<text x="32" y="49.6" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="8.4" fill="#fff" letter-spacing=".4">${band}</text>`
+    + `<text x="32" y="49.6" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="8.4" fill="#fff" letter-spacing=".4">${escapeXml(band)}</text>`
     + `${bubble}</g>`;
 }
 
@@ -104,6 +161,10 @@ export function badgePatches(badges) {
     if (!count) continue;
     const { palette, band } = MEDALS[place];
     patches.push({ shape: 'shield', palette, icon: trophyIcon(palette.ink), band, count });
+  }
+  for (const badge of badges?.tourneys || []) {
+    const palette = badge.place ? MEDALS[badge.place].palette : TOURNEY_PALETTE;
+    patches.push({ shape: 'rosette', palette, icon: tourneyIcon(badge.place, palette.ink), band: badge.short || 'CUP' });
   }
   if (badges?.nextTenure && patches.length) {
     patches.push({ shape: 'round', palette: LOCKED, icon: tenureIcon(badges.nextTenure.months, LOCKED.ink), band: badges.nextTenure.short, locked: true });
@@ -155,6 +216,12 @@ export function badgeCaption(badges, { medals = true } = {}) {
     .map((place) => [place, (badges?.medals || []).filter((medal) => medal.place === place).length])
     .filter(([, count]) => count);
   if (medals && counts.length) lines.push(counts.map(([place, count]) => `${MEDAL_EMOJI[place]} ×${count}`).join('  '));
+  const tourneys = badges?.tourneys || [];
+  if (tourneys.length) {
+    const shown = tourneys.slice(0, 4).map((t) => `${t.place ? MEDAL_EMOJI[t.place] : '🏁'} ${t.name}`);
+    if (tourneys.length > 4) shown.push(`+${tourneys.length - 4} more`);
+    lines.push(shown.join(' · '));
+  }
   if (badges?.nextTenure) lines.push(`-# Next badge: ${badges.nextTenure.label} in ${badges.nextTenure.monthsToGo} month${badges.nextTenure.monthsToGo === 1 ? '' : 's'}`);
   return lines.join('\n');
 }

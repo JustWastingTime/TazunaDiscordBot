@@ -2,6 +2,7 @@ import { fetchUmaJson, getUserProfileUrl } from './clubService.js';
 import { getGuildClubs } from './clubDatabase.js';
 import { getEffectiveJstPeriod } from './dashboardPerformance.js';
 import { getTenureCache, listMemberDirectory, recordTrainerName, saveTenureCache, saveTenureCacheMany } from './dashboardStore.js';
+import { withTourneyBadges } from './tourneys.js';
 import { buildTrainerBadges, medalsInClubs, tenureBadges, warmClubMonths } from './clubMedals.js';
 
 function monthIndex(year, month) {
@@ -192,10 +193,10 @@ export async function buildMemberProfile(guildId, umaId) {
   const directory = listMemberDirectory(guildId).find((row) => row.umaId === id);
   const current = registered.find((club) => club.id === summary.currentCircleId) || null;
   const lastStint = summary.stints[summary.stints.length - 1] || null;
-  const badges = await buildTrainerBadges(id, summary).catch((error) => {
+  const badges = withTourneyBadges(await buildTrainerBadges(id, summary).catch((error) => {
     console.warn(`[medals] badges for ${id}: ${error.message}`);
     return null;
-  });
+  }), { umaId: id, discordId: directory?.discordId || null });
   return {
     umaId: id,
     ign: summary.ign || directory?.ign || id,
