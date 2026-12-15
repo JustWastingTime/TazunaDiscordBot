@@ -45,6 +45,9 @@ import { applyScheduleCmDate, listScheduleEvents } from './scheduleService.js';
 import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
 import { buildWheelCatalog } from './wheelCatalog.js';
 import { cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
+import { findLoh } from './leagueOfHeroes.js';
+import { listTourneys } from './tourneys.js';
+import { findEventRace, visualizerLohs, visualizerTourneys } from './visualizerCourses.js';
 
 const previewHits = new Map();
 
@@ -84,11 +87,31 @@ function findMap(query) {
   }) || null;
 }
 
-async function resolveCourse({ cmNumber, mapQuery }) {
+function readTourneys() {
+  try {
+    return listTourneys();
+  } catch (err) {
+    console.warn('[tourney] could not read tourneys for the visualizer:', err.message);
+    return [];
+  }
+}
+
+async function resolveCourse({ cmNumber, mapQuery, lohNumber, raceKey }) {
   let mapData = null;
   let label = '';
   let cm = null;
-  if (mapQuery) {
+  if (raceKey) {
+    // A tourney race: its course plus season, weather and ground, so those skill gates apply too.
+    cm = findEventRace(raceKey, cache.maps || [], readTourneys(), cache.customraces || []);
+    if (!cm) throw httpError(404, 'No tourney race found.');
+    mapData = getCourseMapDataFromCm(cm, cache.maps);
+    label = cm.name || 'Tourney race';
+  } else if (lohNumber) {
+    cm = findLoh(cache.leagueofheroes || [], lohNumber);
+    if (!cm) throw httpError(404, 'No League of Heroes found.');
+    mapData = getCourseMapDataFromCm(cm, cache.maps);
+    label = cm.name || `League of Heroes ${cm.number}`;
+  } else if (mapQuery) {
     const raw = findMap(mapQuery);
     if (!raw) throw httpError(404, `No map matching "${mapQuery}".`);
     mapData = getCourseMapDataFromMap(raw, null);
@@ -102,7 +125,8 @@ async function resolveCourse({ cmNumber, mapQuery }) {
     label = cm.name ? `${cm.name} (${cm.number})` : `CM ${cm.number}`;
   }
   if (!mapData) throw httpError(404, 'That course has no map data.');
-  return { mapData, label, cm };
+  const mapId = mapQuery ? (findMap(mapQuery)?.name || null) : (cm?.map_id || null);
+  return { mapData, label, cm, mapId };
 }
 
 async function renderPreview(skill, course) {
@@ -189,13 +213,19 @@ export function mountAdmin(app) {
       cid: map.cid || null,
       racetrack: map.racetrack || '',
       distance_meters: map.distance_meters || '',
+      terrain: map.terrain || '',
     }));
     const meets = (cache.champsmeets || []).map((cm) => ({
       number: cm.number,
       name: cm.name,
       map_id: cm.map_id || null,
     }));
-    res.json({ maps, meets });
+    res.json({
+      maps,
+      meets,
+      lohs: visualizerLohs(cache.leagueofheroes),
+      tourneys: visualizerTourneys(cache.maps || [], readTourneys(), cache.customraces || []),
+    });
   });
 
   router.get('/public/catalog/races', (_req, res) => {
@@ -229,9 +259,13 @@ export function mountAdmin(app) {
   router.get('/public/tools/skill-recommendations', async (req, res) => {
     try {
       const mapQuery = String(req.query.map || '').trim();
-      const { mapData, label, cm } = await resolveCourse({
-        cmNumber: mapQuery ? undefined : String(req.query.cm || ''),
+      const raceKey = String(req.query.race || '').trim();
+      const lohNumber = String(req.query.loh || '').trim();
+      const { mapData, label, cm, mapId } = await resolveCourse({
+        cmNumber: mapQuery || raceKey || lohNumber ? undefined : String(req.query.cm || ''),
         mapQuery: mapQuery || undefined,
+        raceKey: raceKey || undefined,
+        lohNumber: lohNumber || undefined,
       });
       // Window sizes come in as percent of course length (target=10, accelBefore=5, accelAfter=10).
       const percent = (key) => (req.query[key] == null || req.query[key] === '' ? undefined : Number(req.query[key]) / 100);
@@ -240,6 +274,7 @@ export function mountAdmin(app) {
       });
       res.json({
         label,
+        mapId,
         track: cm?.track || null,
         ...courseRows(mapData),
         ...result,
@@ -255,7 +290,12 @@ export function mountAdmin(app) {
       let skill = body.skill;
       if (!skill && body.skillName) skill = getCachedEntry('skills', body.skillName);
       if (!skill || typeof skill !== 'object') return res.status(404).json({ error: 'No skill with that name.' });
-      const { mapData, label, cm } = await resolveCourse({ cmNumber: body.cmNumber, mapQuery: body.mapQuery });
+      const { mapData, label, cm } = await resolveCourse({
+        cmNumber: body.cmNumber,
+        mapQuery: body.mapQuery,
+        lohNumber: body.lohNumber,
+        raceKey: body.raceKey,
+      });
       res.json({
         label,
         skill: {
