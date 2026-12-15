@@ -45,7 +45,7 @@ import {
 import { applyScheduleCmDate, listScheduleEvents } from './scheduleService.js';
 import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
 import { buildWheelCatalog } from './wheelCatalog.js';
-import { cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
+import { browseSkills, cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
 import { findLoh } from './leagueOfHeroes.js';
 import {
   deleteTourney,
@@ -289,6 +289,8 @@ export function mountAdmin(app) {
         track: cm?.track || null,
         ...courseRows(mapData),
         ...result,
+        // Every skill that works here, for the All and Recovery tabs (no %).
+        browse: browseSkills(cache.skills || [], cm, mapData),
       });
     } catch (error) {
       jsonError(res, error);

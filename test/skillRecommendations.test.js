@@ -204,6 +204,17 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     assert.equal((await t.request('/api/admin/public/tools/skill-recommendations?race=no-such-race')).status, 404);
   });
 
+  test('lists every skill that works here for the All and Recovery tabs', async () => {
+    const body = await (await t.request('/api/admin/public/tools/skill-recommendations?map=Kyoto%202200m')).json();
+    assert.ok(body.browse.length > body.recommendations.length / 3);
+    assert.ok(body.browse.some((item) => item.types.includes('recovery')));
+    assert.ok(body.browse.some((item) => item.types.includes('debuff')));
+    assert.ok(body.browse.every((item) => !/negative/.test(item.category)), 'own negative skills are left out');
+    const at = (item) => (item.firing.mode === 'point' ? item.firing.at : item.firing.ranges[0].start);
+    const spots = body.browse.map(at);
+    assert.deepEqual(spots, [...spots].sort((a, b) => a - b), 'sorted by where they fire');
+  });
+
   test('League of Heroes and tourney races resolve to their course and conditions', async () => {
     const loh = await (await t.request('/api/admin/public/tools/skill-recommendations?loh=1')).json();
     assert.equal(loh.label, 'League of Heroes 1');
@@ -228,6 +239,16 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     assert.equal(bunny.races[0].racetrack, 'Hanshin');
     assert.equal(bunny.races[0].distance, '1200m');
     assert.ok(body.maps.every((map) => 'terrain' in map));
+  });
+});
+
+describe('skill types', () => {
+  test('reads accel, speed and recovery from the effect, debuffs from the category', async () => {
+    const { skillTypes } = await import('../scripts/skillRecommendations.js');
+    assert.deepEqual(skillTypes({ category: 'recovery', effect: [{ description: 'Recover HP by 5.5%.' }] }), ['recovery']);
+    assert.deepEqual(skillTypes({ category: 'velocity', effect: [{ description: 'Recover HP by 3.5% and increases target speed by 0.15.' }] }), ['target', 'recovery']);
+    assert.deepEqual(skillTypes({ category: 'recoverydebuff', effect: [{ description: 'Reduces HP of all umas ahead by 1%.' }] }), ['debuff']);
+    assert.deepEqual(skillTypes({ category: 'vision', effect: [{ description: 'Increases FOV by 3m.' }] }), ['other']);
   });
 });
 
