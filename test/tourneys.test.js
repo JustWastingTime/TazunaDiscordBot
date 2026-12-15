@@ -119,10 +119,41 @@ describe('admin panel and /tourney', () => {
     assert.equal((await t.request('/api/tourneys', { headers: { ...ownerHeaders, 'x-tazuna-guild': GUILD } })).status, 404, 'no staff route any more');
   });
 
+  test('Bunny Invitational 2 from customraces.json shows up once, over and ready for teams', async () => {
+    assert.ok(cache.customraces.some((row) => row.id === 'buns2sprint'), 'test data has the old rows');
+    let mapChoices = (await (await t.interact(autocomplete('map', 'name', 'bunny sprint'))).json()).data.choices;
+    assert.deepEqual(mapChoices.map((c) => c.value), ['custom:buns2sprint'], 'old row before the import');
+
+    let res = await call('GET');
+    const bunny = res.body.tourneys.find((x) => x.legacyGroup === 'Bunny Invitiational 2');
+    assert.equal(bunny.id, 'bunny-invitational-2');
+    assert.equal(bunny.name, 'Bunny Invitational 2', 'spelling fixed');
+    assert.equal(bunny.short, 'BI2');
+    assert.equal(bunny.phase, 'finished');
+    assert.deepEqual(bunny.races.map((r) => r.label), ['Sprint', 'Mile', 'Medium', 'Long', 'Dirt']);
+    const long = bunny.races.find((r) => r.label === 'Long');
+    assert.deepEqual([long.course, long.season, long.weather, long.ground], ['Nakayama 2500m (inner) (clockwise)', 'Winter', 'Snowy', 'Good']);
+
+    res = await call('GET');
+    assert.equal(res.body.tourneys.filter((x) => x.legacyGroup).length, 1, 'imported once');
+    mapChoices = (await (await t.interact(autocomplete('map', 'name', 'bunny sprint'))).json()).data.choices;
+    assert.deepEqual(mapChoices.map((c) => c.value), ['custom:t-bunny-invitational-2-buns2sprint'], 'no double in /map');
+    const { visualizerTourneys } = await import('../scripts/visualizerCourses.js');
+    const picker = visualizerTourneys(cache.maps, tz.listTourneys(), cache.customraces);
+    assert.deepEqual(picker.filter((x) => /bunny/i.test(x.name)).map((x) => x.id), ['t-bunny-invitational-2'], 'no double in the visualizer');
+
+    // Teams added later earn badges right away, since it is over.
+    const withTeam = { ...bunny, teams: [{ name: 'Dust Bunnies', place: 1, players: [{ umaId: '444555666', name: 'Tachy' }] }] };
+    res = await call('PUT', { tourney: withTeam });
+    assert.equal(res.status, 200);
+    const badges = tz.tourneyBadgesFor({ umaId: '444555666' });
+    assert.deepEqual(badges.map((b) => [b.name, b.place]), [['Bunny Invitational 2', 1]]);
+  });
+
   test('the owner saves a tourney with a host and gets courses and players to pick', async () => {
     let res = await call('GET');
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.tourneys, []);
+    assert.deepEqual(res.body.tourneys.map((x) => x.id), ['bunny-invitational-2'], 'only the imported old tourney');
     assert.ok(res.body.courses.length > 50);
     assert.ok(Array.isArray(res.body.players));
     res = await call('PUT', { tourney: { name: 'Bad', races: [{ label: 'Sprint', course: 'Nowhere' }] } });
@@ -131,8 +162,9 @@ describe('admin panel and /tourney', () => {
     assert.equal(res.status, 200);
     savedId = res.body.savedId;
     assert.equal(savedId, 'uma-legends-cup-2');
-    assert.equal(res.body.tourneys[0].hostedBy, 'Dust Bunny and Bunny Hop');
-    assert.equal(res.body.tourneys[0].guildId, undefined, 'tourneys belong to no server');
+    const saved = res.body.tourneys.find((x) => x.id === savedId);
+    assert.equal(saved.hostedBy, 'Dust Bunny and Bunny Hop');
+    assert.equal(saved.guildId, undefined, 'tourneys belong to no server');
   });
 
   test('/tourney autocompletes and shows the tourney', async () => {
@@ -167,7 +199,7 @@ describe('admin panel and /tourney', () => {
   test('the owner deletes it', async () => {
     const res = await call('DELETE', null, { path: `/${savedId}` });
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.tourneys, []);
+    assert.deepEqual(res.body.tourneys.map((x) => x.id), ['bunny-invitational-2']);
   });
 });
 

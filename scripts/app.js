@@ -21,6 +21,7 @@ import {
   buildTourneyMessage,
   findTourney,
   getTourney,
+  legacyRacesNotImported,
   listTourneys,
   tourneyAutocompleteChoices,
   tourneyCustomRaces,
@@ -742,12 +743,14 @@ async function buildMapLookupPayload(resolved, req) {
 // customraces.json plus every tourney race, so /map and /skill map_override find tourney tracks.
 function mapCustomRaces() {
   let tourneyRaces = [];
+  let legacy = cache.customraces || [];
   try {
     tourneyRaces = tourneyCustomRaces(cache.maps);
+    legacy = legacyRacesNotImported(legacy, listTourneys());
   } catch (err) {
     console.warn('[tourney] could not read tourneys for /map:', err.message);
   }
-  return [...(cache.customraces || []), ...tourneyRaces];
+  return [...legacy, ...tourneyRaces];
 }
 
 // Bug report destination (overridable via env)

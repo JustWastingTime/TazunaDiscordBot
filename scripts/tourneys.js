@@ -3,6 +3,7 @@
 // one up with /tourney. `hostedBy` names the club(s) hosting it. Players on a team earn a tourney
 // badge (a rosette for 1st/2nd/3rd, a pin for taking part) once the tourney is over. Rows saved
 // before tourneys moved to the admin panel still carry a guildId; it is no longer used.
+// Old customraces.json tourneys are copied in once (importLegacyTourneys) and keep `legacyGroup`.
 //
 // Not the Paddock "tournaments" (gambaTournaments.js), which are betting rounds.
 import fs from 'fs';
@@ -26,9 +27,12 @@ function badRequest(message) {
 function readStore() {
   try {
     const data = JSON.parse(fs.readFileSync(STORE_PATH, 'utf8'));
-    return { tourneys: Array.isArray(data?.tourneys) ? data.tourneys : [] };
+    return {
+      tourneys: Array.isArray(data?.tourneys) ? data.tourneys : [],
+      imported: Array.isArray(data?.imported) ? data.imported : [],
+    };
   } catch (err) {
-    if (err.code === 'ENOENT') return { tourneys: [] };
+    if (err.code === 'ENOENT') return { tourneys: [], imported: [] };
     throw err;
   }
 }
@@ -249,6 +253,78 @@ export function deleteTourney(id) {
   if (store.tourneys.length === before) return false;
   writeStore(store);
   return true;
+}
+
+/** Old customraces.json rows are named "<Tourney> - <Race>"; split them into those two parts. */
+export function splitLegacyName(name) {
+  const value = String(name ?? '');
+  const at = value.lastIndexOf(' - ');
+  return at > 0 ? [value.slice(0, at).trim(), value.slice(at + 3).trim()] : [value.trim(), value.trim()];
+}
+
+// Spelling fixes for old customraces.json tourney names.
+const LEGACY_NAME_FIXES = { 'Bunny Invitiational 2': 'Bunny Invitational 2' };
+
+/**
+ * Turns each old customraces.json tourney (rows named "<Tourney> - <Race>", e.g. Bunny
+ * Invitational 2) into an admin tourney once, so the owner can add its teams and hand out
+ * badges after the fact. It is marked over, with no stages. The group is remembered in
+ * `imported`, so deleting the tourney later does not bring it back.
+ * @returns the tourneys it added
+ */
+export function importLegacyTourneys(legacyRaces, maps, { now = Date.now() } = {}) {
+  const store = readStore();
+  const done = new Set(store.imported);
+  const groups = new Map();
+  for (const row of Array.isArray(legacyRaces) ? legacyRaces : []) {
+    if (!row?.id || !row.map_id) continue;
+    const [group, label] = splitLegacyName(row.name);
+    if (!group || done.has(group)) continue;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push({
+      id: row.id,
+      label,
+      rounds: '',
+      course: row.map_id,
+      season: row.track?.season,
+      weather: row.track?.weather,
+      ground: row.track?.ground,
+    });
+  }
+  if (!groups.size) return [];
+  const taken = new Set(store.tourneys.map((t) => t.id));
+  const at = new Date(now).toISOString();
+  const added = [];
+  for (const [group, races] of groups) {
+    let cleaned;
+    try {
+      cleaned = cleanTourney({ name: LEGACY_NAME_FIXES[group] || group, races, finished: true }, maps);
+    } catch (err) {
+      console.warn(`[tourney] could not import ${group}:`, err.message);
+      continue;
+    }
+    const tourney = {
+      id: uniqueId(cleaned.name, taken, 'tourney'),
+      ...cleaned,
+      legacyGroup: group,
+      createdAt: at,
+      createdBy: null,
+      updatedAt: at,
+      updatedBy: null,
+    };
+    store.tourneys.push(tourney);
+    store.imported.push(group);
+    added.push(tourney);
+  }
+  if (added.length) writeStore(store);
+  return added;
+}
+
+/** customraces.json rows not yet turned into an admin tourney (that tourney shows them instead). */
+export function legacyRacesNotImported(legacyRaces, tourneys = []) {
+  const groups = new Set((tourneys || []).map((t) => t.legacyGroup).filter(Boolean));
+  if (!groups.size) return legacyRaces || [];
+  return (legacyRaces || []).filter((row) => !groups.has(splitLegacyName(row?.name)[0]));
 }
 
 /**
