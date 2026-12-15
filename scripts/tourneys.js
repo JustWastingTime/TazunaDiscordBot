@@ -171,6 +171,16 @@ function cleanTeams(input) {
   });
 }
 
+/** A Discord invite as a full link ("discord.gg/abc", "abc" or a discord.com/invite link). */
+function cleanInvite(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  const code = /^(?:https?:\/\/)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([A-Za-z0-9-]{2,32})\/?$/i.exec(raw)?.[1]
+    || (/^[A-Za-z0-9-]{2,32}$/.test(raw) ? raw : null);
+  if (!code) throw badRequest('The server link should be a Discord invite, like https://discord.gg/abc123.');
+  return `https://discord.gg/${code}`;
+}
+
 /**
  * Checks and tidies a tourney from the dashboard. Course names must be maps.json names.
  * @returns the stored shape (no guildId or timestamps; saveTourney adds those)
@@ -185,6 +195,7 @@ export function cleanTourney(input, maps) {
     short,
     description: String(source.description ?? '').trim().slice(0, 500),
     link: /^https?:\/\/\S+$/i.test(String(source.link ?? '').trim()) ? String(source.link).trim().slice(0, 300) : '',
+    invite: cleanInvite(source.invite),
     finished: source.finished === true,
     races: cleanRaces(source.races, maps),
     stages: cleanStages(source.stages),
@@ -391,14 +402,20 @@ function clip(value, max = 1024) {
 
 const PLACE_EMOJI = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
-function teamLine(team) {
-  const names = team.players.map((p) => p.name).join(', ');
-  return `${team.place ? `${PLACE_EMOJI[team.place]} ` : ''}**${team.name}**${names ? `: ${names}` : ''}`;
+function plural(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "Hanshin 1200m Turf (inner, clockwise) · Fall · Sunny · Firm", for the map dropdown. */
+function raceSummary(race, maps) {
+  const conditions = raceConditions(race);
+  return `${courseLabel(findCourse(maps, race.course), race.course)}${conditions ? ` · ${conditions}` : ''}`;
 }
 
 /**
- * The /tourney reply: schedule, one line per race with its course and conditions, and the teams
- * (podium once there is one). A dropdown opens a race's course map.
+ * The /tourney reply, kept short: the schedule, counts and (once there is one) the podium. Every
+ * map with its conditions is in the dropdown, which opens that map's course map. Link buttons go
+ * to the server invite and the rules/info page when the tourney has them.
  */
 export function buildTourneyMessage(tourney, maps, { hostName = null, nowSec = Math.floor(Date.now() / 1000) } = {}) {
   const phase = tourneyPhase(tourney, nowSec);
@@ -409,40 +426,19 @@ export function buildTourneyMessage(tourney, maps, { hostName = null, nowSec = M
     fields.push({ name: '📅 Schedule', value: clip(stages.map((s) => stageLine(s, nowSec, next?.id)).join('\n')) });
   }
   const races = tourney.races || [];
-  // One field per category (Sprint, Mile...). A category with several maps lists which rounds
-  // use which map.
-  const categories = [];
-  for (const race of races) {
-    let group = categories.find((c) => c.label.toLowerCase() === race.label.toLowerCase());
-    if (!group) categories.push(group = { label: race.label, races: [] });
-    group.races.push(race);
-  }
-  for (const group of categories.slice(0, 20)) {
-    const lines = group.races.map((race) => {
-      const course = findCourse(maps, race.course);
-      const conditions = raceConditions(race);
-      const line = `${race.rounds ? `**${race.rounds}** · ` : ''}${courseLabel(course, race.course)}${conditions ? ` · ${conditions}` : ''}`;
-      return race.notes ? `${line}\n-# ${race.notes}` : line;
-    });
-    fields.push({ name: `🏇 ${group.label}`, value: clip(lines.join('\n')) });
-  }
   const teams = tourney.teams || [];
+  const players = teams.reduce((n, t) => n + t.players.length, 0);
+  if (teams.length) {
+    fields.push({ name: '👥 Teams', value: String(teams.length), inline: true });
+    fields.push({ name: '🏇 Players', value: String(players), inline: true });
+  }
+  if (races.length) {
+    const categories = new Set(races.map((r) => r.label.toLowerCase())).size;
+    fields.push({ name: '🗺️ Maps', value: races.length === categories ? String(races.length) : `${races.length} in ${plural(categories, 'category', 'categories')}`, inline: true });
+  }
   const placed = teams.filter((t) => t.place).sort((a, b) => a.place - b.place);
   if (placed.length) {
-    fields.push({ name: '🏆 Results', value: clip(placed.map(teamLine).join('\n')) });
-  }
-  if (teams.length) {
-    const others = teams.filter((t) => !t.place);
-    const players = teams.reduce((n, t) => n + t.players.length, 0);
-    const heading = `👥 ${teams.length} team${teams.length === 1 ? '' : 's'}, ${players} player${players === 1 ? '' : 's'}`;
-    if (others.length) {
-      const value = placed.length
-        ? others.map((t) => t.name).join(', ')
-        : others.map(teamLine).join('\n');
-      fields.push({ name: heading, value: clip(value) });
-    } else if (placed.length) {
-      fields.push({ name: heading, value: '-# Everyone on a team gets a tourney badge on /profile.' });
-    }
+    fields.push({ name: '🏆 Results', value: clip(placed.map((t) => `${PLACE_EMOJI[t.place]} **${t.name}**`).join('\n')) });
   }
   const description = [
     tourney.description || null,
@@ -455,22 +451,27 @@ export function buildTourneyMessage(tourney, maps, { hostName = null, nowSec = M
     fields,
   };
   if (tourney.link) embed.url = tourney.link;
-  if (races.length) embed.footer = { text: 'Pick a race below to see its course map.' };
-  const components = races.length
-    ? [{
-        type: 1,
-        components: [{
-          type: 3,
-          custom_id: `tourney_map:${tourney.id}`.slice(0, 100),
-          placeholder: 'Course map for…',
-          options: races.slice(0, 25).map((race) => ({
-            label: (race.rounds ? `${race.label} · ${race.rounds}` : race.label).slice(0, 100),
-            description: courseLabel(findCourse(maps, race.course), race.course).slice(0, 100),
-            value: race.id,
-          })),
-        }],
-      }]
-    : [];
+  if (races.length) embed.footer = { text: 'Pick a map below for its course, conditions and rounds.' };
+  const components = [];
+  if (races.length) {
+    components.push({
+      type: 1,
+      components: [{
+        type: 3,
+        custom_id: `tourney_map:${tourney.id}`.slice(0, 100),
+        placeholder: `${plural(races.length, 'map')}: pick one for its course map`,
+        options: races.slice(0, 25).map((race) => ({
+          label: (race.rounds ? `${race.label} · ${race.rounds}` : race.label).slice(0, 100),
+          description: raceSummary(race, maps).slice(0, 100),
+          value: race.id,
+        })),
+      }],
+    });
+  }
+  const links = [];
+  if (tourney.invite) links.push({ type: 2, style: 5, label: 'Join the server', url: tourney.invite });
+  if (tourney.link) links.push({ type: 2, style: 5, label: 'Rules and info', url: tourney.link });
+  if (links.length) components.push({ type: 1, components: links });
   return { embeds: [embed], components };
 }
 

@@ -79,31 +79,37 @@ describe('stored shape', () => {
 });
 
 describe('Discord', () => {
-  test('the message groups maps by category, with rounds, conditions and a map dropdown', () => {
-    const tourney = { id: 'uma-legends-cup-2', guildId: GUILD, ...tz.cleanTourney(legendsCup(), cache.maps) };
+  test('the message keeps to dates and counts, with every map in the dropdown', () => {
+    const tourney = { id: 'uma-legends-cup-2', guildId: GUILD, ...tz.cleanTourney({ ...legendsCup(), invite: 'discord.gg/bunnies', link: 'https://example.com/rules' }, cache.maps) };
     const { embeds, components } = tz.buildTourneyMessage(tourney, cache.maps, { hostName: 'Bunny HQ', nowSec: NOW });
     const embed = embeds[0];
     assert.equal(embed.title, '🏆 Uma Legends Cup 2');
     assert.match(embed.description, /Hosted by Bunny HQ · Live/);
     const schedule = embed.fields.find((f) => f.name === '📅 Schedule').value;
-    assert.match(schedule, /▶️ \*\*Sign-ups\*\*.*now/);
+    assert.match(schedule, /▶️ \*\*Sign-ups\*\* · <t:\d+:D> – <t:\d+:D> · now/);
     assert.match(schedule, /🔜 \*\*Finals\*\* · <t:\d+:f> \(<t:\d+:R>\)/);
-    const mile = embed.fields.find((f) => f.name === '🏇 Mile').value.split('\n');
-    assert.match(mile[0], /^\*\*Round 1, UB1, LB1, LB2, LB3\*\* · Tokyo 1600m Turf .* · Spring · Sunny · Firm$/);
-    assert.equal(mile.at(-1), '-# No unique skills.');
-    const options = components[0].components[0].options;
-    assert.equal(components[0].components[0].custom_id, 'tourney_map:uma-legends-cup-2');
-    assert.deepEqual(options.map((o) => o.label), ['Mile · Round 1, UB1, LB1, LB2, LB3', 'Mile · UB2, UBF, LB4, LB5, LBF', 'Mile · Grand Finals']);
-    assert.ok(embed.fields.some((f) => f.name === '👥 2 teams, 3 players'));
+    assert.deepEqual(embed.fields.slice(1).map((f) => [f.name, f.value]), [['👥 Teams', '2'], ['🏇 Players', '3'], ['🗺️ Maps', '3 in 1 category']]);
+    assert.ok(!JSON.stringify(embed).includes('Tokyo'), 'no maps in the embed');
+    const select = components[0].components[0];
+    assert.equal(select.custom_id, 'tourney_map:uma-legends-cup-2');
+    assert.deepEqual(select.options.map((o) => o.label), ['Mile · Round 1, UB1, LB1, LB2, LB3', 'Mile · UB2, UBF, LB4, LB5, LBF', 'Mile · Grand Finals']);
+    assert.match(select.options[0].description, /^Tokyo 1600m Turf .* · Spring · Sunny · Firm$/);
+    assert.deepEqual(components[1].components.map((b) => [b.label, b.url]), [['Join the server', 'https://discord.gg/bunnies'], ['Rules and info', 'https://example.com/rules']]);
   });
 
-  test('a finished tourney shows its podium', () => {
+  test('a finished tourney shows its podium by team name', () => {
     const input = legendsCup();
     input.teams[1].place = 1;
     input.teams[0].place = 2;
     const tourney = { id: 'x', ...tz.cleanTourney(input, cache.maps) };
     const results = tz.buildTourneyMessage(tourney, cache.maps, { nowSec: NOW }).embeds[0].fields.find((f) => f.name === '🏆 Results');
-    assert.equal(results.value, '🥇 **Turnips**: Gamma\n🥈 **Carrots**: Alpha, Beta');
+    assert.equal(results.value, '🥇 **Turnips**\n🥈 **Carrots**');
+  });
+
+  test('the server link must be a Discord invite', () => {
+    assert.equal(tz.cleanTourney({ name: 'X', invite: 'https://discord.com/invite/Abc-12' }, cache.maps).invite, 'https://discord.gg/Abc-12');
+    assert.equal(tz.cleanTourney({ name: 'X', invite: '' }, cache.maps).invite, '');
+    assert.throws(() => tz.cleanTourney({ name: 'X', invite: 'https://evil.example/x' }, cache.maps), /Discord invite/);
   });
 });
 
