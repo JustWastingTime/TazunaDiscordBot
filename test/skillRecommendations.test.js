@@ -200,5 +200,60 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
   test('unknown course is a 404', async () => {
     const res = await t.request('/api/admin/public/tools/skill-recommendations?map=nowhere-9999');
     assert.equal(res.status, 404);
+    assert.equal((await t.request('/api/admin/public/tools/skill-recommendations?loh=999')).status, 404);
+    assert.equal((await t.request('/api/admin/public/tools/skill-recommendations?race=no-such-race')).status, 404);
+  });
+
+  test('League of Heroes and tourney races resolve to their course and conditions', async () => {
+    const loh = await (await t.request('/api/admin/public/tools/skill-recommendations?loh=1')).json();
+    assert.equal(loh.label, 'League of Heroes 1');
+    assert.equal(loh.mapId, 'Tokyo 2400m (counterclockwise)');
+    assert.equal(loh.timing.length, 2400);
+    assert.equal(loh.track.season, 'Spring');
+    const race = await (await t.request('/api/admin/public/tools/skill-recommendations?race=buns2long')).json();
+    assert.match(race.label, /Long/);
+    assert.equal(race.mapId, 'Nakayama 2500m (inner) (clockwise)');
+    assert.equal(race.track.season, 'Winter');
+    const custom = await (await t.request('/api/admin/public/tools/skill-recommendations?map=Kyoto%202200m')).json();
+    assert.match(custom.mapId, /^Kyoto 2200m/);
+  });
+
+  test('catalog lists LoHs and tourneys with their races', async () => {
+    const body = await (await t.request('/api/admin/public/catalog/maps')).json();
+    assert.equal(body.lohs[0].number, '1');
+    assert.equal(body.lohs[0].map_id, 'Tokyo 2400m (counterclockwise)');
+    const bunny = body.tourneys.find((tourney) => /Bunny/.test(tourney.name));
+    assert.ok(bunny, 'old customraces rows are grouped into a tourney');
+    assert.deepEqual(bunny.races.map((race) => race.label), ['Sprint', 'Mile', 'Medium', 'Long', 'Dirt']);
+    assert.equal(bunny.races[0].racetrack, 'Hanshin');
+    assert.equal(bunny.races[0].distance, '1200m');
+    assert.ok(body.maps.every((map) => 'terrain' in map));
+  });
+});
+
+describe('visualizer tourney list', () => {
+  test('dashboard tourneys come first and hide old rows of the same name', async () => {
+    const { visualizerTourneys, findEventRace } = await import('../scripts/visualizerCourses.js');
+    const maps = [
+      { name: 'Tokyo 1600m (counterclockwise)', racetrack: 'Tokyo', distance_meters: '1600m' },
+      { name: 'Hanshin 1200m (inner) (clockwise)', racetrack: 'Hanshin', distance_meters: '1200m' },
+    ];
+    const tourneys = [{ id: 'cup', name: 'Cup', races: [
+      { id: 'mile', label: 'Mile', rounds: 'Grand Finals', course: 'Tokyo 1600m (counterclockwise)', season: 'Winter', weather: 'Snowy', ground: 'Heavy' },
+      { id: 'gone', label: 'Gone', course: 'Nowhere 1000m' },
+    ] }];
+    const legacy = [
+      { id: 'old1', name: 'Cup - Sprint', map_id: 'Hanshin 1200m (inner) (clockwise)', track: {} },
+      { id: 'old2', name: 'Other Cup - Sprint', map_id: 'Hanshin 1200m (inner) (clockwise)', track: { season: 'Fall' } },
+      { id: 'old3', name: 'Re-entered - Mile', map_id: 'Tokyo 1600m (counterclockwise)', track: {} },
+    ];
+    const list = visualizerTourneys(maps, tourneys, legacy);
+    assert.deepEqual(list.map((x) => x.name), ['Cup', 'Other Cup']);
+    assert.deepEqual(list[0].races, [{ key: 't-cup-mile', label: 'Mile (Grand Finals)', course: 'Tokyo 1600m (counterclockwise)', racetrack: 'Tokyo', distance: '1600m', conditions: 'Winter · Snowy · Heavy' }]);
+    assert.equal(list[1].races[0].conditions, 'Fall');
+    const race = findEventRace('t-cup-mile', maps, tourneys, legacy);
+    assert.equal(race.map_id, 'Tokyo 1600m (counterclockwise)');
+    assert.equal(race.track.weather, 'Snowy');
+    assert.equal(findEventRace('old2', maps, tourneys, legacy).id, 'old2');
   });
 });
