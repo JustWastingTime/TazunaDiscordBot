@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-15-support-events",
+    "date": "2026-12-15",
+    "lines": [
+      "Every support card now has its training events in /supporter. 132 cards that had none were filled in, and a few cards with wrong event results were fixed."
+    ]
+  },
+  {
     "id": "2026-12-12-quiz-cropper",
     "date": "2026-12-12",
     "lines": [
