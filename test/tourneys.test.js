@@ -1,10 +1,9 @@
-// Tourneys: the stored shape, /tourney, tourney races in /map, the staff API and the badges.
+// Tourneys: the stored shape, /tourney, tourney races in /map, the admin API and the badges.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { autocomplete, OWNER_ID, sessionCookie, slashCommand, startTestServer } from './helpers.js';
 
 const GUILD = '860000000000000001';
-const OTHER_GUILD = '860000000000000002';
 const NOW = 1_800_000_000; // seconds
 const DAY = 86400;
 
@@ -16,14 +15,6 @@ before(async () => {
   t = await startTestServer();
   tz = await import('../scripts/tourneys.js');
   cache = (await import('../scripts/githubCache.js')).default;
-  for (const guild of [GUILD, OTHER_GUILD]) {
-    const res = await t.request(`/api/admin/premium/${guild}`, {
-      method: 'PUT',
-      headers: { cookie: sessionCookie({ discordId: OWNER_ID, username: 'owner' }), 'content-type': 'application/json', 'x-tazuna-admin': '1' },
-      body: JSON.stringify({ enabled: true }),
-    });
-    assert.equal(res.status, 200);
-  }
 });
 after(async () => { await t.close(); });
 
@@ -80,8 +71,8 @@ describe('stored shape', () => {
 
 describe('Discord', () => {
   test('the message keeps to dates and counts, with every map in the dropdown', () => {
-    const tourney = { id: 'uma-legends-cup-2', guildId: GUILD, ...tz.cleanTourney({ ...legendsCup(), invite: 'discord.gg/bunnies', link: 'https://example.com/rules' }, cache.maps) };
-    const { embeds, components } = tz.buildTourneyMessage(tourney, cache.maps, { hostName: 'Bunny HQ', nowSec: NOW });
+    const tourney = { id: 'uma-legends-cup-2', ...tz.cleanTourney({ ...legendsCup(), invite: 'discord.gg/bunnies', link: 'https://example.com/rules', hostedBy: 'Bunny HQ' }, cache.maps) };
+    const { embeds, components } = tz.buildTourneyMessage(tourney, cache.maps, { nowSec: NOW });
     const embed = embeds[0];
     assert.equal(embed.title, '🏆 Uma Legends Cup 2');
     assert.match(embed.description, /Hosted by Bunny HQ · Live/);
@@ -113,36 +104,35 @@ describe('Discord', () => {
   });
 });
 
-describe('staff dashboard and /tourney', () => {
-  const headers = (guild) => ({ cookie: sessionCookie({ discordId: OWNER_ID, username: 'owner' }), 'x-tazuna-guild': guild, 'content-type': 'application/json' });
-  const call = async (method, body, guild = GUILD, query = '') => {
-    const res = await t.request(`/api/tourneys${query}`, { method, headers: headers(guild), body: body ? JSON.stringify(body) : undefined });
+describe('admin panel and /tourney', () => {
+  const ownerHeaders = { cookie: sessionCookie({ discordId: OWNER_ID, username: 'owner' }), 'content-type': 'application/json', 'x-tazuna-admin': '1' };
+  const call = async (method, body, { path = '', headers = ownerHeaders } = {}) => {
+    const res = await t.request(`/api/admin/tourneys${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
     return { status: res.status, body: await res.json() };
   };
   let savedId;
 
-  test('staff save a tourney and get the course list', async () => {
+  test('only the owner can open or save tourneys', async () => {
+    const someone = { cookie: sessionCookie({ discordId: '222000000000000002', username: 'someone' }), 'content-type': 'application/json', 'x-tazuna-admin': '1' };
+    assert.equal((await call('GET', null, { headers: someone })).status, 403);
+    assert.equal((await call('PUT', { tourney: legendsCup() }, { headers: someone })).status, 403);
+    assert.equal((await t.request('/api/tourneys', { headers: { ...ownerHeaders, 'x-tazuna-guild': GUILD } })).status, 404, 'no staff route any more');
+  });
+
+  test('the owner saves a tourney with a host and gets courses and players to pick', async () => {
     let res = await call('GET');
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.tourneys, []);
     assert.ok(res.body.courses.length > 50);
+    assert.ok(Array.isArray(res.body.players));
     res = await call('PUT', { tourney: { name: 'Bad', races: [{ label: 'Sprint', course: 'Nowhere' }] } });
     assert.equal(res.status, 400);
-    res = await call('PUT', { tourney: legendsCup() });
+    res = await call('PUT', { tourney: { ...legendsCup(), hostedBy: 'Dust Bunny and Bunny Hop' } });
     assert.equal(res.status, 200);
     savedId = res.body.savedId;
     assert.equal(savedId, 'uma-legends-cup-2');
-    assert.equal(res.body.tourneys[0].guildId, GUILD);
-    assert.ok(['live', 'upcoming', 'finished'].includes(res.body.tourneys[0].phase));
-  });
-
-  test('another server cannot edit or delete it', async () => {
-    let res = await call('PUT', { tourney: { ...legendsCup(), id: savedId } }, OTHER_GUILD);
-    assert.equal(res.status, 403);
-    res = await call('DELETE', null, OTHER_GUILD, `?id=${savedId}`);
-    assert.equal(res.status, 403);
-    res = await call('GET', null, OTHER_GUILD);
-    assert.deepEqual(res.body.tourneys, [], 'each server sees its own tourneys');
+    assert.equal(res.body.tourneys[0].hostedBy, 'Dust Bunny and Bunny Hop');
+    assert.equal(res.body.tourneys[0].guildId, undefined, 'tourneys belong to no server');
   });
 
   test('/tourney autocompletes and shows the tourney', async () => {
@@ -152,6 +142,7 @@ describe('staff dashboard and /tourney', () => {
     res = await t.interact(slashCommand('tourney', [{ name: 'name', type: 3, value: savedId }]));
     const body = await res.json();
     assert.equal(body.data.embeds[0].title, '🏆 Uma Legends Cup 2');
+    assert.match(body.data.embeds[0].description, /Hosted by Dust Bunny and Bunny Hop/);
     res = await t.interact(slashCommand('tourney', [{ name: 'name', type: 3, value: 'nope' }]));
     assert.match((await res.json()).data.content, /No tourney matches "nope"[\s\S]*Uma Legends Cup 2/);
   });
@@ -173,8 +164,8 @@ describe('staff dashboard and /tourney', () => {
     assert.ok(reply.data.embeds[0].fields.some((f) => f.name === 'Conditions' && /Winter/.test(f.value)));
   });
 
-  test('staff delete it', async () => {
-    const res = await call('DELETE', null, GUILD, `?id=${savedId}`);
+  test('the owner deletes it', async () => {
+    const res = await call('DELETE', null, { path: `/${savedId}` });
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.tourneys, []);
   });
