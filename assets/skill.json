@@ -4886,6 +4886,105 @@
             ]
         }
     },
+    {   "skill_name": "Ever Graceful", "description": "When positioned midpack or further back on the final corner, slightly decrease the velocity of 3 runners ahead and 3 behind. Greatly increase own velocity. (Late Surger)",
+        "effect": [
+            {
+                "description": "Increases target speed by 0.45 for 1.8s. Decreases current speed by 0.15 for 1.8s to 3 runners ahead and behind the skill user.",
+                "conditions": [
+                    "Late Surger",
+                    "4th to 9th (CM), 5th to 12th (TT)",
+                    "Random point in final corner"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evovelocity",
+        "aliases": [
+            "ever graceful",
+            "daiichi ruby original evo"
+        ],
+        "horse": "Daiichi Ruby (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "In the 「Leave No Flaw Exposed」 training event, get the good outcome after selecting choice #1",
+                    "Have at least 800 Power"
+                ]
+            },
+            {
+                "description": "Get at least 2 skills for Late aptitude"
+            },
+            {
+                "description": "Get at least 3 Speed-type skills"
+            }
+        ],
+        "downgrade": "Vying for the Throne",
+        "gametora_id": "108501111",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "target": "layout",
+                    "match": "corner",
+                    "select": "last",
+                    "trigger_behavior": "random"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Always the Most Brilliant", "description": "Increase acceleration and slightly intimidate runners ahead when trying to pass from toward the back late-race. (Sprint/Mile)",
+        "effect": [
+            {
+                "description": "Increases acceleration by 0.4 for 2.0s. Decreases current speed by 0.15 for 2.0s to the closest runner ahead of the skill user.",
+                "conditions": [
+                    "Sprint / Mile",
+                    "5th to 9th (CM), 6th to 12th (TT)",
+                    "Overtake target exists",
+                    "Late race and beyond"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "evo",
+        "category": "evoaccel",
+        "aliases": [
+            "always the most brilliant",
+            "daiichi ruby original evo"
+        ],
+        "horse": "Daiichi Ruby (Original)",
+        "requirements": [
+            {
+                "description": [
+                    "Win any G1 Sprint race 2 times",
+                    "Win any G1 Mile race 2 times"
+                ]
+            },
+            {
+                "description": [
+                    "Get at least 2 skills for Sprint aptitude",
+                    "Get at least 2 skills for Mile aptitude"
+                ]
+            }
+        ],
+        "downgrade": "Lightning Surge",
+        "gametora_id": "108501211",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "phase": "late_and_beyond",
+                    "trigger_behavior": "asap",
+                    "distance_types": [
+                        "sprint",
+                        "mile"
+                    ]
+                }
+            ]
+        }
+    },
     {   "skill_name": "Rising to Umadol Stardom!",
         "description": "Increase velocity and slightly recover endurance when engaging in a challenge mid-race. (Dirt)",
         "effect": [
@@ -17953,7 +18052,7 @@
             ]
         }
     },
-    {   "skill_name": "Pressure (TO BE RENAMED)", "description": "When positioned midpack or further back on the final corner, minimally decrease the velocity of 3 runners ahead and 3 behind. Slightly increase skill user's velocity. (Late Surger)",
+    {   "skill_name": "Creeping Pressure", "description": "When positioned midpack or further back on the final corner, minimally decrease the velocity of 3 runners ahead and 3 behind. Slightly increase skill user's velocity. (Late Surger)",
         "effect": [
             {
                 "description": "Increases target speed by 0.15 for 1.8s. Decreases current speed by 0.035 for 1.8s to 3 runners ahead and behind the skill user.",
@@ -17968,6 +18067,7 @@
         "rarity": "normal",
         "category": "velocity",
         "aliases": [
+            "creeping pressure",
             "pressure"
         ],
         "upgrade": "Vying for the Throne",
@@ -20760,7 +20860,7 @@
         "aliases": [
             "vying for the throne"
         ],
-        "downgrade": "Pressure (TO BE RENAMED)",
+        "downgrade": "Creeping Pressure",
         "evolutions":[
             "Ever Graceful",
             "My Clan's Code of Honor",
@@ -24266,6 +24366,39 @@
                     "target": "layout",
                     "match": "straight",
                     "select": "last",
+                    "trigger_behavior": "asap"
+                }
+            ]
+        }
+    },
+    {   "skill_name": "Ever Supreme", "description": "If the skill user ran calmly, moderately surge ahead and very slightly intimidate the first 4 runners when positioned toward the back at the start of late-race.",
+        "effect": [
+            {
+                "description": "Increases current speed by 0.25 for 5.0s. Decreases current speed by 0.05 for 5.0s to the first 4 runners.",
+                "inherited": "Increases current speed by 0.05 for 3.0s. Decreases current speed by 0.025 for 3.0s to the first 4 runners.",
+                "conditions": [
+                    "6th to 9th (CM), 8th to 12th (TT)",
+                    "No 'Rushed'",
+                    "Between 66% to 68% of the race"
+                ]
+            }
+        ],
+        "review": "",
+        "rarity": "unique",
+        "category": "rainbowvelocity",
+        "aliases": [
+            "ever supreme",
+            "daiichi ruby original"
+        ],
+        "horse": "Daiichi Ruby (Original)",
+        "gametora_id": "100851",
+        "activation_map": {
+            "show_chart": true,
+            "triggers": [
+                {
+                    "type": "box",
+                    "clip_start_ratio": 0.66,
+                    "clip_end_ratio": 0.68,
                     "trigger_behavior": "asap"
                 }
             ]

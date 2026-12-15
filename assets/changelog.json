@@ -85,5 +85,12 @@
       "New /loh command: pick a League of Heroes by number to see its course map, conditions and the green skills that work there.",
       "/cm now has every future Champions Meet up to #50, with estimated dates and course maps."
     ]
+  },
+  {
+    "id": "2026-12-15-daiichi-ruby",
+    "date": "2026-12-15",
+    "lines": [
+      "Added Daiichi Ruby (Opulent Gem) with her unique skill Ever Supreme and her evolved skills."
+    ]
   }
 ]

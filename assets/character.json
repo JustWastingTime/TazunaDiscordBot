@@ -9631,5 +9631,96 @@
             "name": "Bitey Menace",
             "condition": "Win the February Stakes\nWin at least 2 races after becoming Rushed\nReach 1200 or more Power"
         }
+    },
+    {   "id": "108501 - Daiichi Ruby",
+        "character_name": "Daiichi Ruby",
+        "type": "Original",
+        "costume": "Opulent Gem",
+        "rarity": "⭐⭐⭐",
+        "stat_bonuses": [
+            {
+                "speed": "",
+                "stamina": "",
+                "power": "20%",
+                "guts": "",
+                "wit": "10%"
+            }
+        ],
+        "aptitudes": [
+            {
+                "Turf": "A",
+                "Dirt": "G"
+            },
+            {
+                "Sprint": "A",
+                "Mile": "A",
+                "Medium": "C",
+                "Long": "G"
+            },
+            {
+                "Front": "E",
+                "Pace": "B",
+                "Late": "A",
+                "End": "A"
+            }
+        ],
+        "unique": "Ever Supreme",
+        "unique_explanation": "",
+        "skills": [
+            "Creeping Pressure",
+            "Go with the Flow",
+            "Leap Forward"
+        ],
+        "potential": [
+            "Late Surger Corners",
+            "Vying for the Throne",
+            "Hesitant Front Runners",
+            "Lightning Surge"
+        ],
+        "event_skills": [
+            "Lone Wolf",
+            "Pumped",
+            "Sprint Corners",
+            "Mile Corners",
+            "Outer Swell",
+            "Late Surger Straightaways",
+            "Sprint Straightaways"
+        ],
+        "evo_skills": [
+            "Ever Graceful",
+            "Always the Most Brilliant"
+        ],
+        "races": [
+            "fillies' revue march 1 year 2",
+            "oka sho april 1 year 2",
+            "japanese oaks may 2 year 2",
+            "rose stakes september 1 year 2",
+            "takamatsunomiya kinen march 2 year 3",
+            "yasuda kinen june 1 year 3",
+            "sprinters stakes september 2 year 3",
+            "mile championship november 2 year 3"
+        ],
+        "aliases": [
+            "daiichi ruby original",
+            "daiichi ruby",
+            "daichi ruby",
+            "daiichi",
+            "daichi",
+            "ruby",
+            "opulent gem"
+        ],
+        "url": "https://gametora.com/umamusume/characters/108501-daiichi-ruby",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1085_108501.png",
+        "review": "",
+        "secrets": [
+            {
+                "conditions": "Win the Hanshin Juvenile Fillies, Oka Sho, NHK Mile Cup, Takamatsunomiya Kinen, Victoria Mile, Yasuda Kinen (Year 3), Sprinters Stakes (Year 3) and Mile Championship (Year 3)",
+                "rewards": "Speed +20, Power +20, Guts +20, Wit +20, Skill points +15, Sprint Corners hint +2, Mile Corners hint +2, Outer Swell hint +2"
+            }
+        ],
+        "epithet": {
+            "name": "A Grand Scion",
+            "condition": "Inherit from a parent that won the Oka Sho and Queen Elizabeth II Cup\nWin the Yasuda Kinen (Year 3)\nWin the Sprinters Stakes (Year 3)"
+        }
     }
 ]
