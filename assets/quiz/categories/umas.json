@@ -265,6 +265,7 @@
     },
     { "promptTemplate": "Which Uma does the epithet \"{0}\" belong to?", "difficulty": "medium",
       "entries": [
+        ["A Grand Scion",["Daiichi Ruby","Mejiro McQueen","King Halo","Fine Motion","Satono Diamond","Kawakami Princess","Gold City"]],
         ["All-Around Otaku",["Agnes Digital","Mejiro Bright","Mihono Bourbon","Smart Falcon","Air Groove","El Condor Pasa","Manhattan Cafe"]],
         ["All-Out Front Runner",["Twin Turbo","Manhattan Cafe","Mr. C.B.","Zenno Rob Roy","Yaeno Muteki","Mejiro Bright","Air Groove"]],
         ["Bakushin King",["Sakura Bakushin O","Hishi Amazon","Seeking the Pearl","Gold Ship","Fuji Kiseki","Satono Diamond"],"easy"],

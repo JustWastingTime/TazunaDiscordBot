@@ -605,6 +605,12 @@
         "reward": "",
         "aliases": ["twinkling pearl", "unique", "seeking the pearl"]
     },
+    {   "id": "A Grand Scion",
+        "rank": "gold",
+        "conditions": "Receive Inspiration from a Legacy Umamusume with a Career win in the Oka Sho and Queen Elizabeth II Cup, and win the Yasuda Kinen (Senior Year) and Sprinters Stakes (Senior Year). (Daiichi Ruby only)",
+        "reward": "",
+        "aliases": ["a grand scion", "unique", "daiichi ruby"]
+    },
     {   "id": "Bitey Menace",
         "rank": "gold",
         "conditions": "Win the February Stakes, win at least 2 races after becoming Rushed, and attain at least 1,200 Power. (Shinko Windy only)",
