@@ -611,6 +611,18 @@
         "reward": "",
         "aliases": ["a grand scion", "unique", "daiichi ruby"]
     },
+    {   "id": "Jet-Black Emperor",
+        "rank": "gold",
+        "conditions": "Win the Tenno Sho (Autumn) and Arima Kinen in both classic and senior year, winning the Arima Kinen (Senior Year) by at least 9 lengths, and attain at least 1,200 Power. (Symboli Kris S only)",
+        "reward": "",
+        "aliases": ["jet-black emperor", "jet black emperor", "unique", "symboli kris s"]
+    },
+    {   "id": "Late-Blooming Cherry Blossom",
+        "rank": "gold",
+        "conditions": "Win the Tenno Sho (Spring) by at least 2.5 lengths, win the Arima Kinen (Senior Year), and attain at least 1,200 Stamina. (Sakura Laurel only)",
+        "reward": "",
+        "aliases": ["late-blooming cherry blossom", "late blooming cherry blossom", "unique", "sakura laurel"]
+    },
     {   "id": "Bitey Menace",
         "rank": "gold",
         "conditions": "Win the February Stakes, win at least 2 races after becoming Rushed, and attain at least 1,200 Power. (Shinko Windy only)",

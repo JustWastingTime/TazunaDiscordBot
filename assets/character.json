@@ -8877,6 +8877,108 @@
             "condition": "Inherit the memories of a parent who won the Asahi Hai Futurity Stakes and reached 1200 or more speed\nWin the Asahi Hai Futurity Stakes, Satsuki Sho, Tokyo Yushun (Japanese Derby), and Japan Cup"
         }
     },
+    {   "id": "106902 - Sakura Chiyono O Ballroom",
+        "character_name": "Sakura Chiyono O",
+        "type": "Ballroom",
+        "costume": "Fleur Enneigée",
+        "rarity": "⭐⭐⭐",
+        "stat_bonuses": [
+            {
+                "speed": "8%",
+                "stamina": "",
+                "power": "14%",
+                "guts": "",
+                "wit": "8%"
+            }
+        ],
+        "aptitudes": [
+            {
+                "Turf": "A",
+                "Dirt": "G"
+            },
+            {
+                "Sprint": "E",
+                "Mile": "A",
+                "Medium": "A",
+                "Long": "E"
+            },
+            {
+                "Front": "B",
+                "Pace": "A",
+                "Late": "F",
+                "End": "G"
+            }
+        ],
+        "unique": "Watch! Me! BLOOM!",
+        "unique_explanation": "",
+        "skills": [
+            "Straightaway Adept",
+            "Productive Plan",
+            "Fighting Spirit"
+        ],
+        "potential": [
+            "Steadfast",
+            "Beeline Burst",
+            "Pace Chaser Corners",
+            "Burning Soul"
+        ],
+        "event_skills": [
+            "Pace Chaser Savvy",
+            "Shifting Gears",
+            "Acceleration",
+            "Up-Tempo",
+            "Aspire",
+            "Prepared to Pass",
+            "Preferred Position",
+            "All I've Got",
+            "Head-On",
+            "Feature Act"
+        ],
+        "evo_skills": [
+            "Bloom Down the Branch",
+            "I Don't Wanna Lose!"
+        ],
+        "races": [
+            "asahi hai futurity stakes december 1 year 1",
+            "satsuki sho april 1 year 2",
+            "japanese derby may 2 year 2",
+            "tenno sho (autumn) october 2 year 2",
+            "yasuda kinen june 1 year 3",
+            "tenno sho (autumn) october 2 year 3",
+            "japan cup november 2 year 3"
+        ],
+        "aliases": [
+            "sakura chiyono o ballroom",
+            "chiyono ballroom",
+            "fleur enneigée",
+            "fleur enneigee"
+        ],
+        "url": "https://gametora.com/umamusume/characters/106902-sakura-chiyono-o",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1069_106902.png",
+        "review": "",
+        "secrets": [
+            {
+                "conditions": "Win the Tokyo Sports Hai Junior Stakes, the Asahi Hai Futurity Stakes and the Radio Nikkei Sho",
+                "rewards": "Speed +15, Stamina +15, Skill points +30, Shifting Gears hint +2, Acceleration hint +2"
+            },
+            {
+                "conditions": "Win the Tokyo Yushun (Japanese Derby)",
+                "rewards": "All I've Got hint +1"
+            },
+            {
+                "conditions": "Win the Japan Cup (Year 3)",
+                "rewards": "Head-On hint +3"
+            },
+            {
+                "conditions": "Win the Arima Kinen (Year 3)",
+                "rewards": "Feature Act hint +1"
+            }
+        ],
+        "epithet": {
+            "name": "Blooming Sakura",
+            "condition": "Inherit the memories of a parent who won the Asahi Hai Futurity Stakes and reached 1200 or more speed\nWin the Asahi Hai Futurity Stakes, Satsuki Sho, Tokyo Yushun (Japanese Derby), and Japan Cup"
+        }
+    },
 
     {   "id": "107101 - Mejiro Ardan",
         "character_name": "Mejiro Ardan",
@@ -8957,6 +9059,112 @@
             {
             "conditions": "Win the Tenno Sho (Autumn Year 2)",
             "rewards": "Corner Recovery hint +2"
+            }
+        ],
+        "epithet": {
+            "name": "Unbreakable",
+            "condition": "Win the Tokyo Yushun (Japanese Derby), and the Tenno Sho (Autumn) twice\nEnter every race with a Mood level of Perfect\nDon't fail a single training"
+        }
+    },
+    {   "id": "107102 - Mejiro Ardan Ballroom",
+        "character_name": "Mejiro Ardan",
+        "type": "Ballroom",
+        "costume": "Neige Émeraude",
+        "rarity": "⭐⭐⭐",
+        "stat_bonuses": [
+            {
+                "speed": "8%",
+                "stamina": "8%",
+                "power": "",
+                "guts": "",
+                "wit": "14%"
+            }
+        ],
+        "aptitudes": [
+            {
+                "Turf": "A",
+                "Dirt": "F"
+            },
+            {
+                "Sprint": "E",
+                "Mile": "B",
+                "Medium": "A",
+                "Long": "D"
+            },
+            {
+                "Front": "C",
+                "Pace": "A",
+                "Late": "D",
+                "End": "G"
+            }
+        ],
+        "unique": "Danser le Présent",
+        "unique_explanation": "",
+        "skills": [
+            "Head-On",
+            "Tokyo Racecourse",
+            "Medium Straightaways"
+        ],
+        "potential": [
+            "Pace Strategy",
+            "Indomitable",
+            "Pace Chaser Corners",
+            "Flash Forward"
+        ],
+        "event_skills": [
+            "Prepared to Pass",
+            "Pace Chaser Savvy",
+            "Up-Tempo",
+            "Soft Step",
+            "Medium Corners",
+            "All I've Got",
+            "Pressure",
+            "Steadfast",
+            "Ramp Up",
+            "Corner Recovery"
+        ],
+        "evo_skills": [
+            "Elegant Phosphorescence",
+            "Fleeting Afterglow"
+        ],
+        "races": [
+            "aoba sho april 2 year 2",
+            "japanese derby may 2 year 2",
+            "kikuka sho october 2 year 2",
+            "osaka hai march 2 year 3",
+            "takarazuka kinen june 2 year 3",
+            "mainichi okan october 1 year 3",
+            "tenno sho (autumn) october 2 year 3"
+        ],
+        "aliases": [
+            "mejiro ardan ballroom",
+            "ardan ballroom",
+            "neige émeraude",
+            "neige emeraude"
+        ],
+        "url": "https://gametora.com/umamusume/characters/107102-mejiro-ardan",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1071_107102.png",
+        "review": "",
+        "secrets": [
+            {
+                "conditions": "Win the Tokyo Yushun (Japanese Derby)",
+                "rewards": "All I've Got hint +1"
+            },
+            {
+                "conditions": "Win the Kikuka Sho",
+                "rewards": "Pressure hint +2"
+            },
+            {
+                "conditions": "Win the Tenno Sho (Autumn Year 2)",
+                "rewards": "Steadfast hint +2"
+            },
+            {
+                "conditions": "Run the Tenno Sho (Autumn Year 2) objective, then finish the career",
+                "rewards": "Corner Recovery hint +2"
+            },
+            {
+                "conditions": "Run the Kikuka Sho objective, then finish the career",
+                "rewards": "Ramp Up hint +2"
             }
         ],
         "epithet": {
@@ -9141,6 +9349,122 @@
             "condition": "Inherit memories from parents carrying the Mejiro name\nWin at least 4 G2 or G1 races with a length of 3000m or more, one of them being the Tenno Sho (Spring)\nEarn a total of at least 240,000 fans"
         }
     },
+    {   "id": "107601 - Sakura Laurel",
+        "character_name": "Sakura Laurel",
+        "type": "Original",
+        "costume": "Saisir le rêve",
+        "rarity": "⭐⭐⭐",
+        "stat_bonuses": [
+            {
+                "speed": "",
+                "stamina": "20%",
+                "power": "10%",
+                "guts": "",
+                "wit": ""
+            }
+        ],
+        "aptitudes": [
+            {
+                "Turf": "A",
+                "Dirt": "E"
+            },
+            {
+                "Sprint": "G",
+                "Mile": "C",
+                "Medium": "A",
+                "Long": "A"
+            },
+            {
+                "Front": "G",
+                "Pace": "B",
+                "Late": "A",
+                "End": "B"
+            }
+        ],
+        "unique": "World in Bloom",
+        "unique_explanation": "",
+        "skills": [
+            "Late Surger Straightaways",
+            "Full Throttle",
+            "Hurry Up!"
+        ],
+        "potential": [
+            "Tail Held High",
+            "Keep Going!",
+            "Latch On",
+            "In One Fell Swoop"
+        ],
+        "event_skills": [
+            "Free-Spirited",
+            "Outer Swell",
+            "Position Pilfer",
+            "Nimble Navigator",
+            "Pedal to the Metal",
+            "Break the Mold",
+            "Be Still",
+            "Scramble",
+            "Late Surger Corners",
+            "Slick Surge",
+            "Inside Scoop",
+            "Locked On",
+            "Spring Runner"
+        ],
+        "evo_skills": [
+            "Open All the Buds",
+            "Blossom for Us!"
+        ],
+        "races": [
+            "nakayama kimpai january 1 year 3",
+            "tenno sho spring april 2 year 3",
+            "tenno sho (autumn) october 2 year 3",
+            "japan cup november 2 year 3",
+            "arima kinen december 2 year 3"
+        ],
+        "aliases": [
+            "sakura laurel original",
+            "sakura laurel",
+            "laurel",
+            "saisir le rêve",
+            "saisir le reve"
+        ],
+        "url": "https://gametora.com/umamusume/characters/107601-sakura-laurel",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1076_107601.png",
+        "review": "",
+        "secrets": [
+            {
+                "conditions": "Win the Triple Crown (Satsuki Sho, Tokyo Yushun (Japanese Derby), Kikuka Sho)",
+                "rewards": "Stamina +15, Guts +15, Pedal to the Metal hint +1, Break the Mold hint +1"
+            },
+            {
+                "conditions": "Win the Spring Triple Crown (Osaka Hai, Tenno Sho (Spring), Takarazuka Kinen) and the Autumn Triple Crown (Tenno Sho (Autumn), Japan Cup, Arima Kinen) in Year 3",
+                "rewards": "Stamina +30, Power +30, Be Still hint +1, Scramble hint +1"
+            },
+            {
+                "conditions": "Win the Satsuki Sho",
+                "rewards": "Late Surger Corners hint +3"
+            },
+            {
+                "conditions": "Win the Tokyo Yushun (Japanese Derby)",
+                "rewards": "Slick Surge hint +3"
+            },
+            {
+                "conditions": "Win the Kikuka Sho",
+                "rewards": "Inside Scoop hint +3"
+            },
+            {
+                "conditions": "Win the Hanshin Daishoten",
+                "rewards": "Locked On hint +3"
+            },
+            {
+                "conditions": "Win the Tenno Sho (Spring)",
+                "rewards": "Spring Runner hint +1"
+            }
+        ],
+        "epithet": {
+            "name": "Late-Blooming Cherry Blossom",
+            "condition": "Win the Tenno Sho (Spring) by at least 2.5 lengths\nWin the Arima Kinen (Year 3)\nReach 1200 or more Stamina"
+        }
+    },
 
     {   "id": "107801 - Yamanin Zephyr",
         "character_name": "Yamanin Zephyr",
@@ -9217,6 +9541,103 @@
         "epithet": {
             "name": "Wind Incarnate",
             "condition": "Win the Yasuda Kinen twice\nWin the Sprinters Stakes\nWin the Takarazuka Kinen (Senior)\nReach 1200 or more Speed"
+        }
+    },
+    {   "id": "108301 - Symboli Kris S",
+        "character_name": "Symboli Kris S",
+        "type": "Original",
+        "costume": "Onyx Soldier",
+        "rarity": "⭐⭐⭐",
+        "stat_bonuses": [
+            {
+                "speed": "",
+                "stamina": "15%",
+                "power": "15%",
+                "guts": "",
+                "wit": ""
+            }
+        ],
+        "aptitudes": [
+            {
+                "Turf": "A",
+                "Dirt": "G"
+            },
+            {
+                "Sprint": "G",
+                "Mile": "E",
+                "Medium": "A",
+                "Long": "A"
+            },
+            {
+                "Front": "G",
+                "Pace": "A",
+                "Late": "A",
+                "End": "D"
+            }
+        ],
+        "unique": "Mission: Triumph",
+        "unique_explanation": "",
+        "skills": [
+            "Nakayama Racecourse",
+            "Locked On",
+            "Scramble"
+        ],
+        "potential": [
+            "Be Still",
+            "Claw Forward",
+            "Position Pilfer",
+            "Sure Shot"
+        ],
+        "event_skills": [
+            "1,500,000 CC",
+            "Medium Corners",
+            "Long Straightaways",
+            "Corner Adept",
+            "Nimble Navigator",
+            "Slick Surge"
+        ],
+        "evo_skills": [
+            "Simple and Sturdy",
+            "Imposing Innovation"
+        ],
+        "races": [
+            "aoba sho april 2 year 2",
+            "japanese derby may 2 year 2",
+            "tenno sho (autumn) october 2 year 2",
+            "arima kinen december 2 year 2",
+            "takarazuka kinen june 2 year 3",
+            "tenno sho (autumn) october 2 year 3",
+            "japan cup november 2 year 3",
+            "arima kinen december 2 year 3"
+        ],
+        "aliases": [
+            "symboli kris s original",
+            "symboli kris s",
+            "symboli kris",
+            "kris s",
+            "kris",
+            "onyx soldier"
+        ],
+        "url": "https://gametora.com/umamusume/characters/108301-symboli-kris-s",
+        "thumbnail": "https://gametora.com/images/umamusume/characters/chara_stand_1083_108301.png",
+        "review": "",
+        "secrets": [
+            {
+                "conditions": "Win the Tenno Sho (Autumn Year 2)",
+                "rewards": "Slick Surge hint +1"
+            },
+            {
+                "conditions": "Win any G1 race 7 times",
+                "rewards": "Stamina +10, Power +10, Corner Adept hint +1"
+            },
+            {
+                "conditions": "Win any G1 race 9 times",
+                "rewards": "Stamina +15, Power +15, Corner Adept hint +1, Nimble Navigator hint +1"
+            }
+        ],
+        "epithet": {
+            "name": "Jet-Black Emperor",
+            "condition": "Win the Tenno Sho (Autumn) and Arima Kinen in both Year 2 and Year 3\nWin the Arima Kinen (Year 3) by at least 9 lengths\nReach 1200 or more Power"
         }
     },
 
