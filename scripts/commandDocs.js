@@ -124,7 +124,7 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'lookups',
     details:
-      "Shows a tourney: its stage dates in your own time zone, how many teams and players are in, and the podium once it's over, with buttons to join the hosting server and read the rules. Every map is in the dropdown with its conditions (season, weather, ground); pick one to see its course map. Tourney maps also show up in `/map`.\n\nServer staff add tourneys on the dashboard under **Staff → Tourneys**. Everyone on a team gets a tourney badge on `/profile` when the tourney ends: a gold, silver or bronze rosette for the top 3 teams and a pin for taking part.",
+      "Shows a tourney: its stage dates in your own time zone, how many teams and players are in, and the podium once it's over, with buttons to join the hosting server and read the rules. Every map is in the dropdown with its conditions (season, weather, ground); pick one to see its course map. Tourney maps also show up in `/map`.\n\nTourneys are added by the Tazuna team. Everyone on a team gets a tourney badge on `/profile` when the tourney ends: a gold, silver or bronze rosette for the top 3 teams and a pin for taking part.",
     examples: ['/tourney name:Bunny Invitational 2'],
   },
   epithet: {

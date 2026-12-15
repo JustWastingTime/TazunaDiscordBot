@@ -19,11 +19,12 @@ import {
 } from './assetStore.js';
 import { convertConditions, parseEvents, suggestActivationMap } from './adminTools.js';
 import { jsonError, readSession } from './dashboardAuth.js';
-import { ensureSite, getSite, hasSiteRecord, listPublicTenants, saveSite, setSiteManagers } from './dashboardStore.js';
+import { ensureSite, getSite, hasSiteRecord, listMemberDirectory, listPublicTenants, saveSite, setSiteManagers } from './dashboardStore.js';
 import { guildNames } from './guildNames.js';
 import {
   isPremiumGuild,
   listAllGuildClubs,
+  listRegisteredTrainers,
   premiumGuildStatus,
   setGuildPremium,
   updatePremiumGuild,
@@ -46,7 +47,16 @@ import { mountQuizAdmin, quizAccessFor } from './quizAdmin.js';
 import { buildWheelCatalog } from './wheelCatalog.js';
 import { cmContextFromMap, courseRows, recommendSkills, skillMarkersOnCourse } from './skillRecommendations.js';
 import { findLoh } from './leagueOfHeroes.js';
-import { listTourneys } from './tourneys.js';
+import {
+  deleteTourney,
+  GROUNDS,
+  listTourneys,
+  saveTourney,
+  SEASONS,
+  TOURNEY_LIMITS,
+  tourneyPhase,
+  WEATHERS,
+} from './tourneys.js';
 import { findEventRace, visualizerLohs, visualizerTourneys } from './visualizerCourses.js';
 
 const previewHits = new Map();
@@ -422,6 +432,63 @@ export function mountAdmin(app) {
         actor: req.adminUser,
       });
       res.json(saved);
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  // Tourneys (Admin → Tourneys): the owner enters them; /tourney shows them everywhere.
+  const tourneyPlayers = () => {
+    // Everyone a tourney team can pick: /registered trainers plus every club network's members.
+    const byId = new Map();
+    for (const row of listRegisteredTrainers()) byId.set(row.umaId, row);
+    for (const { guildId, clubs } of listAllGuildClubs()) {
+      const clubNames = new Map(clubs.map((club) => [String(club.circleId), club.circleName || String(club.circleId)]));
+      for (const row of listMemberDirectory(guildId)) {
+        const known = byId.get(row.umaId);
+        byId.set(row.umaId, {
+          umaId: row.umaId,
+          ign: known?.ign || row.ign,
+          discordId: known?.discordId || row.discordId || null,
+          clubName: known?.clubName || clubNames.get(String(row.currentCircleId || '')) || null,
+        });
+      }
+    }
+    return [...byId.values()].sort((a, b) => a.ign.localeCompare(b.ign));
+  };
+  const tourneyPayload = () => ({
+    tourneys: readTourneys().map((t) => ({ ...t, phase: tourneyPhase(t) })),
+    courses: (cache.maps || []).filter((m) => m?.name).map((m) => ({
+      name: m.name,
+      racetrack: m.racetrack || '',
+      distance: m.distance_meters || '',
+      terrain: m.terrain || '',
+    })),
+    players: tourneyPlayers(),
+    options: { seasons: SEASONS, weathers: WEATHERS, grounds: GROUNDS, limits: TOURNEY_LIMITS },
+  });
+
+  router.get('/tourneys', (_req, res) => {
+    try {
+      res.json(tourneyPayload());
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  router.put('/tourneys', (req, res) => {
+    try {
+      const saved = saveTourney(req.body?.tourney, { maps: cache.maps, editorId: req.adminUser?.discordId || null });
+      res.json({ ...tourneyPayload(), savedId: saved.id });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  router.delete('/tourneys/:id', (req, res) => {
+    try {
+      if (!deleteTourney(req.params.id)) return res.status(404).json({ error: 'Tourney not found.' });
+      res.json(tourneyPayload());
     } catch (error) {
       jsonError(res, error);
     }

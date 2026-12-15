@@ -27,7 +27,6 @@ import {
   tourneyNotFoundMessage,
   tourneyRaceMapKey,
 } from './tourneys.js';
-import { guildNames } from './guildNames.js';
 import { scheduleColors, truncate, buildSupporterEmbed, buildSupporterComponents, buildSupporterEventEmbed, buildSkillEmbed, buildSkillComponents, parseSkillNavCustomId, getColor, getCustomEmoji, parseEmojiForDropdown, buildEventEmbed, buildUmaEmbed, buildUmaComponents, buildRaceEmbed, buildCMEmbed, buildMapEmbed, capitalize, buildResourceEmbed, buildEpithetEmbed, buildEpithetListPayload, EPITHET_PAGINATION_ID_PREFIX, DiscordRequest } from './utils.js';
 import cache, { updateCache } from './githubCache.js';
 import { handleHelpCommand, handleHelpComponent, helpAutocompleteChoices, isHelpCommand, isHelpComponent } from './helpHandlers.js';
@@ -751,14 +750,6 @@ function mapCustomRaces() {
   return [...(cache.customraces || []), ...tourneyRaces];
 }
 
-// The hosting server's name for /tourney, without holding the reply up for long.
-async function tourneyHostName(guildId) {
-  if (!guildId) return null;
-  const lookup = guildNames([guildId]).then((names) => names.get(String(guildId)) || null).catch(() => null);
-  const timeout = new Promise((resolve) => { const t = setTimeout(() => resolve(null), 1200); t.unref?.(); });
-  return Promise.race([lookup, timeout]);
-}
-
 // Bug report destination (overridable via env)
 const BUG_REPORT_GUILD_ID = process.env.BUG_REPORT_GUILD_ID || '1416320822846689333';
 const BUG_REPORT_CHANNEL_ID = process.env.BUG_REPORT_CHANNEL_ID || '1495734291253035028';
@@ -938,7 +929,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
     if (data.name === 'tourney' && focus.optionName === 'name') {
       return res.send({
         type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
-        data: { choices: tourneyAutocompleteChoices(listTourneys(), focus.value, { guildId: req.body.guild_id || null }) },
+        data: { choices: tourneyAutocompleteChoices(listTourneys(), focus.value) },
       });
     }
 
@@ -1425,10 +1416,9 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           data: { flags: InteractionResponseFlags.EPHEMERAL, content: tourneyNotFoundMessage(list, query) },
         });
       }
-      const hostName = await tourneyHostName(tourney.guildId);
       return res.send({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: buildTourneyMessage(tourney, cache.maps, { hostName }),
+        data: buildTourneyMessage(tourney, cache.maps),
       });
     }
 

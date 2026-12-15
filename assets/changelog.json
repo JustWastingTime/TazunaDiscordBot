@@ -4,7 +4,7 @@
     "date": "2026-12-15",
     "lines": [
       "New /tourney command: see a tourney's stage dates, player count and podium, and pick any of its maps to see the course and conditions.",
-      "Club staff can add tourneys on the dashboard under Staff > Tourneys. Tourney races also show up in /map.",
+      "Tourney maps also show up in /map.",
       "New tourney badges on /profile: gold, silver and bronze rosettes for the top 3 teams and a pin for everyone who took part."
     ]
   },

@@ -1,7 +1,8 @@
 // Tourneys: community tournaments with their race tracks and conditions, stage dates and the teams
-// that took part. Staff of the hosting server edit them on the dashboard; anyone can look one up
-// with /tourney. Players on a team earn a tourney badge (a rosette for 1st/2nd/3rd, a pin for
-// taking part) once the tourney is over.
+// that took part. The bot owner edits them in the admin panel (Admin → Tourneys); anyone can look
+// one up with /tourney. `hostedBy` names the club(s) hosting it. Players on a team earn a tourney
+// badge (a rosette for 1st/2nd/3rd, a pin for taking part) once the tourney is over. Rows saved
+// before tourneys moved to the admin panel still carry a guildId; it is no longer used.
 //
 // Not the Paddock "tournaments" (gambaTournaments.js), which are betting rounds.
 import fs from 'fs';
@@ -196,6 +197,7 @@ export function cleanTourney(input, maps) {
     description: String(source.description ?? '').trim().slice(0, 500),
     link: /^https?:\/\/\S+$/i.test(String(source.link ?? '').trim()) ? String(source.link).trim().slice(0, 300) : '',
     invite: cleanInvite(source.invite),
+    hostedBy: text(source.hostedBy, 120),
     finished: source.finished === true,
     races: cleanRaces(source.races, maps),
     stages: cleanStages(source.stages),
@@ -207,25 +209,18 @@ export function listTourneys() {
   return readStore().tourneys;
 }
 
-export function listGuildTourneys(guildId) {
-  return listTourneys().filter((t) => String(t.guildId) === String(guildId));
-}
-
 export function getTourney(id) {
   const key = String(id ?? '').trim().toLowerCase();
   return listTourneys().find((t) => t.id === key) || null;
 }
 
-/** Creates or updates a tourney of this server. `input.id` picks the tourney to update. */
-export function saveTourney(guildId, input, { maps = [], editorId = null, now = Date.now() } = {}) {
+/** Creates or updates a tourney (admin only). `input.id` picks the tourney to update. */
+export function saveTourney(input, { maps = [], editorId = null, now = Date.now() } = {}) {
   const store = readStore();
   const cleaned = cleanTourney(input, maps);
   const requested = String(input?.id ?? '').trim();
   const index = requested ? store.tourneys.findIndex((t) => t.id === requested) : -1;
   if (requested && index < 0) throw Object.assign(new Error('Tourney not found.'), { statusCode: 404 });
-  if (index >= 0 && String(store.tourneys[index].guildId) !== String(guildId)) {
-    throw Object.assign(new Error('That tourney belongs to another server.'), { statusCode: 403 });
-  }
   const at = new Date(now).toISOString();
   let saved;
   if (index >= 0) {
@@ -235,7 +230,6 @@ export function saveTourney(guildId, input, { maps = [], editorId = null, now = 
     const taken = new Set(store.tourneys.map((t) => t.id));
     saved = {
       id: uniqueId(cleaned.name, taken, 'tourney'),
-      guildId: String(guildId),
       ...cleaned,
       createdAt: at,
       createdBy: editorId,
@@ -248,14 +242,11 @@ export function saveTourney(guildId, input, { maps = [], editorId = null, now = 
   return saved;
 }
 
-export function deleteTourney(guildId, id) {
+export function deleteTourney(id) {
   const store = readStore();
-  const tourney = store.tourneys.find((t) => t.id === String(id ?? ''));
-  if (!tourney) return false;
-  if (String(tourney.guildId) !== String(guildId)) {
-    throw Object.assign(new Error('That tourney belongs to another server.'), { statusCode: 403 });
-  }
-  store.tourneys = store.tourneys.filter((t) => t !== tourney);
+  const before = store.tourneys.length;
+  store.tourneys = store.tourneys.filter((t) => t.id !== String(id ?? ''));
+  if (store.tourneys.length === before) return false;
   writeStore(store);
   return true;
 }
@@ -417,7 +408,8 @@ function raceSummary(race, maps) {
  * map with its conditions is in the dropdown, which opens that map's course map. Link buttons go
  * to the server invite and the rules/info page when the tourney has them.
  */
-export function buildTourneyMessage(tourney, maps, { hostName = null, nowSec = Math.floor(Date.now() / 1000) } = {}) {
+export function buildTourneyMessage(tourney, maps, { nowSec = Math.floor(Date.now() / 1000) } = {}) {
+  const hostName = tourney.hostedBy || null;
   const phase = tourneyPhase(tourney, nowSec);
   const fields = [];
   const stages = tourney.stages || [];
@@ -477,7 +469,7 @@ export function buildTourneyMessage(tourney, maps, { hostName = null, nowSec = M
 
 export function tourneyNotFoundMessage(list, query) {
   const names = sortTourneys(list).slice(0, 10).map((t) => `• ${t.name}`);
-  if (!names.length) return '❌ No tourneys yet. Server staff can add one on the dashboard (Staff → Tourneys).';
+  if (!names.length) return '❌ No tourneys yet.';
   return `❌ No tourney matches "${String(query ?? '').slice(0, 60)}". Try one of these:\n${names.join('\n')}`;
 }
 

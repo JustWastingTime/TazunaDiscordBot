@@ -661,6 +661,18 @@ export function getUserLink(discordUserId) {
   return normalizeUserRecord(link, discordUserId);
 }
 
+/** Every /registered trainer: trainer ID, in-game name, Discord ID and club name. */
+export function listRegisteredTrainers() {
+  return Object.entries(loadUserLinks())
+    .filter(([, link]) => link?.viewerId)
+    .map(([discordUserId, link]) => ({
+      umaId: String(link.viewerId),
+      ign: String(link.trainerName || link.viewerId),
+      discordId: String(discordUserId),
+      clubName: link.circleName || null,
+    }));
+}
+
 export function getUserLinkByViewerId(viewerId) {
   const id = String(viewerId ?? '').trim();
   if (!id) return null;
