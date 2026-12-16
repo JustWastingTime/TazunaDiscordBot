@@ -278,10 +278,17 @@ export function mountAdmin(app) {
         raceKey: raceKey || undefined,
         lohNumber: lohNumber || undefined,
       });
-      // Window sizes come in as percent of course length (target=10, accelBefore=5, accelAfter=10).
+      // Window sizes come in as percent of course length
+      // (target=7, accelBefore=3, accelAfter=3, currentBefore=7, currentAfter=10).
       const percent = (key) => (req.query[key] == null || req.query[key] === '' ? undefined : Number(req.query[key]) / 100);
       const result = recommendSkills(cache.skills || [], cm, mapData, {
-        windows: { targetBefore: percent('target'), accelBefore: percent('accelBefore'), accelAfter: percent('accelAfter') },
+        windows: {
+          targetBefore: percent('target'),
+          accelBefore: percent('accelBefore'),
+          accelAfter: percent('accelAfter'),
+          currentBefore: percent('currentBefore'),
+          currentAfter: percent('currentAfter'),
+        },
       });
       res.json({
         label,
