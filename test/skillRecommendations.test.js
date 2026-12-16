@@ -177,6 +177,11 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     assert.ok(body.layout.some((row) => row.label.startsWith('Corner')));
     assert.ok(body.elevation.some((row) => row.type === 'uphill' && typeof row.change === 'number'));
     assert.ok(body.positionKeepEnds.length > 0);
+    // Every other accel/speed skill is still listed, as a miss or as not working here.
+    assert.ok(body.others.some((r) => r.status === 'miss' && r.rule === 'accel'));
+    assert.ok(body.others.some((r) => r.status === 'off' && r.reasons.length > 0));
+    const hits = new Set(body.recommendations.map((r) => `${r.skill}|${r.rule}`));
+    assert.ok(body.others.every((r) => !hits.has(`${r.skill}|${r.rule}`)), 'a skill is a hit or an other for a rule, not both');
     const chances = body.recommendations.map((r) => r.chance);
     assert.deepEqual(chances, [...chances].sort((a, b) => b - a));
   });
@@ -211,7 +216,11 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     assert.ok(body.browse.some((item) => item.types.includes('debuff')));
     assert.ok(body.browse.every((item) => !/negative/.test(item.category)), 'own negative skills are left out');
     const at = (item) => (item.firing.mode === 'point' ? item.firing.at : item.firing.ranges[0].start);
-    const spots = body.browse.map(at);
+    const working = body.browse.filter((item) => !item.off);
+    const off = body.browse.filter((item) => item.off);
+    assert.ok(off.length > 0 && off.every((item) => item.firing === null && Array.isArray(item.reasons)));
+    assert.deepEqual(body.browse.slice(working.length), off, "skills that don't work here come last");
+    const spots = working.map(at);
     assert.deepEqual(spots, [...spots].sort((a, b) => a - b), 'sorted by where they fire');
   });
 
