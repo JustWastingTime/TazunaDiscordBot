@@ -362,3 +362,63 @@ export function skillMarkersOnCourse(skill, cm, mapData) {
     markers: [...boxes, ...lines],
   };
 }
+
+/**
+ * What a skill does, as tab-style types: accel, current, target, recovery, debuff, other.
+ * Used by the visualizer's All and Recovery tabs, which list skills without a % (G, 2026-12-15),
+ * so players who don't remember a skill's category can still find it.
+ */
+export function skillTypes(skill) {
+  const category = lower(skill?.category);
+  if (category.includes('debuff')) return ['debuff'];
+  const types = new Set();
+  for (const effect of skill?.effect || []) {
+    const text = lower(effect?.description);
+    for (const kind of effectKinds(text)) types.add(kind);
+    if (/\brecovers?\b[^.]*\bhp\b|\brestores?\b[^.]*\bhp\b/.test(text)) types.add('recovery');
+  }
+  if (!types.size) types.add(category.includes('recovery') ? 'recovery' : 'other');
+  return ['accel', 'current', 'target', 'recovery', 'other'].filter((type) => types.has(type));
+}
+
+/**
+ * Every skill that works on this course and has a place where it fires, for the All and
+ * Recovery tabs. Own negative skills, uniques with no inherited version and passive
+ * stat bonuses (no place on the course) are left out. Sorted by where they fire.
+ */
+export function browseSkills(skills, cm, mapData) {
+  const out = [];
+  for (const skill of skills || []) {
+    if (!skill?.skill_name || !Array.isArray(skill.effect) || !skill.effect.length) continue;
+    if (lower(skill.category).includes('negative') || isUninheritableUnique(skill)) continue;
+    const overlay = resolveSkillActivationOverlay(skill, cm, mapData);
+    if (overlay.doesNotWork || !overlay.markers?.length) continue;
+    // Where the first effect with a place fires; that's the one the list sorts by.
+    let firing = null;
+    let effectIndex = 0;
+    for (let i = 0; i < skill.effect.length && !firing; i += 1) {
+      firing = firingFor(overlay.markers, i + 1);
+      effectIndex = i;
+    }
+    if (!firing) continue;
+    const effect = skill.effect[effectIndex] || {};
+    out.push({
+      skill: skill.skill_name,
+      rarity: skill.rarity || '',
+      category: skill.category || '',
+      gametoraId: skill.gametora_id || null,
+      horse: skill.horse || null,
+      types: skillTypes(skill),
+      firing,
+      description: effect.description || '',
+      inherited: effect.inherited || '',
+      conditions: (effect.conditions || []).map(String),
+      styles: runningStyles(skill.effect.flatMap((item) => item?.conditions || [])),
+    });
+  }
+  const at = (item) => (item.firing.mode === 'point' ? item.firing.at : item.firing.ranges[0].start);
+  out.sort((a, b) => at(a) - at(b)
+    || (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9)
+    || a.skill.localeCompare(b.skill));
+  return out;
+}
