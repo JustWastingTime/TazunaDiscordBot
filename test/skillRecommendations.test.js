@@ -8,6 +8,7 @@ import {
   canReachWindow,
   carryWindow,
   chanceInWindow,
+  cmPositions,
   courseTiming,
   effectDuration,
   effectKinds,
@@ -363,5 +364,28 @@ describe('visualizer tourney list', () => {
     assert.equal(race.map_id, 'Tokyo 1600m (counterclockwise)');
     assert.equal(race.track.weather, 'Snowy');
     assert.equal(findEventRace('old2', maps, tourneys, legacy).id, 'old2');
+  });
+});
+
+describe('cmPositions', () => {
+  test('reads Champions Meet places from position conditions', () => {
+    assert.deepEqual(cmPositions(['6th (CM), 8th (TT)', 'Any corner']), [6]);
+    assert.deepEqual(cmPositions(['4th to 7th (CM), 5th to 10th (TT)']), [4, 5, 6, 7]);
+    assert.deepEqual(cmPositions(['1st']), [1]);
+    assert.deepEqual(cmPositions(['1st to 5th', 'Final corner and beyond']), [1, 2, 3, 4, 5]);
+    assert.deepEqual(cmPositions(['Position >= 2']), [2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.deepEqual(cmPositions(['2nd or worse']), [2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.deepEqual(cmPositions(['Last 25% of the pack (by distance)']), [7, 8, 9]);
+    assert.deepEqual(cmPositions(['Has been 1st to 2nd (CM), 1st to 2nd (TT) the entire race']), [1, 2]);
+    // Two position lines narrow each other.
+    assert.deepEqual(cmPositions(['1st to 5th (CM), 1st to 6th (TT)', '4th to 9th (CM), 5th to 12th (TT)']), [4, 5]);
+  });
+
+  test('gaps, favorites and other umas are not positions', () => {
+    assert.equal(cmPositions(['≤5m behind 1st place']), null);
+    assert.equal(cmPositions(['≥1 length ahead of 2nd place']), null);
+    assert.equal(cmPositions(['When ≤3rd favorite']), null);
+    assert.equal(cmPositions(['≥1 enemy Front Runner excluding you']), null);
+    assert.equal(cmPositions(['Late race and beyond', 'Any corner']), null);
   });
 });
