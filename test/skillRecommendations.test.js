@@ -4,7 +4,9 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   isUninheritableUnique,
+  accelScore,
   canReachWindow,
+  carryWindow,
   chanceInWindow,
   courseTiming,
   effectDuration,
@@ -14,6 +16,9 @@ import {
   ruleWindow,
 } from '../scripts/skillRecommendations.js';
 import { startTestServer } from './helpers.js';
+
+// The window sizes before G's 2026-12-16 defaults, so older expectations keep their meaning.
+const WIDE = { targetBefore: 0.1, accelBefore: 0.05, accelAfter: 0.1, currentBefore: 0.05, currentAfter: 0.1 };
 
 const map = {
   length: 2400,
@@ -75,7 +80,7 @@ describe('windows', () => {
       { type: 'box', start: 1800, end: 2400, trigger_behavior: 'asap' },
     ], 1);
     assert.deepEqual(firing, { mode: 'point', at: 1600, reach: [{ start: 1600, end: 2400 }] });
-    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing)), 100);
+    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing, WIDE)), 100);
     // Target speed must fire before the late race, not right at its start.
     assert.equal(chanceInWindow(firing, ruleWindow('target', timing)), 0);
     // And it can't wait its way back into the target window either.
@@ -90,10 +95,12 @@ describe('windows', () => {
   });
 
   test('windows are a share of course length', () => {
-    // 2400m, late race at 1600: target 10% before (240m), accel 5% before (120m) to 10% after (240m).
-    assert.deepEqual(ruleWindow('target', timing), { start: 1360, end: 1600, endExclusive: true });
-    assert.deepEqual(ruleWindow('accel', timing), { start: 1480, end: 1840 });
-    assert.deepEqual(ruleWindow('accel', timing, { targetBefore: 0.1, accelBefore: 0, accelAfter: 0.05 }), { start: 1600, end: 1720 });
+    // 2400m, late race at 1600. G's defaults: target 7% before (168m), accel 3% either side
+    // (72m), current 7% before to 10% after (168m, 240m).
+    assert.deepEqual(ruleWindow('target', timing), { start: 1432, end: 1600, endExclusive: true });
+    assert.deepEqual(ruleWindow('accel', timing), { start: 1528, end: 1672 });
+    assert.deepEqual(ruleWindow('current', timing), { start: 1432, end: 1840 });
+    assert.deepEqual(ruleWindow('accel', timing, { accelBefore: 0, accelAfter: 0.05 }), { start: 1600, end: 1720 });
   });
 
   test('random boxes give a partial chance; preconditions are ignored', () => {
@@ -103,9 +110,31 @@ describe('windows', () => {
     ], 1);
     assert.deepEqual(firing, { mode: 'random', ranges: [{ start: 1500, end: 1700 }] });
     // accel window 1480–1840 covers all of it.
-    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing)), 100);
+    assert.equal(chanceInWindow(firing, ruleWindow('accel', timing, WIDE)), 100);
     // target window 1360–1600 covers 100 of 200m.
-    assert.equal(chanceInWindow(firing, ruleWindow('target', timing)), 50);
+    assert.equal(chanceInWindow(firing, ruleWindow('target', timing, WIDE)), 50);
+  });
+
+  test('acceleration is worth less the later it fires after the late-race start', () => {
+    const window = { start: 1528, end: 1672 };
+    const at = (point) => accelScore({ mode: 'point', at: point }, window, 1600);
+    assert.equal(at(1540), 100);
+    assert.equal(at(1600), 100);
+    assert.equal(at(1636), 50);
+    assert.equal(at(1672), 0);
+    assert.equal(at(1700), 0);
+    // Random over the part after the late-race start averages half.
+    assert.equal(accelScore({ mode: 'random', ranges: [{ start: 1600, end: 1672 }] }, window, 1600), 50);
+    // Half full value, half the falling part (average 0.5): 75%.
+    assert.equal(accelScore({ mode: 'random', ranges: [{ start: 1528, end: 1672 }] }, window, 1600), 75);
+  });
+
+  test('target speed only counts if the boost is still running at the late-race start', () => {
+    const window = { start: 1432, end: 1600, endExclusive: true };
+    // A 100m boost has to fire from 1500 on.
+    assert.deepEqual(carryWindow(window, 1600, 100), { start: 1500, end: 1600, endExclusive: true });
+    // A long boost is capped by the window.
+    assert.deepEqual(carryWindow(window, 1600, 400), window);
   });
 
   test('other effects of a multi-effect skill are left out', () => {
@@ -138,7 +167,7 @@ describe('recommendSkills', () => {
   const cm = { track: { distance_type: 'Medium', distance_meters: '2400m', terrain: 'Turf' } };
 
   test('applies the acceleration, current speed and target speed rules', () => {
-    const result = recommendSkills(skills, cm, map);
+    const result = recommendSkills(skills, cm, map, { windows: WIDE });
     const names = (rule) => result.recommendations.filter((r) => r.rule === rule).map((r) => r.skill);
     // Final corner starts at 1500, inside the accel window (1480–1840).
     // Uniques come first; the base form with no inherited version is left out.
@@ -157,6 +186,33 @@ describe('recommendSkills', () => {
     assert.equal(result.notOnCourse, 1);
     assert.equal(result.considered, 9);
   });
+
+  test("G's defaults: late acceleration scores lower, target speed must carry over, inherited spans", () => {
+    const result = recommendSkills([
+      ...skills,
+      skill('Little Late Accel', 'Increases acceleration by 0.4 for 3.0s.', { type: 'line', distance: 1636, trigger_behavior: 'asap' }),
+      {
+        ...skill('Short Velocity', 'Increases target speed by 0.35 for 5.0s.', { type: 'line', distance: 1440, trigger_behavior: 'asap' }),
+        rarity: 'unique',
+        effect: [{ description: 'Increases target speed by 0.35 for 5.0s.', inherited: 'Increases target speed by 0.15 for 1.0s.', conditions: [] }],
+      },
+    ], cm, map);
+    const find = (name, rule) => result.recommendations.find((r) => r.skill === name && r.rule === rule);
+    // Accel window is 1528–1672: 36m past the late race is half as useful.
+    assert.equal(find('Little Late Accel', 'accel').chance, 50);
+    assert.equal(find('Late Accel', 'accel').chance, 100);
+    // 4s base = 4 × 2.4 × 19.6 ≈ 188m, inherited 2.4s ≈ 113m.
+    const unique = find('Strong Unique', 'accel');
+    assert.equal(unique.span, 188);
+    assert.equal(unique.inheritedSpan, 113);
+    assert.equal(unique.inheritedChance, null);
+    // 5s target speed at 1440 runs ~235m, so it carries over; the 1s inherited one (~47m) doesn't.
+    const velocity = find('Short Velocity', 'target');
+    assert.equal(velocity.chance, 100);
+    assert.equal(velocity.inheritedChance, 0);
+    // Corner Velocity at 1500 runs ~235m, so it carries over too.
+    assert.equal(find('Corner Velocity', 'target').chance, 100);
+  });
 });
 
 describe('GET /api/admin/public/tools/skill-recommendations', () => {
@@ -170,7 +226,8 @@ describe('GET /api/admin/public/tools/skill-recommendations', () => {
     const body = await res.json();
     assert.match(body.label, /Kyoto 2200m/);
     assert.equal(body.timing.length, 2200);
-    assert.deepEqual(body.windows, { targetBefore: 0.1, accelBefore: 0.05, accelAfter: 0.1 });
+    // Current speed wasn't sent, so it keeps G's defaults.
+    assert.deepEqual(body.windows, { targetBefore: 0.1, accelBefore: 0.05, accelAfter: 0.1, currentBefore: 0.07, currentAfter: 0.1 });
     assert.ok(body.recommendations.length > 0);
     assert.ok(body.recommendations.some((r) => r.rule === 'accel'));
     assert.ok(body.recommendations.some((r) => r.rule === 'target'));

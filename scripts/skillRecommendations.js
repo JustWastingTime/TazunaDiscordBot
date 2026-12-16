@@ -10,8 +10,13 @@
 //   still listed at 0%: if its other conditions (position, say) are only met late, it can
 //   land in the window (G, 2026-12-13, e.g. Moving Past, and Beyond; Red Shift/LP1211-M).
 // Windows are a share of course length, because skill durations scale with it (G, later
-// on 2026-12-12): target speed from 10% before the late race up to it; acceleration from
-// 5% before to 10% after.
+// on 2026-12-12). Defaults (G, 2026-12-16): target speed from 7% before the late race up to
+// it; acceleration 3% before to 3% after; current speed 7% before to 10% after.
+// Scores (G, 2026-12-16):
+// - acceleration: how useful, not just "in the window". 100% from the window start up to the
+//   late-race start, then less the later it fires, down to 0 at the window end.
+// - target speed: chance the boost is still running when the late race starts (carries over).
+// - current speed: chance it fires in its window.
 //
 // Where a skill fires comes from its activation_map, through the same resolver the
 // Discord skill command uses to draw course charts.
@@ -19,7 +24,13 @@ import { resolveSkillActivationOverlay } from './skillCourseMap.js';
 
 const STYLES = ['Front Runner', 'Pace Chaser', 'Late Surger', 'End Closer'];
 /** Window sizes as fractions of course length. */
-export const DEFAULT_WINDOWS = Object.freeze({ targetBefore: 0.10, accelBefore: 0.05, accelAfter: 0.10 });
+export const DEFAULT_WINDOWS = Object.freeze({
+  targetBefore: 0.07,
+  accelBefore: 0.03,
+  accelAfter: 0.03,
+  currentBefore: 0.07,
+  currentAfter: 0.10,
+});
 const FALLBACK_DURATION = 3;
 
 function lower(value) {
@@ -162,25 +173,76 @@ export function windowSettings(input = {}) {
     const value = Number(input[key]);
     return Number.isFinite(value) ? Math.max(0, Math.min(0.5, value)) : DEFAULT_WINDOWS[key];
   };
-  return { targetBefore: pick('targetBefore'), accelBefore: pick('accelBefore'), accelAfter: pick('accelAfter') };
+  return Object.fromEntries(Object.keys(DEFAULT_WINDOWS).map((key) => [key, pick(key)]));
 }
 
 /**
  * The window a skill must fire in for G's rules, as a share of course length.
  * target: from `targetBefore` of the course before the late race, up to (not at) its start,
  *   so the boost is already running when the late race begins.
- * accel / current: from `accelBefore` before the late-race start to `accelAfter` after it.
+ * accel: from `accelBefore` before the late-race start to `accelAfter` after it.
+ * current: from `currentBefore` before to `currentAfter` after.
  */
 export function ruleWindow(rule, timing, windows = DEFAULT_WINDOWS) {
   const { length, lateStart } = timing;
-  // Current speed uses the acceleration window.
+  const setting = (key) => windows[key] ?? DEFAULT_WINDOWS[key];
   if (rule === 'target') {
-    return { start: Math.max(0, Math.round(lateStart - length * windows.targetBefore)), end: lateStart, endExclusive: true };
+    return { start: Math.max(0, Math.round(lateStart - length * setting('targetBefore'))), end: lateStart, endExclusive: true };
   }
+  const [before, after] = rule === 'current' ? ['currentBefore', 'currentAfter'] : ['accelBefore', 'accelAfter'];
   return {
-    start: Math.max(0, Math.round(lateStart - length * windows.accelBefore)),
-    end: Math.min(length, Math.round(lateStart + length * windows.accelAfter)),
+    start: Math.max(0, Math.round(lateStart - length * setting(before))),
+    end: Math.min(length, Math.round(lateStart + length * setting(after))),
   };
+}
+
+/**
+ * Where a target speed skill must fire for its boost to still be running at the late-race
+ * start: inside its window and no more than `span` meters before the late race.
+ */
+export function carryWindow(window, lateStart, span) {
+  return { start: Math.max(window.start, Math.round(lateStart - span)), end: lateStart, endExclusive: true };
+}
+
+/** How useful an acceleration firing at `at` is (0–1): full up to the late-race start, then less. */
+export function accelValueAt(at, window, lateStart) {
+  if (at < window.start || at > window.end) return 0;
+  if (at <= lateStart) return 1;
+  const tail = window.end - lateStart;
+  return tail > 0 ? Math.max(0, 1 - (at - lateStart) / tail) : 0;
+}
+
+/** Average acceleration value (0–100) over where a skill fires. */
+export function accelScore(firing, window, lateStart) {
+  if (!firing) return 0;
+  if (firing.mode === 'point') return Math.round(accelValueAt(firing.at, window, lateStart) * 100);
+  const total = firing.ranges.reduce((sum, r) => sum + (r.end - r.start), 0);
+  if (!total) return 0;
+  const tail = window.end - lateStart;
+  let value = 0;
+  for (const range of firing.ranges) {
+    // Full value from the window start to the late-race start.
+    value += Math.max(0, Math.min(range.end, lateStart) - Math.max(range.start, window.start));
+    // Then a straight drop to 0 at the window end: integrate 1 - (x - late) / tail.
+    const a = Math.max(range.start, lateStart);
+    const b = Math.min(range.end, window.end);
+    if (tail > 0 && b > a) value += (b - a) - ((b - lateStart) ** 2 - (a - lateStart) ** 2) / (2 * tail);
+  }
+  return Math.round((value / total) * 100);
+}
+
+/**
+ * The % a pick shows: accel = how useful, target = chance it carries over into the late race,
+ * current = chance it fires in its window. Also the range that score is about, for "can it
+ * still land there if it fires late".
+ */
+export function ruleScore(rule, firing, window, timing, span) {
+  if (rule === 'accel') return { chance: accelScore(firing, window, timing.lateStart), area: window };
+  if (rule === 'target') {
+    const area = carryWindow(window, timing.lateStart, span);
+    return { chance: chanceInWindow(firing, area), area };
+  }
+  return { chance: chanceInWindow(firing, window), area: window };
 }
 
 function ruleFor(kind) {
@@ -242,11 +304,15 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
       if (!firing) continue;
       const duration = effectDuration(effect.description);
       const span = effectSpan(duration, timing);
+      // Uniques are usually taken inherited, which runs shorter (G, 2026-12-16).
+      const inheritedDuration = effectDuration(effect.inherited);
+      const inheritedSpan = inheritedDuration ? effectSpan(inheritedDuration, timing) : null;
       for (const kind of kinds) {
         const rule = ruleFor(kind);
         const window = ruleWindow(rule, timing, windows);
-        const chance = chanceInWindow(firing, window);
-        const possible = chance <= 0 && canReachWindow(firing, window);
+        const { chance, area } = ruleScore(rule, firing, window, timing, span);
+        // Fires before the scored range, but an ASAP box runs into it: lands there only if it fires late.
+        const possible = chance <= 0 && firing.mode === 'point' && firing.at < area.start && canReachWindow(firing, area);
         if (chance <= 0 && !possible) continue;
         const existing = byRule.get(rule);
         if (existing && existing.effect === number) {
@@ -264,6 +330,12 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
           window,
           span,
           duration,
+          inheritedSpan,
+          inheritedDuration,
+          // Target speed: chance the inherited (shorter) boost still carries over.
+          inheritedChance: rule === 'target' && inheritedSpan != null
+            ? chanceInWindow(firing, carryWindow(window, timing.lateStart, inheritedSpan))
+            : null,
           value: effectValue(effect.description, kind),
           description: effect.description || '',
           inherited: effect.inherited || '',
