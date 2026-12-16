@@ -213,6 +213,26 @@ describe('recommendSkills', () => {
     // Corner Velocity at 1500 runs ~235m, so it carries over too.
     assert.equal(find('Corner Velocity', 'target').chance, 100);
   });
+
+  test('a skill with two versions lists both, the best one drives the %', () => {
+    const twoWay = {
+      skill_name: 'Two Way',
+      rarity: 'rare',
+      category: 'goldenvelocity',
+      effect: [
+        { description: 'Increases target speed by 0.35 for 6.0s.', conditions: ['Corner', 'Mid race'] },
+        { description: 'Increases target speed by 0.35 for 5.0s.', conditions: ['Mid race'] },
+      ],
+      activation_map: { show_chart: true, triggers: [
+        { type: 'box', target: 'layout', match: 'corner', select: 'last', trigger_behavior: 'asap', effect: 1 },
+        { type: 'box', target: 'layout', match: 'straight', select: 'first', trigger_behavior: 'asap', effect: 2 },
+      ] },
+    };
+    const pick = recommendSkills([twoWay], cm, map).recommendations.find((r) => r.rule === 'target');
+    assert.equal(pick.effect, 1);
+    assert.equal(pick.chance, 100);
+    assert.deepEqual(pick.variants.map((v) => [v.effect, v.only, v.chance]), [[1, ['Corner'], 100], [2, [], 0]]);
+  });
 });
 
 describe('GET /api/admin/public/tools/skill-recommendations', () => {

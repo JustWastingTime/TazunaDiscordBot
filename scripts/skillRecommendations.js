@@ -297,11 +297,12 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
     }
     if (!overlay.markers?.length) continue;
 
-    const byRule = new Map();
+    // Every effect of each rule's kind, scored. Skills like Mission: Triumph have two versions
+    // (downhill, and not); the best one drives the %, all of them are listed (G, 2026-12-16).
+    const byRuleAll = new Map();
     for (const { effect, number, kinds } of effects) {
       if (!kinds.length) continue;
       const firing = firingFor(overlay.markers, number);
-      if (!firing) continue;
       const duration = effectDuration(effect.description);
       const span = effectSpan(duration, timing);
       // Uniques are usually taken inherited, which runs shorter (G, 2026-12-16).
@@ -309,18 +310,18 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
       const inheritedSpan = inheritedDuration ? effectSpan(inheritedDuration, timing) : null;
       for (const kind of kinds) {
         const rule = ruleFor(kind);
-        const window = ruleWindow(rule, timing, windows);
-        const { chance, area } = ruleScore(rule, firing, window, timing, span);
-        // Fires before the scored range, but an ASAP box runs into it: lands there only if it fires late.
-        const possible = chance <= 0 && firing.mode === 'point' && firing.at < area.start && canReachWindow(firing, area);
-        if (chance <= 0 && !possible) continue;
-        const existing = byRule.get(rule);
-        if (existing && existing.effect === number) {
-          existing.kinds.push(kind);
+        if (!byRuleAll.has(rule)) byRuleAll.set(rule, []);
+        const list = byRuleAll.get(rule);
+        const same = list.find((item) => item.effect === number);
+        if (same) {
+          same.kinds.push(kind);
           continue;
         }
-        if (existing && (existing.chance > chance || (existing.chance === chance && !existing.possible))) continue;
-        byRule.set(rule, {
+        const window = ruleWindow(rule, timing, windows);
+        const { chance, area } = firing ? ruleScore(rule, firing, window, timing, span) : { chance: 0, area: window };
+        // Fires before the scored range, but an ASAP box runs into it: lands there only if it fires late.
+        const possible = Boolean(firing) && chance <= 0 && firing.mode === 'point' && firing.at < area.start && canReachWindow(firing, area);
+        list.push({
           rule,
           kinds: [kind],
           effect: number,
@@ -333,7 +334,7 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
           inheritedSpan,
           inheritedDuration,
           // Target speed: chance the inherited (shorter) boost still carries over.
-          inheritedChance: rule === 'target' && inheritedSpan != null
+          inheritedChance: rule === 'target' && inheritedSpan != null && firing
             ? chanceInWindow(firing, carryWindow(window, timing.lateStart, inheritedSpan))
             : null,
           value: effectValue(effect.description, kind),
@@ -343,6 +344,35 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
           styles: runningStyles(effect.conditions),
         });
       }
+    }
+    const byRule = new Map();
+    for (const [rule, list] of byRuleAll) {
+      let best = null;
+      for (const item of list) {
+        if (!item.firing || (item.chance <= 0 && !item.possible)) continue;
+        if (!best || item.chance > best.chance || (item.chance === best.chance && best.possible && !item.possible)) best = item;
+      }
+      if (!best) continue;
+      if (list.length > 1) {
+        best = {
+          ...best,
+          variants: list.map((item) => ({
+            effect: item.effect,
+            // The conditions only this version has ("Downhill"), to tell them apart.
+            only: item.conditions.filter((line) => !list.every((other) => other.conditions.includes(line))),
+            description: item.description,
+            inherited: item.inherited,
+            conditions: item.conditions,
+            firing: item.firing,
+            chance: item.chance,
+            possible: item.possible,
+            span: item.span,
+            inheritedSpan: item.inheritedSpan,
+            inheritedChance: item.inheritedChance,
+          })),
+        };
+      }
+      byRule.set(rule, best);
     }
     for (const rule of rules) if (!byRule.has(rule)) others.push({ ...base, rule, status: 'miss', reasons: [] });
     for (const hit of byRule.values()) {
