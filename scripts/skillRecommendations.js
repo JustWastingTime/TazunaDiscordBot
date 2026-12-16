@@ -79,6 +79,45 @@ export function runningStyles(conditions) {
   return [...found];
 }
 
+const FIELD = 9;
+
+/**
+ * Champions Meet places (1–9) a skill's position conditions allow, or null when it has none.
+ * Reads "4th to 7th (CM), 5th to 10th (TT)", "1st", "Position >= 2", "2nd or worse",
+ * "First 30% of the pack"; skips gaps in meters or lengths, favorites and OR lines.
+ * The dashboard turns these into odds per running style (G, 2026-12-16).
+ */
+export function cmPositions(conditions) {
+  let allowed = null;
+  const keep = (from, to) => {
+    const lo = Math.max(1, Math.min(FIELD, from));
+    const hi = Math.max(lo, Math.min(FIELD, to));
+    const range = new Set();
+    for (let place = lo; place <= hi; place += 1) range.add(place);
+    allowed = allowed ? new Set([...allowed].filter((place) => range.has(place))) : range;
+  };
+  for (const raw of conditions || []) {
+    const line = String(raw);
+    if (/\bOR\b/.test(line) || /favorite|length|\dm\b|m (?:behind|ahead)|rushed|blocked|behind another|in front of|enemy|excluding/i.test(line)) continue;
+    const pack = line.match(/\b(first|last)\s+(\d+)%\s+of the pack/i);
+    if (pack) {
+      const count = Math.max(1, Math.ceil((FIELD * Number(pack[2])) / 100));
+      if (pack[1].toLowerCase() === 'first') keep(1, count);
+      else keep(FIELD - count + 1, FIELD);
+      continue;
+    }
+    const cm = line.split(/\(CM\)/i)[0];
+    const atLeast = cm.match(/position\s*>=\s*(\d+)|≥\s*(\d+)(?:st|nd|rd|th)\s*place|(\d+)(?:st|nd|rd|th)\s+or worse/i);
+    if (atLeast) {
+      keep(Number(atLeast[1] || atLeast[2] || atLeast[3]), FIELD);
+      continue;
+    }
+    const range = cm.match(/(\d+)(?:st|nd|rd|th)(?:\s*to\s*(\d+)(?:st|nd|rd|th))?/i);
+    if (range) keep(Number(range[1]), Number(range[2] || range[1]));
+  }
+  return allowed ? [...allowed].sort((a, b) => a - b) : null;
+}
+
 /** Late-race start, base speed and how far a skill's duration carries, for one course. */
 export function courseTiming(mapData) {
   const length = Number(mapData?.length) || 0;
@@ -342,6 +381,7 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
           inherited: effect.inherited || '',
           conditions: (effect.conditions || []).map(String),
           styles: runningStyles(effect.conditions),
+          positions: cmPositions(effect.conditions),
         });
       }
     }
@@ -369,6 +409,7 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
             span: item.span,
             inheritedSpan: item.inheritedSpan,
             inheritedChance: item.inheritedChance,
+            positions: item.positions,
           })),
         };
       }
