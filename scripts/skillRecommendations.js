@@ -207,6 +207,9 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
   const timing = courseTiming(mapData);
   const windows = windowSettings(options.windows);
   const recommendations = [];
+  // Skills of a rule's kind that miss its window or don't work here at all, so the page can
+  // still find them by search and show why (G, 2026-12-16: cross out the ones that don't work).
+  const others = [];
   let notOnCourse = 0;
   let considered = 0;
   for (const skill of skills || []) {
@@ -215,9 +218,19 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
     const effects = skill.effect.map((effect, index) => ({ effect, number: index + 1, kinds: effectKinds(effect?.description) }));
     if (!effects.some((item) => item.kinds.length)) continue;
     considered += 1;
+    const base = {
+      skill: skill.skill_name,
+      rarity: skill.rarity || '',
+      category: skill.category || '',
+      gametoraId: skill.gametora_id || null,
+      horse: skill.horse || null,
+      styles: runningStyles(skill.effect.flatMap((item) => item?.conditions || [])),
+    };
+    const rules = [...new Set(effects.flatMap((item) => item.kinds.map(ruleFor)))];
     const overlay = resolveSkillActivationOverlay(skill, cm, mapData);
     if (overlay.doesNotWork) {
       notOnCourse += 1;
+      for (const rule of rules) others.push({ ...base, rule, status: 'off', reasons: overlay.reasons || [] });
       continue;
     }
     if (!overlay.markers?.length) continue;
@@ -259,6 +272,7 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
         });
       }
     }
+    for (const rule of rules) if (!byRule.has(rule)) others.push({ ...base, rule, status: 'miss', reasons: [] });
     for (const hit of byRule.values()) {
       recommendations.push({
         skill: skill.skill_name,
@@ -286,6 +300,9 @@ export function recommendSkills(skills, cm, mapData, options = {}) {
     considered,
     notOnCourse,
     recommendations,
+    others: others.sort((a, b) => (a.status === b.status ? 0 : a.status === 'miss' ? -1 : 1)
+      || (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9)
+      || a.skill.localeCompare(b.skill)),
   };
 }
 
@@ -383,16 +400,37 @@ export function skillTypes(skill) {
 
 /**
  * Every skill that works on this course and has a place where it fires, for the All and
- * Recovery tabs. Own negative skills, uniques with no inherited version and passive
- * stat bonuses (no place on the course) are left out. Sorted by where they fire.
+ * Recovery tabs, sorted by where they fire, then the ones that don't work here (`off`,
+ * with reasons). Own negative skills, uniques with no inherited version and passive
+ * stat bonuses (no place on the course) are left out.
  */
 export function browseSkills(skills, cm, mapData) {
   const out = [];
+  const off = [];
   for (const skill of skills || []) {
     if (!skill?.skill_name || !Array.isArray(skill.effect) || !skill.effect.length) continue;
     if (lower(skill.category).includes('negative') || isUninheritableUnique(skill)) continue;
     const overlay = resolveSkillActivationOverlay(skill, cm, mapData);
-    if (overlay.doesNotWork || !overlay.markers?.length) continue;
+    if (overlay.doesNotWork) {
+      // Listed at the end, crossed out on the page, with why.
+      off.push({
+        skill: skill.skill_name,
+        rarity: skill.rarity || '',
+        category: skill.category || '',
+        gametoraId: skill.gametora_id || null,
+        horse: skill.horse || null,
+        types: skillTypes(skill),
+        firing: null,
+        off: true,
+        reasons: overlay.reasons || [],
+        description: skill.effect[0]?.description || '',
+        inherited: skill.effect[0]?.inherited || '',
+        conditions: [],
+        styles: runningStyles(skill.effect.flatMap((item) => item?.conditions || [])),
+      });
+      continue;
+    }
+    if (!overlay.markers?.length) continue;
     // Where the first effect with a place fires; that's the one the list sorts by.
     let firing = null;
     let effectIndex = 0;
@@ -420,5 +458,6 @@ export function browseSkills(skills, cm, mapData) {
   out.sort((a, b) => at(a) - at(b)
     || (RARITY_ORDER[a.rarity] ?? 9) - (RARITY_ORDER[b.rarity] ?? 9)
     || a.skill.localeCompare(b.skill));
-  return out;
+  off.sort((a, b) => a.skill.localeCompare(b.skill));
+  return [...out, ...off];
 }
