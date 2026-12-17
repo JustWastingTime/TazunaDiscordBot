@@ -12,7 +12,7 @@ import { DATA_DIR } from './dataDir.js';
 
 const STORE_PATH = path.join(DATA_DIR, 'tourneys.json');
 
-export const TOURNEY_LIMITS = { races: 25, stages: 12, teams: 64, players: 12 };
+export const TOURNEY_LIMITS = { races: 25, stages: 12, teams: 64, players: 100 };
 export const SEASONS = ['Spring', 'Summer', 'Fall', 'Winter'];
 export const WEATHERS = ['Sunny', 'Cloudy', 'Rainy', 'Snowy'];
 export const GROUNDS = ['Firm', 'Good', 'Soft', 'Heavy'];

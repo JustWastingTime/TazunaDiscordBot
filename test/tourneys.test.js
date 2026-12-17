@@ -53,6 +53,14 @@ describe('stored shape', () => {
     assert.equal(clean.teams[0].players[1].discordId, '810000000000000009');
   });
 
+  test('a team can be bigger than 12 players', () => {
+    const players = Array.from({ length: 30 }, (_, i) => ({ umaId: String(100000000 + i), name: `P${i}` }));
+    const clean = tz.cleanTourney({ name: 'Big', teams: [{ name: 'Whole club', players }] }, cache.maps);
+    assert.equal(clean.teams[0].players.length, 30);
+    const tooMany = Array.from({ length: tz.TOURNEY_LIMITS.players + 1 }, (_, i) => ({ umaId: String(200000000 + i), name: `Q${i}` }));
+    assert.throws(() => tz.cleanTourney({ name: 'Huge', teams: [{ name: 'Huge', players: tooMany }] }, cache.maps), /more than 100 players/);
+  });
+
   test('refuses races without a known course and stages that end before they start', () => {
     assert.throws(() => tz.cleanTourney({ name: 'X', races: [{ label: 'Sprint', course: 'Nowhere 1000m' }] }, cache.maps), /Pick a course for Sprint/);
     assert.throws(() => tz.cleanTourney({ name: 'X', stages: [{ label: 'Finals', start: NOW, end: NOW - 10 }] }, cache.maps), /ends before it starts/);

@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-17-tourney-team-size",
+    "date": "2026-12-17",
+    "lines": [
+      "Tourney teams can now have up to 100 players instead of 12."
+    ]
+  },
+  {
     "id": "2026-12-15-bunny-invitational-2",
     "date": "2026-12-15",
     "lines": [
