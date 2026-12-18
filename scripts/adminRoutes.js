@@ -59,6 +59,7 @@ import {
   WEATHERS,
 } from './tourneys.js';
 import { findEventRace, visualizerLohs, visualizerTourneys } from './visualizerCourses.js';
+import { GLOBAL_STAT_CAP, estimateStamina, healShare } from './staminaEstimate.js';
 
 const previewHits = new Map();
 
@@ -299,6 +300,42 @@ export function mountAdmin(app) {
         // Every skill that works here, for the All and Recovery tabs (no %).
         browse: browseSkills(cache.skills || [], cm, mapData),
       });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
+  // Rough stamina needed per running style on one course (G, 2026-12-18), for the visualizer.
+  // Stats come as query params; heals is a comma list of gold/white/unique or shares (0.055).
+  router.get('/public/tools/stamina-estimate', async (req, res) => {
+    try {
+      const mapQuery = String(req.query.map || '').trim();
+      const raceKey = String(req.query.race || '').trim();
+      const lohNumber = String(req.query.loh || '').trim();
+      const { mapData, label, cm } = await resolveCourse({
+        cmNumber: mapQuery || raceKey || lohNumber ? undefined : String(req.query.cm || ''),
+        mapQuery: mapQuery || undefined,
+        raceKey: raceKey || undefined,
+        lohNumber: lohNumber || undefined,
+      });
+      const heals = String(req.query.heals || '').split(',').map((h) => h.trim()).filter(Boolean)
+        .map((h) => (Number.isFinite(Number(h)) ? Number(h) : h));
+      const result = estimateStamina(
+        { ...mapData, terrain: cm?.track?.terrain || '' },
+        {
+          speed: req.query.speed,
+          power: req.query.power,
+          guts: req.query.guts,
+          wit: req.query.wit,
+          mood: req.query.mood,
+          // The race's own ground unless one was picked.
+          ground: req.query.ground || cm?.track?.ground,
+          distanceAptitude: req.query.apt,
+          heals,
+        },
+      );
+      if (!result) throw httpError(404, 'That course has no distance.');
+      res.json({ label, ...result, heal: healShare(heals), cap: GLOBAL_STAT_CAP });
     } catch (error) {
       jsonError(res, error);
     }

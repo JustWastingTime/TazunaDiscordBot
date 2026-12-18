@@ -129,5 +129,12 @@
     "lines": [
       "Added Symboli Kris S (Onyx Soldier), Sakura Laurel (Saisir le rêve), Mejiro Ardan (Ballroom) and Sakura Chiyono O (Ballroom) with their unique and evolved skills."
     ]
+  },
+  {
+    "id": "2026-12-18-stamina-estimate",
+    "date": "2026-12-18",
+    "lines": [
+      "/map now shows a rough stamina estimate for each running style, with and without gold recovery skills. Set speed, guts, wit or ground to match your uma."
+    ]
   }
 ]
