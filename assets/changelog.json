@@ -3,7 +3,7 @@
     "id": "2026-12-18-skill-loh-tourney-maps",
     "date": "2026-12-18",
     "lines": [
-      "The map menu on /skill now also has the upcoming League of Heroes and the maps of open tourneys."
+      "/skill can now show its chart on the upcoming League of Heroes, and a second menu shows the maps of any tourney that is running or coming up."
     ]
   },
   {

@@ -219,25 +219,42 @@ function getSupporterMatchesForSkill(skillName) {
   return matches;
 }
 
-// Builds the dropdown row that lets the user switch which course is shown under
-// a skill: Champions Meets, the upcoming League of Heroes and open tourney races.
-// Returns null when there is nothing meaningful to pick.
-function buildSkillCmDropdownRow(skill, selectableCms, extraMaps, selectedKey) {
+// Map menus under a skill chart: one for Champions Meets + the upcoming League
+// of Heroes, and a second for open tourney races (only when a tourney is open).
+// Both use custom_id prefix skill_cm_select so one handler serves them.
+function buildSkillMapDropdownRows(skill, selectableCms, extraMaps, selectedKey) {
   const identifier = skill.gametora_id ?? skill.skill_name;
-  const options = buildSkillMapOptions(selectableCms, extraMaps, selectedKey, identifier);
-  if (options.length < 2) return null;
+  const extras = Array.isArray(extraMaps) ? extraMaps : [];
+  const rows = [];
 
-  return {
-    type: 1,
-    components: [
-      {
+  const cmOptions = buildSkillMapOptions(selectableCms, extras.filter((e) => e.kind !== 'tourney'), selectedKey, identifier);
+  // One option is still worth showing when a tourney map is picked: it's the way back.
+  const cmSelected = cmOptions.some((o) => o.default);
+  if (cmOptions.length >= 2 || (cmOptions.length === 1 && !cmSelected)) {
+    rows.push({
+      type: 1,
+      components: [{
         type: 3,
         custom_id: 'skill_cm_select',
-        placeholder: 'Select a Champions Meet, LoH or tourney map',
-        options,
-      },
-    ],
-  };
+        placeholder: 'Select a Champions Meet or LoH map',
+        options: cmOptions,
+      }],
+    });
+  }
+
+  const tourneyOptions = buildSkillMapOptions([], extras.filter((e) => e.kind === 'tourney'), selectedKey, identifier);
+  if (tourneyOptions.length) {
+    rows.push({
+      type: 1,
+      components: [{
+        type: 3,
+        custom_id: 'skill_cm_select:tourney',
+        placeholder: 'Select a tourney map',
+        options: tourneyOptions,
+      }],
+    });
+  }
+  return rows;
 }
 
 function buildSkillMapOverrideDropdownRow(skill, mapMatches, selectedKey, mapOverrideQuery) {
@@ -299,8 +316,7 @@ function attachSkillMapDropdowns(result, skill, {
   }
 
   if (!override && chartCapable && result._selectedMapKey) {
-    const dropdownRow = buildSkillCmDropdownRow(skill, result._selectableCms, result._extraMaps, result._selectedMapKey);
-    if (dropdownRow) result.mapComponents.push(dropdownRow);
+    result.mapComponents.push(...buildSkillMapDropdownRows(skill, result._selectableCms, result._extraMaps, result._selectedMapKey));
   }
 }
 
@@ -2677,7 +2693,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
     }
 
     // Handling switching the Champions Meet map shown under a skill
-    if (custom_id === "skill_cm_select") {
+    if (custom_id === "skill_cm_select" || custom_id === "skill_cm_select:tourney") {
       const picked = parseSkillMapSelectValue(values[0]);
       const identifier = picked?.identifier;
       const skill = skills.find(s =>

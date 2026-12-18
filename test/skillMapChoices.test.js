@@ -27,10 +27,11 @@ async function send(body) {
   return res.json();
 }
 
-function mapSelect(body) {
+function mapSelect(body, customId = 'skill_cm_select') {
   const rows = body.data.components || [];
-  return rows.flatMap((row) => row.components || []).find((c) => c.custom_id === 'skill_cm_select');
+  return rows.flatMap((row) => row.components || []).find((c) => c.custom_id === customId);
 }
+const tourneySelect = (body) => mapSelect(body, 'skill_cm_select:tourney');
 
 describe('upcoming League of Heroes', () => {
   const lohs = [
@@ -90,7 +91,25 @@ describe('/skill with tourneys and LoH', () => {
   const now = Math.floor(Date.now() / 1000);
   let open;
 
-  before(() => {
+  test('no tourney menu while no tourney is open', async () => {
+    const body = await send(slashCommand('skill', [opt('name', 'Groundwork')]));
+    assert.equal(tourneySelect(body), undefined);
+  });
+
+  test('picking the LoH with no tourney open', async () => {
+    cache.leagueofheroes = [{
+      name: 'League of Heroes 1',
+      number: '1',
+      global_estimate: new Date((now + 20 * DAY) * 1000).toISOString().slice(0, 10),
+      track: { racetrack: 'Tokyo', terrain: 'Turf', distance_type: 'Medium', distance_meters: '2400m', direction: 'Left-Handed', season: 'Spring' },
+      map_id: course(/^Tokyo 2400m/),
+    }];
+    const body = await send(slashCommand('skill', [opt('name', 'Groundwork')]));
+    assert.ok(mapSelect(body).options.some((o) => o.value === 'loh:1::201601'));
+    assert.equal(tourneySelect(body), undefined);
+  });
+
+  test('open tourneys get their own menu, finished ones are left out', async () => {
     open = tz.saveTourney({
       name: 'Open Cup',
       short: 'OPEN',
@@ -105,46 +124,46 @@ describe('/skill with tourneys and LoH', () => {
       finished: true,
       races: [{ label: 'Sprint', course: course(/^Tokyo 1600m/) }],
     }, { maps: cache.maps });
-    cache.leagueofheroes = [{
-      name: 'League of Heroes 1',
-      number: '1',
-      global_estimate: new Date((now + 20 * DAY) * 1000).toISOString().slice(0, 10),
-      track: { racetrack: 'Tokyo', terrain: 'Turf', distance_type: 'Medium', distance_meters: '2400m', direction: 'Left-Handed', season: 'Spring' },
-      map_id: course(/^Tokyo 2400m/),
-    }];
-  });
 
-  test('the map dropdown lists the upcoming LoH and open tourney races, not finished ones', async () => {
     const body = await send(slashCommand('skill', [opt('name', 'Groundwork')]));
-    const select = mapSelect(body);
-    assert.ok(select, 'map dropdown shown');
-    const values = select.options.map((o) => o.value);
-    assert.ok(values.includes('loh:1::201601'), values.join(', '));
-    assert.ok(values.includes(`custom:t-${open.id}-mile::201601`), values.join(', '));
-    assert.ok(values.includes(`custom:t-${open.id}-long-finals::201601`), values.join(', '));
-    assert.ok(!values.some((v) => v.includes('old-cup')), 'finished tourney left out');
-    const mile = select.options.find((o) => o.value.startsWith(`custom:t-${open.id}-mile`));
-    assert.equal(mile.label, 'OPEN: Mile');
-    assert.match(mile.description, /Tokyo 1600m Turf.*Spring · Firm/);
+    const cmValues = mapSelect(body).options.map((o) => o.value);
+    assert.ok(cmValues.includes('loh:1::201601'), cmValues.join(', '));
+    assert.ok(!cmValues.some((v) => v.startsWith('custom:')), 'no tourney maps in the CM/LoH menu');
+
+    const select = tourneySelect(body);
+    assert.ok(select, 'tourney menu shown');
+    assert.deepEqual(select.options.map((o) => o.value), [
+      `custom:t-${open.id}-mile::201601`,
+      `custom:t-${open.id}-long-finals::201601`,
+    ]);
+    assert.ok(select.options.every((o) => !o.default), 'nothing picked yet');
+    assert.equal(select.options[0].label, 'OPEN: Mile');
+    assert.match(select.options[0].description, /Tokyo 1600m Turf.*Spring · Firm/);
   });
 
-  for (const [what, key, label] of [
-    ['a tourney race', () => `custom:t-${open.id}-mile`, 'OPEN: Mile'],
-    ['the LoH', () => 'loh:1', 'LoH 1 - Tokyo 2400m Turf'],
-  ]) {
-    test(`picking ${what} redraws on that course and keeps the dropdown`, async () => {
-      const body = await send({
-        ...slashCommand('skill'),
-        type: 3,
-        data: { custom_id: 'skill_cm_select', component_type: 3, values: [`${key()}::201601`] },
-      });
-      assert.equal(body.type, 7, 'updates the message');
-      const select = mapSelect(body);
-      assert.ok(select, 'dropdown still there');
-      assert.equal(select.options.find((o) => o.default)?.label, label);
-      assert.match(body.data.embeds[0].footer.text, /Map overlay: /);
+  test('picking a tourney race redraws on it, keeps both menus, CM/LoH menu shows nothing picked', async () => {
+    const body = await send({
+      ...slashCommand('skill'),
+      type: 3,
+      data: { custom_id: 'skill_cm_select:tourney', component_type: 3, values: [`custom:t-${open.id}-mile::201601`] },
     });
-  }
+    assert.equal(body.type, 7, 'updates the message');
+    assert.equal(tourneySelect(body).options.find((o) => o.default)?.label, 'OPEN: Mile');
+    assert.ok(mapSelect(body).options.every((o) => !o.default));
+    assert.match(body.data.embeds[0].footer.text, /Map overlay: Open Cup - Mile/);
+  });
+
+  test('picking the LoH redraws on it and keeps both menus', async () => {
+    const body = await send({
+      ...slashCommand('skill'),
+      type: 3,
+      data: { custom_id: 'skill_cm_select', component_type: 3, values: ['loh:1::201601'] },
+    });
+    assert.equal(body.type, 7);
+    assert.equal(mapSelect(body).options.find((o) => o.default)?.label, 'LoH 1 - Tokyo 2400m Turf');
+    assert.ok(tourneySelect(body).options.every((o) => !o.default));
+    assert.match(body.data.embeds[0].footer.text, /Map overlay: League of Heroes 1/);
+  });
 
   test('an old CM value still works', async () => {
     const body = await send({
@@ -154,5 +173,6 @@ describe('/skill with tourneys and LoH', () => {
     });
     assert.equal(body.type, 7);
     assert.ok(body.data.embeds[0]);
+    assert.ok(body.data.components.length <= 5, 'Discord allows 5 rows');
   });
 });
