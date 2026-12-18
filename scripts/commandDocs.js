@@ -117,8 +117,8 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'lookups',
     details:
-      'Draws a course map: straights, corners, slopes and the race phases, so you can plan where skills land. Start typing a track and pick it from the list.',
-    examples: ['/map name:Tokyo 2400m'],
+      'Draws a course map: straights, corners, slopes and the race phases, so you can plan where skills land. Start typing a track and pick it from the list.\n\nIt also shows a rough stamina estimate: the least Stamina needed to run the whole last spurt at full speed, as a range across the running styles (for example 710~760). It assumes Speed 1500, Power 1300, Guts 800, Wit 1200, great mood, S distance and no recovery skills; set `speed`, `guts`, `wit` or `ground` to change them, and `heal` to the total % your recovery skills heal (a gold is 5.5, a white 1.5). It\'s a guide for a clean race: getting rushed, pace changes, debuffs and luck are left out, so leave some margin.',
+    examples: ['/map name:Tokyo 2400m', '/map name:Kyoto 3200m guts:900 ground:soft heal:11'],
   },
   tourney: {
     audience: 'member',

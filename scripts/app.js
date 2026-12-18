@@ -735,9 +735,30 @@ async function resolveCatalogMapImageUrl(resolved, req) {
   return `${baseUrl}/assets/generated/skill-maps/${fileName}`;
 }
 
-async function buildMapLookupPayload(resolved, req) {
+async function buildMapLookupPayload(resolved, req, staminaOptions = {}) {
   const imageUrl = await resolveCatalogMapImageUrl(resolved, req);
-  return buildMapEmbed(resolved, imageUrl);
+  return buildMapEmbed(resolved, imageUrl, staminaOptions);
+}
+
+// /map's optional stamina estimate stats. Only what was given, so a race's own ground still wins.
+function mapStaminaOptions(options = []) {
+  const out = {};
+  for (const key of ['speed', 'guts', 'wit', 'ground', 'heal']) {
+    const value = options.find((opt) => opt.name === key)?.value;
+    if (value != null && value !== '') out[key] = value;
+  }
+  return out;
+}
+
+// The picked stats ride along in the map dropdown's id: map_select:speed:guts:wit:ground:heal.
+function mapSelectCustomId(staminaOptions) {
+  const parts = ['speed', 'guts', 'wit', 'ground', 'heal'].map((key) => staminaOptions[key] ?? '');
+  return parts.some(Boolean) ? `map_select:${parts.join(':')}` : 'map_select';
+}
+
+function staminaOptionsFromCustomId(customId) {
+  const [, speed, guts, wit, ground, heal] = String(customId).split(':');
+  return mapStaminaOptions(Object.entries({ speed, guts, wit, ground, heal }).map(([name, value]) => ({ name, value })));
 }
 
 // customraces.json plus every tourney race, so /map and /skill map_override find tourney tracks.
@@ -1428,6 +1449,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
     // "map" command
     if (name === 'map') {
       const mapQuery = data.options?.find((opt) => opt.name === 'name')?.value ?? '';
+      const staminaOptions = mapStaminaOptions(data.options || []);
       const matches = resolveMapCatalogMatches(mapQuery, cache.maps, mapCustomRaces());
 
       if (matches.length === 0) {
@@ -1438,7 +1460,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       }
 
       if (matches.length === 1) {
-        const mapPayload = await buildMapLookupPayload(matches[0], req);
+        const mapPayload = await buildMapLookupPayload(matches[0], req, staminaOptions);
         return res.send({
           type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
           data: mapPayload,
@@ -1455,7 +1477,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
               components: [
                 {
                   type: 3,
-                  custom_id: 'map_select',
+                  custom_id: mapSelectCustomId(staminaOptions),
                   placeholder: 'Choose a course map',
                   options: matches.slice(0, 25).map((entry) => ({
                     label: entry.label.length > 100 ? `${entry.label.slice(0, 97)}...` : entry.label,
@@ -2977,7 +2999,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       });
     }
 
-    if (custom_id === "map_select") {
+    if (custom_id === "map_select" || custom_id.startsWith("map_select:")) {
       const selectedKey = values[0];
       const resolved = resolveMapOverride(selectedKey, cache.maps, mapCustomRaces());
 
@@ -2988,7 +3010,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
         });
       }
 
-      const mapPayload = await buildMapLookupPayload(resolved, req);
+      const mapPayload = await buildMapLookupPayload(resolved, req, staminaOptionsFromCustomId(custom_id));
       return res.send({
         type: InteractionResponseType.UPDATE_MESSAGE,
         data: {

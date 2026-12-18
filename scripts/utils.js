@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'fs';
 import { url } from 'inspector';
 import path from 'path';
+import { buildStaminaField, courseFromRawMap } from './staminaEstimate.js';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -1305,7 +1306,7 @@ export function buildRaceEmbed(race, charactersJSON) {
   };
 }
 
-export function buildMapEmbed(resolved, imageUrl = null) {
+export function buildMapEmbed(resolved, imageUrl = null, staminaOptions = {}) {
   const map = resolved?.rawMap ?? {};
   const customRace = resolved?.customRace ?? null;
   const statThreshold = map.stat_treshold ?? map.stat_threshold ?? map.stat_thresholds ?? "";
@@ -1338,6 +1339,13 @@ export function buildMapEmbed(resolved, imageUrl = null) {
     const conditions = [track.season, track.ground, track.weather].filter(Boolean).join("  •  ");
     fields.push({ name: "Conditions", value: conditions, inline: false });
   }
+
+  // Rough stamina needed per style (G, 2026-12-18). A race's own ground is used unless one was picked.
+  const staminaField = buildStaminaField(
+    courseFromRawMap(map, customRace?.track?.distance_meters),
+    { ground: track?.ground, ...staminaOptions },
+  );
+  if (staminaField) fields.push(staminaField);
 
   if (Array.isArray(map.races) && map.races.length > 0) {
     const racesText = map.races.slice(0, 8).map((race) => `• ${race}`).join("\n");
