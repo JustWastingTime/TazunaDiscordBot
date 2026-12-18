@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-18-stamina-cm-loh-tourney",
+    "date": "2026-12-18",
+    "lines": [
+      "/cm, /loh and tourney maps now show a rough stamina estimate too. LoH covers every ground, since it's random there."
+    ]
+  },
+  {
     "id": "2026-12-18-guide-grandmasters-effects",
     "date": "2026-12-18",
     "lines": [

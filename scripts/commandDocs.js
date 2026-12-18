@@ -103,14 +103,14 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'lookups',
     details:
-      'Shows a Champions Meet\'s date, racetrack, distance, surface, conditions, similar G1 races and the course map. Future ones that JP has already had are included too, with an estimated Global date. `name` takes the Champions Meet\'s name or its number.',
+      'Shows a Champions Meet\'s date, racetrack, distance, surface, conditions, similar G1 races and the course map. Future ones that JP has already had are included too, with an estimated Global date. `name` takes the Champions Meet\'s name or its number.\n\nIt also shows a rough stamina estimate for the CM\'s course and ground, like `/map` does with its default stats (Speed 1500, Power 1300, Guts 800, Wit 1200, great mood, S distance, no recovery skills). Use `/map` to change those.',
     examples: ['/cm name:Gemini Cup', '/cm name:14', '/cm name:30'],
   },
   loh: {
     audience: 'member',
     category: 'lookups',
     details:
-      'Shows a League of Heroes course map with its racetrack, distance, surface, season, stat thresholds and the green skills that always work there. Weather and ground are random, so those skills are left out. `number` is which League of Heroes, starting at 1. Start typing to pick from the list.',
+      'Shows a League of Heroes course map with its racetrack, distance, surface, season, stat thresholds and the green skills that always work there. Weather and ground are random, so those skills are left out. `number` is which League of Heroes, starting at 1. Start typing to pick from the list.\n\nIt also shows a rough stamina estimate with `/map`\'s default stats. Since the ground is random, the range covers every ground, with Firm/Good and Soft/Heavy shown apart.',
     examples: ['/loh number:1', '/loh number:5'],
   },
   map: {
@@ -124,7 +124,7 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'lookups',
     details:
-      "Shows a tourney: its stage dates in your own time zone, how many teams and players are in, and the podium once it's over, with buttons to join the hosting server and read the rules. Every map is in the dropdown with its conditions (season, weather, ground); pick one to see its course map. Tourney maps also show up in `/map`.\n\nTourneys are added by the Tazuna team. Everyone on a team gets a tourney badge on `/profile` when the tourney ends: a gold, silver or bronze rosette for the top 3 teams and a pin for taking part.",
+      "Shows a tourney: its stage dates in your own time zone, how many teams and players are in, and the podium once it's over, with buttons to join the hosting server and read the rules. Every map is in the dropdown with its conditions (season, weather, ground); pick one to see its course map and a rough stamina estimate for that race\'s ground. Tourney maps also show up in `/map`.\n\nTourneys are added by the Tazuna team. Everyone on a team gets a tourney badge on `/profile` when the tourney ends: a gold, silver or bronze rosette for the top 3 teams and a pin for taking part.",
     examples: ['/tourney name:Bunny Invitational 2'],
   },
   epithet: {

@@ -1,6 +1,8 @@
 // League of Heroes (/loh): lookups and the embed. Data lives in
 // assets/leagueofheroes.json (one row per LoH, same course for every race).
 
+import { buildStaminaField, courseFromRawMap } from './staminaEstimate.js';
+
 const LOH_COLOR = 0xd4a017;
 
 function toUnixAtNoonUtc(isoDate) {
@@ -62,9 +64,9 @@ function dateLines(loh) {
 
 /**
  * Discord message for one LoH. `imageUrl` is the rendered course map;
- * `statThreshold` comes from the course map entry (maps.json).
+ * `statThreshold` and `rawMap` come from the course map entry (maps.json).
  */
-export function buildLohEmbed(loh, { imageUrl = null, statThreshold = '' } = {}) {
+export function buildLohEmbed(loh, { imageUrl = null, statThreshold = '', rawMap = null } = {}) {
   const t = loh.track ?? {};
   const conditions = [
     t.season,
@@ -83,6 +85,9 @@ export function buildLohEmbed(loh, { imageUrl = null, statThreshold = '' } = {})
   if (Array.isArray(loh.green_skills) && loh.green_skills.length) {
     fields.push({ name: 'Green skills that always work', value: loh.green_skills.join(', '), inline: false });
   }
+  // Rough stamina needed (G, 2026-12-18). Ground is random in LoH, so it spans every ground.
+  const staminaField = buildStaminaField(courseFromRawMap(rawMap), { ground: 'any' });
+  if (staminaField) fields.push(staminaField);
 
   const embed = {
     title: `${loh.name || `League of Heroes ${loh.number}`} · ${lohCourseLabel(loh)}`,

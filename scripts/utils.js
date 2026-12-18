@@ -1384,7 +1384,7 @@ function cmDateText(cm) {
     : '📅 Date not announced yet';
 }
 
-export function buildCMEmbed(cm) {
+export function buildCMEmbed(cm, { rawMap = null } = {}) {
   const buttons = [];
 
   // Umalator (safe assumption: usually under 512)
@@ -1407,8 +1407,10 @@ export function buildCMEmbed(cm) {
           { name: "Distance", value: `${cm.track.distance_type} (${cm.track.distance_meters})`, inline: true },
           { name: "Terrain", value: cm.track.terrain, inline: true },  
           { name: "Conditions", value: `${cm.track.season}  •  ${cm.track.ground}  •  ${cm.track.direction}  •  ${cm.track.weather}`, inline: false },
-          { name: "Similar to", value: cm.track.similar ?? "—" }
-        ],
+          { name: "Similar to", value: cm.track.similar ?? "—" },
+          // Rough stamina needed on this CM's course and ground (G, 2026-12-18). Default stats only.
+          buildStaminaField(courseFromRawMap(rawMap), { ground: cm.track?.ground }),
+        ].filter(Boolean),
         ...(cm.image ? { image: { url: cm.image } } : {}),
         url: cm.url
       }
