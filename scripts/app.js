@@ -17,6 +17,7 @@ import {
   verifyKeyMiddleware,
 } from 'discord-interactions';
 import { buildLohEmbed, findLoh, lohAutocompleteChoices, lohNotFoundMessage } from './leagueOfHeroes.js';
+import { buildSkillMapOptions, lohMapChoice, lohNumberFromKey, openTourneyMapChoices, parseSkillMapSelectValue, upcomingLoh } from './skillMapChoices.js';
 import {
   buildTourneyMessage,
   findTourney,
@@ -218,26 +219,13 @@ function getSupporterMatchesForSkill(skillName) {
   return matches;
 }
 
-// Builds the dropdown row that lets the user switch which Champions Meet map is
-// shown under a skill. Returns null when there is nothing meaningful to pick.
-function buildSkillCmDropdownRow(skill, selectableCms, selectedCmNumber) {
-  if (!Array.isArray(selectableCms) || selectableCms.length < 2) return null;
-
+// Builds the dropdown row that lets the user switch which course is shown under
+// a skill: Champions Meets, the upcoming League of Heroes and open tourney races.
+// Returns null when there is nothing meaningful to pick.
+function buildSkillCmDropdownRow(skill, selectableCms, extraMaps, selectedKey) {
   const identifier = skill.gametora_id ?? skill.skill_name;
-  const options = selectableCms.slice(0, 25).map((cm) => {
-    const num = Number(cm.number);
-    const shortName = String(cm.name ?? '').replace(/\s*\d{4}\s*$/, '').trim() || `CM ${num}`;
-    const track = cm.track ?? {};
-    const subtitle = [track.racetrack, track.distance_meters, track.distance_type]
-      .filter(Boolean)
-      .join(' - ');
-    return {
-      label: `CM${num} - ${shortName}`.slice(0, 100),
-      value: `${num}::${identifier}`,
-      description: subtitle ? subtitle.slice(0, 100) : undefined,
-      default: Number(selectedCmNumber) === num,
-    };
-  });
+  const options = buildSkillMapOptions(selectableCms, extraMaps, selectedKey, identifier);
+  if (options.length < 2) return null;
 
   return {
     type: 1,
@@ -245,7 +233,7 @@ function buildSkillCmDropdownRow(skill, selectableCms, selectedCmNumber) {
       {
         type: 3,
         custom_id: 'skill_cm_select',
-        placeholder: 'Select a Champions Meet map',
+        placeholder: 'Select a Champions Meet, LoH or tourney map',
         options,
       },
     ],
@@ -310,8 +298,8 @@ function attachSkillMapDropdowns(result, skill, {
     return;
   }
 
-  if (!override && chartCapable && result._selectableCms && result._activeCm) {
-    const dropdownRow = buildSkillCmDropdownRow(skill, result._selectableCms, result._activeCm.number);
+  if (!override && chartCapable && result._selectedMapKey) {
+    const dropdownRow = buildSkillCmDropdownRow(skill, result._selectableCms, result._extraMaps, result._selectedMapKey);
     if (dropdownRow) result.mapComponents.push(dropdownRow);
   }
 }
@@ -565,7 +553,23 @@ async function buildSkillEmbedWithMap(skill, supporterList, req, options = {}) {
   let mapOverrideCandidates = [];
   let activeMapOverrideQuery = mapOverrideQuery;
 
-  if (mapOverride) {
+  // A LoH or open tourney race picked from the map dropdown (or carried over by
+  // the upgrade/evolution buttons) stays in the dropdown mode.
+  const extraMaps = skillExtraMaps();
+  let extraPick = null;
+  if (mapOverride && !mapOverrideQuery) {
+    extraPick = extraMaps.find((extra) => extra.key === mapOverride) ?? null;
+    const lohNumber = lohNumberFromKey(mapOverride);
+    if (!extraPick && lohNumber != null) {
+      const loh = findLoh(cache.leagueofheroes, lohNumber);
+      if (loh) {
+        extraPick = lohMapChoice(loh);
+        extraMaps.push(extraPick);
+      }
+    }
+  }
+
+  if (mapOverride && !extraPick) {
     if (mapOverrideQuery) {
       override = resolveMapOverride(mapOverride, cache.maps, mapCustomRaces());
       mapOverrideCandidates = resolveMapCatalogMatches(mapOverrideQuery, cache.maps, mapCustomRaces());
@@ -599,25 +603,45 @@ async function buildSkillEmbedWithMap(skill, supporterList, req, options = {}) {
       maxCmNumber: skillCmMax,
       mapsCatalog: cache.maps,
     });
-    if (selectableCms.length === 0) return result;
-
-    let activeCm = null;
-    if (selectedCmNumber != null) {
-      activeCm = selectableCms.find((cm) => Number(cm.number) === Number(selectedCmNumber)) ?? null;
-    }
-    if (!activeCm) {
-      activeCm =
-        (upcomingCm && selectableCms.find((cm) => Number(cm.number) === Number(upcomingCm.number))) ||
-        selectableCms[0];
-    }
-
-    mapData = getCourseMapDataFromCm(activeCm, cache.maps);
-    overlayCm = activeCm;
-    mapLabel = activeCm.name;
-    mapContextKey = `cm:${activeCm.number}`;
+    if (selectableCms.length === 0 && !extraPick) return result;
     result._selectableCms = selectableCms;
-    result._activeCm = activeCm;
-    result.mapCid = resolveMapSource(activeCm, cache.maps)?.cid ?? null;
+    result._extraMaps = extraMaps;
+
+    if (extraPick?.kind === 'loh') {
+      const loh = extraPick.loh;
+      mapData = getCourseMapDataFromCm(loh, cache.maps);
+      overlayCm = loh;
+      mapLabel = loh.name || `League of Heroes ${loh.number}`;
+      mapContextKey = extraPick.key;
+      result.mapCid = resolveMapSource(loh, cache.maps)?.cid ?? null;
+    } else if (extraPick) {
+      const entry = resolveMapOverride(extraPick.key, cache.maps, mapCustomRaces());
+      if (!entry) return result;
+      mapData = getCourseMapDataFromMap(entry.rawMap, entry.context);
+      overlayCm = entry.context;
+      mapLabel = entry.label;
+      mapContextKey = entry.key;
+      result.mapCid = entry.rawMap?.cid ?? null;
+    } else {
+      let activeCm = null;
+      if (selectedCmNumber != null) {
+        activeCm = selectableCms.find((cm) => Number(cm.number) === Number(selectedCmNumber)) ?? null;
+      }
+      if (!activeCm) {
+        activeCm =
+          (upcomingCm && selectableCms.find((cm) => Number(cm.number) === Number(upcomingCm.number))) ||
+          selectableCms[0];
+      }
+
+      mapData = getCourseMapDataFromCm(activeCm, cache.maps);
+      overlayCm = activeCm;
+      mapLabel = activeCm.name;
+      mapContextKey = `cm:${activeCm.number}`;
+      result.mapCid = resolveMapSource(activeCm, cache.maps)?.cid ?? null;
+    }
+    result._selectedMapKey = extraPick ? extraPick.key : mapContextKey;
+    // Upgrade/downgrade/evolution buttons keep showing the picked LoH or tourney course.
+    if (extraPick) result.mapOverrideKey = extraPick.key;
   }
 
   if (!mapData) return result;
@@ -772,6 +796,19 @@ function mapCustomRaces() {
     console.warn('[tourney] could not read tourneys for /map:', err.message);
   }
   return [...legacy, ...tourneyRaces];
+}
+
+// The upcoming League of Heroes and every race of an open tourney, for the /skill map dropdown.
+function skillExtraMaps() {
+  const extras = [];
+  const loh = upcomingLoh(cache.leagueofheroes);
+  if (loh && getCourseMapDataFromCm(loh, cache.maps)) extras.push(lohMapChoice(loh));
+  try {
+    extras.push(...openTourneyMapChoices(listTourneys(), cache.maps));
+  } catch (err) {
+    console.warn('[tourney] could not read tourneys for /skill:', err.message);
+  }
+  return extras;
 }
 
 // Bug report destination (overridable via env)
@@ -2641,8 +2678,8 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
 
     // Handling switching the Champions Meet map shown under a skill
     if (custom_id === "skill_cm_select") {
-      const [cmNumberRaw, identifier] = String(values[0] ?? "").split("::");
-      const selectedCmNumber = Number(cmNumberRaw);
+      const picked = parseSkillMapSelectValue(values[0]);
+      const identifier = picked?.identifier;
       const skill = skills.find(s =>
         String(s.gametora_id ?? "") === identifier ||
         s.skill_name.toLowerCase() === String(identifier ?? "").toLowerCase()
@@ -2660,7 +2697,12 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
         ? supporterMatches.map(s => `• ${s.character_name} - ${s.card_name} (${s.rarity.toUpperCase()})`).join('\n')
         : 'None';
 
-      const { embed: skillEmbed, mapComponents, mapCid } = await buildSkillEmbedWithMap(skill, supporterList, req, selectedCmNumber);
+      const { embed: skillEmbed, mapComponents, mapOverrideKey, mapCid } = await buildSkillEmbedWithMap(
+        skill,
+        supporterList,
+        req,
+        picked.mapKey ? { mapOverride: picked.mapKey } : { selectedCmNumber: picked.cmNumber }
+      );
 
       return res.send({
         type: InteractionResponseType.UPDATE_MESSAGE,
@@ -2668,7 +2710,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
           content: `✅ You selected **${skill.skill_name}**`,
           embeds: [skillEmbed],
           components: composeSkillComponents(
-            buildSkillComponents(skill, supporterMatches.length, supporterMatches, null, mapCid),
+            buildSkillComponents(skill, supporterMatches.length, supporterMatches, mapOverrideKey, mapCid),
             mapComponents
           )
         }

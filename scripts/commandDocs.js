@@ -82,7 +82,7 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'lookups',
     details:
-      'Explains a skill in plain words: what it does, how strong it is and exactly when it can activate, with a course chart showing where it fires. Start typing and pick the skill from the list.\n`map_override` draws the chart on another course instead of the current Champions Meet.',
+      'Explains a skill in plain words: what it does, how strong it is and exactly when it can activate, with a course chart showing where it fires. Start typing and pick the skill from the list.\nThe map menu under the chart switches between the current Champions Meets, the upcoming League of Heroes and the maps of every tourney still running or coming up.\n`map_override` draws the chart on another course instead of the current Champions Meet.',
     examples: ['/skill name:Groundwork', '/skill name:Corner Adept map_override:Tokyo 1600m'],
   },
   supporter: {
