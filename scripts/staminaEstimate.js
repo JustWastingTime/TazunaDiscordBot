@@ -337,7 +337,7 @@ function capitalize(text) {
 }
 
 /** One line naming what the estimate assumed, e.g. "Speed 1600 · Power 1300 · ... · Firm". */
-export function staminaAssumptions(settings) {
+export function staminaAssumptions(settings, { showGround = true } = {}) {
   return [
     `Speed ${settings.speed}`,
     `Power ${settings.power}`,
@@ -345,20 +345,49 @@ export function staminaAssumptions(settings) {
     `Wit ${settings.wit}`,
     `${capitalize(settings.mood)} mood`,
     `${settings.distanceAptitude} distance`,
-    capitalize(settings.ground),
+    showGround ? capitalize(settings.ground) : null,
     settings.heal ? `${settings.heal}% heals` : 'no heals',
-  ].join(' · ');
+  ].filter(Boolean).join(' · ');
 }
 
 /** Discord embed field for /map: one range across the running styles (G, 2026-12-18). */
 export function buildStaminaField(course, options = {}) {
+  if (String(options.ground ?? '').toLowerCase() === 'any') return buildAnyGroundStaminaField(course, options);
   const result = course ? estimateStamina(course, options) : null;
   if (!result) return null;
-  const rush = Math.round(result.rush.max / 10) * 10;
+  return staminaFieldFrom(result.range, result.rush.max, staminaAssumptions(result.settings));
+}
+
+function staminaFieldFrom(range, rushMax, assumptions, extraLine = null) {
+  const rush = Math.round(rushMax / 10) * 10;
   const value = [
-    `**${formatStaminaRange(result.range.min, result.range.max)}**`,
-    `-# ${staminaAssumptions(result.settings)}`,
+    `**${formatStaminaRange(range.min, range.max)}**`,
+    `-# ${assumptions}`,
+    extraLine ? `-# ${extraLine}` : null,
     `-# Rough minimum for a full last spurt in a clean race${rush > 0 ? `; getting rushed adds up to ${rush}` : ''}.`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
   return { name: 'Stamina estimate', value: value.slice(0, 1024), inline: false };
+}
+
+/**
+ * For courses whose ground is random (League of Heroes): one range across the styles and every
+ * ground, plus a line splitting dry (Firm/Good) from wet (Soft/Heavy), since wet ground costs more.
+ */
+function buildAnyGroundStaminaField(course, options = {}) {
+  if (!course) return null;
+  const byGround = GROUNDS.map((ground) => estimateStamina(course, { ...options, ground }));
+  if (byGround.some((result) => !result)) return null;
+  const span = (results) => ({
+    min: Math.min(...results.map((r) => r.range.min)),
+    max: Math.max(...results.map((r) => r.range.max)),
+  });
+  const dry = span(byGround.slice(0, 2));
+  const wet = span(byGround.slice(2));
+  const assumptions = staminaAssumptions(byGround[0].settings, { showGround: false });
+  return staminaFieldFrom(
+    span(byGround),
+    Math.max(...byGround.map((r) => r.rush.max)),
+    assumptions,
+    `Firm/Good ${formatStaminaRange(dry.min, dry.max)} · Soft/Heavy ${formatStaminaRange(wet.min, wet.max)}`,
+  );
 }

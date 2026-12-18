@@ -1528,8 +1528,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
         const cmWithPreferredImage = mapImageUrl ? { ...cm, image: mapImageUrl } : cm;
         return res.send({
           type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-          data: buildCMEmbed(cmWithPreferredImage)
-          
+          data: buildCMEmbed(cmWithPreferredImage, { rawMap: resolveMapSource(cm, cache.maps) }),
         });
       }
 
@@ -1577,10 +1576,11 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       } catch (err) {
         console.error('[LoH] Map render failed:', err.message);
       }
-      const statThreshold = resolveMapSource(loh, cache.maps)?.stat_treshold || '';
+      const rawMap = resolveMapSource(loh, cache.maps);
+      const statThreshold = rawMap?.stat_treshold || '';
       return res.send({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: buildLohEmbed(loh, { imageUrl, statThreshold }),
+        data: buildLohEmbed(loh, { imageUrl, statThreshold, rawMap }),
       });
     }
 
@@ -3034,7 +3034,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       }
 
       const mapImageUrl = await resolveCmMapImageUrl(cm, req);
-      const cmPayload = buildCMEmbed(mapImageUrl ? { ...cm, image: mapImageUrl } : cm);
+      const cmPayload = buildCMEmbed(mapImageUrl ? { ...cm, image: mapImageUrl } : cm, { rawMap: resolveMapSource(cm, cache.maps) });
 
       return res.send({
         type: InteractionResponseType.UPDATE_MESSAGE,

@@ -67,6 +67,16 @@ describe('/loh', () => {
     assert.match(embed.image?.url ?? '', /\/assets\/generated\/skill-maps\/loh1-[0-9a-f]+\.png$/);
   });
 
+  test('shows a stamina estimate across every ground, since LoH ground is random', async () => {
+    const body = await send(slashCommand('loh', [{ name: 'number', type: 4, value: 1 }]));
+    const field = body.data.embeds[0].fields.find((f) => f.name === 'Stamina estimate');
+    assert.ok(field, 'stamina field');
+    const [, lo, hi] = field.value.match(/^\*\*(\d+)~(\d+)\*\*/);
+    assert.ok(Number(lo) > 500 && Number(hi) < 1100 && Number(lo) < Number(hi), field.value);
+    assert.match(field.value, /Firm\/Good \d+~\d+ · Soft\/Heavy \d+~\d+/);
+    assert.doesNotMatch(field.value, /· Firm ·/, 'no single ground assumed');
+  });
+
   test('dirt LoH with a map that used to lack a course id still renders', async () => {
     const body = await send(slashCommand('loh', [{ name: 'number', type: 4, value: 13 }]));
     const embed = body.data.embeds[0];
@@ -118,5 +128,14 @@ describe('/cm future Champions Meets', () => {
     assert.equal(embed.title, 'CM 44: Classic');
     assert.match(embed.description, /Around <t:\d+:D> \(estimate/);
     assert.match(embed.image?.url ?? '', /\/assets\/generated\/skill-maps\/cm44-[0-9a-f]+\.png$/);
+  });
+
+  test('a CM shows a stamina estimate on its own ground', async () => {
+    const soft = cms.find((c) => c.track.ground === 'Soft');
+    const body = await send(slashCommand('cm', [{ name: 'name', type: 3, value: soft.number }]));
+    const field = body.data.embeds[0].fields.find((f) => f.name === 'Stamina estimate');
+    assert.ok(field, 'stamina field');
+    assert.match(field.value, /^\*\*\d+(~\d+)?\*\*/);
+    assert.match(field.value, /· Soft ·/);
   });
 });

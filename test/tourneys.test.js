@@ -202,6 +202,8 @@ describe('admin panel and /tourney', () => {
     assert.equal(reply.data.flags, 64);
     assert.equal(reply.data.embeds[0].title, 'Uma Legends Cup 2 - Mile (Grand Finals)');
     assert.ok(reply.data.embeds[0].fields.some((f) => f.name === 'Conditions' && /Winter/.test(f.value)));
+    // Stamina estimate on the race's own ground (Heavy for the Grand Finals).
+    assert.ok(reply.data.embeds[0].fields.some((f) => f.name === 'Stamina estimate' && /· Heavy ·/.test(f.value)));
   });
 
   test('the owner deletes it', async () => {
