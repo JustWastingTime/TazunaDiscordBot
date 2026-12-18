@@ -59,7 +59,7 @@ import {
   WEATHERS,
 } from './tourneys.js';
 import { findEventRace, visualizerLohs, visualizerTourneys } from './visualizerCourses.js';
-import { STAT_CAP, estimateStamina, healShare } from './staminaEstimate.js';
+import { STAT_CAP, estimateStamina, healPercent, healShare } from './staminaEstimate.js';
 
 const previewHits = new Map();
 
@@ -306,7 +306,8 @@ export function mountAdmin(app) {
   });
 
   // Rough stamina needed per running style on one course (G, 2026-12-18), for the visualizer.
-  // Stats come as query params; heals is a comma list of gold/white/unique or shares (0.055).
+  // Stats come as query params; heal is the total heal % (5.5 = one gold). heals (a comma
+  // list of gold/white/unique or shares like 0.055) still works too.
   router.get('/public/tools/stamina-estimate', async (req, res) => {
     try {
       const mapQuery = String(req.query.map || '').trim();
@@ -331,11 +332,12 @@ export function mountAdmin(app) {
           // The race's own ground unless one was picked.
           ground: req.query.ground || cm?.track?.ground,
           distanceAptitude: req.query.apt,
+          heal: req.query.heal,
           heals,
         },
       );
       if (!result) throw httpError(404, 'That course has no distance.');
-      res.json({ label, ...result, heal: healShare(heals), cap: STAT_CAP });
+      res.json({ label, ...result, heal: healShare(heals) + healPercent(req.query.heal) / 100, cap: STAT_CAP });
     } catch (error) {
       jsonError(res, error);
     }

@@ -134,7 +134,7 @@
     "id": "2026-12-18-stamina-estimate",
     "date": "2026-12-18",
     "lines": [
-      "/map now shows a rough stamina estimate for each running style, with and without gold recovery skills. Set speed, guts, wit or ground to match your uma."
+      "/map now shows a rough stamina estimate for the course. Set speed, guts, wit, ground or your heal % to match your uma."
     ]
   }
 ]

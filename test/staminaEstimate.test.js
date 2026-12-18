@@ -7,6 +7,8 @@ import {
   estimateStamina,
   estimateStyle,
   formatStamina,
+  formatStaminaRange,
+  healPercent,
   healShare,
   overcap,
   thresholdSpeedBonus,
@@ -33,6 +35,8 @@ describe('estimateStyle', () => {
     assert.ok(estimateStyle(flat(2400), 'late', { guts: 300 }).stamina > base);
     assert.ok(estimateStyle(flat(2400), 'late', { ground: 'soft' }).stamina > base);
     assert.ok(estimateStyle(flat(2400), 'late', { heals: ['gold'] }).stamina < base);
+    // A heal % is the same as the skills it adds up to.
+    assert.equal(estimateStyle(flat(2400), 'late', { heal: 5.5 }).stamina, estimateStyle(flat(2400), 'late', { heals: ['gold'] }).stamina);
   });
 
   test('downhills save HP, uphills slow her down', () => {
@@ -71,6 +75,9 @@ describe('helpers', () => {
   test('heal sizes', () => {
     assert.ok(Math.abs(healShare(['gold', 'white', 'unique', 0.075]) - 0.18) < 1e-9);
     assert.equal(healShare(['nonsense']), 0);
+    assert.equal(healPercent('5.5'), 5.5);
+    assert.equal(healPercent('7%'), 7);
+    assert.equal(healPercent('abc'), 0);
   });
 
   test('formatting', () => {
@@ -78,15 +85,21 @@ describe('helpers', () => {
     assert.equal(formatStamina(713), '720');
     assert.equal(formatStamina(1201), '1210');
     assert.equal(formatStamina(2001), '2000+');
+    assert.equal(formatStaminaRange(793, 846), '800~850');
+    assert.equal(formatStaminaRange(801, 806), '810');
+    assert.equal(formatStaminaRange(0, 0), 'Any');
+    assert.equal(formatStaminaRange(1900, 2100), '1900~2000+');
+    assert.equal(formatStaminaRange(2100, 2300), '2000+');
   });
 
-  test('estimateStamina gives every style with 1 and 2 golds', () => {
+  test('estimateStamina gives every style and their range', () => {
     const result = estimateStamina(flat(2400));
     assert.deepEqual(result.styles.map((s) => s.style), ['front', 'pace', 'late', 'end']);
-    for (const row of result.styles) {
-      assert.ok(row.withGold[0] < row.stamina && row.withGold[1] < row.withGold[0]);
-    }
-    assert.equal(result.settings.speed, 1600);
+    const values = result.styles.map((s) => s.stamina);
+    assert.deepEqual(result.range, { min: Math.min(...values), max: Math.max(...values) });
+    assert.ok(estimateStamina(flat(2400), { heal: 11 }).range.max < result.range.min);
+    assert.equal(result.settings.speed, 1500);
+    assert.equal(result.settings.distanceAptitude, 'S');
     assert.equal(result.settings.ground, 'firm');
   });
 
@@ -95,7 +108,7 @@ describe('helpers', () => {
     assert.deepEqual(course.statThresholds, ['Speed', 'Guts']);
     const field = buildStaminaField(course, { guts: 800, ground: 'soft' });
     assert.equal(field.name, 'Stamina estimate');
-    assert.match(field.value, /Front\s+\d+/);
+    assert.match(field.value, /^\*\*\d+~\d+\*\*\n/);
     assert.match(field.value, /Guts 800/);
     assert.match(field.value, /Soft/);
     assert.ok(field.value.length <= 1024);
@@ -114,16 +127,18 @@ describe('/map and the visualizer endpoint', () => {
       { name: 'guts', value: 800, type: 4 },
     ]))).json();
     assert.match(stamina(one).value, /Guts 800/);
-    assert.match(stamina(one).value, /Speed 1600/);
+    assert.match(stamina(one).value, /Speed 1500/);
+    assert.match(stamina(one).value, /^\*\*\d+~\d+\*\*/);
 
     // Several matches: the dropdown keeps the stats for the pick.
     const many = await (await t.interact(slashCommand('map', [
       { name: 'name', value: 'Tokyo 2400m', type: 3 },
       { name: 'guts', value: 800, type: 4 },
       { name: 'ground', value: 'heavy', type: 3 },
+      { name: 'heal', value: 5.5, type: 10 },
     ]))).json();
     const select = many.data.components[0].components[0];
-    assert.equal(select.custom_id, 'map_select::800::heavy');
+    assert.equal(select.custom_id, 'map_select::800::heavy:5.5');
     const picked = await (await t.interact({
       ...slashCommand('map'),
       type: 3,
@@ -131,10 +146,11 @@ describe('/map and the visualizer endpoint', () => {
     })).json();
     assert.match(stamina(picked).value, /Guts 800/);
     assert.match(stamina(picked).value, /Heavy/);
+    assert.match(stamina(picked).value, /5\.5% heals/);
   });
 
   test('GET stamina-estimate', async () => {
-    const res = await t.request('/api/admin/public/tools/stamina-estimate?map=Kyoto%202200m&guts=500&heals=gold,white');
+    const res = await t.request('/api/admin/public/tools/stamina-estimate?map=Kyoto%202200m&guts=500&heal=7');
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.match(body.label, /Kyoto 2200m/);
@@ -142,6 +158,7 @@ describe('/map and the visualizer endpoint', () => {
     assert.equal(body.settings.guts, 500);
     assert.ok(Math.abs(body.heal - 0.07) < 1e-9);
     assert.equal(body.styles.length, 4);
+    assert.ok(body.range.min <= body.range.max);
     assert.equal(body.cap, 2000);
     assert.equal((await t.request('/api/admin/public/tools/stamina-estimate?map=nowhere-9999')).status, 404);
   });

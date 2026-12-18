@@ -30,13 +30,15 @@ export const STAMINA_STYLES = Object.freeze([
 
 /** Stats and race settings the estimate assumes unless told otherwise (G's defaults, 2026-12-18). */
 export const STAMINA_DEFAULTS = Object.freeze({
-  speed: 1600,
+  speed: 1500,
   power: 1300,
   guts: 800,
   wit: 1200,
   mood: 'great',
   ground: 'firm',
-  distanceAptitude: 'A',
+  distanceAptitude: 'S',
+  /** Total heal from recovery skills, in % of max HP (a gold is 5.5, a white 1.5). */
+  heal: 0,
   heals: [],
 });
 
@@ -104,6 +106,12 @@ export function thresholdSpeedBonus(thresholds, stats) {
   if (!list.length) return 1;
   const total = list.reduce((sum, stat) => sum + (1 + Math.floor(Math.min(stats[stat] ?? 0, 901) / 300.01)) * 0.05, 0);
   return 1 + total / list.length;
+}
+
+/** A heal % (5.5 = one gold) as a number, 0 when missing or nonsense. */
+export function healPercent(value) {
+  const n = Number(String(value ?? '').replace('%', '').trim());
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 100) : 0;
 }
 
 /** Sum of recovery skills as a share of max HP. Accepts numbers (0.055) or names (gold, white, unique). */
@@ -224,7 +232,7 @@ export function estimateStyle(course, styleKey, options = {}) {
   const spurtHp = (hpRate(spurtSpeed, true) * spurtDistance) / spurtSpeed;
   const neededHp = hp + spurtHp;
 
-  const heal = healShare(options.heals);
+  const heal = healShare(options.heals) + healPercent(options.heal) / 100;
   const maxHp = neededHp / (1 + heal);
   const toStamina = (hpPool) => {
     const raceStamina = Math.max(0, (hpPool - length) / (0.8 * style.hp));
@@ -264,25 +272,29 @@ export function staminaSettings(options = {}) {
     distanceAptitude: DISTANCE_SPEED[String(options.distanceAptitude || '').toUpperCase()]
       ? String(options.distanceAptitude).toUpperCase()
       : STAMINA_DEFAULTS.distanceAptitude,
+    heal: healPercent(options.heal),
     heals: Array.isArray(options.heals) ? options.heals : [],
   };
 }
 
 /**
- * Estimates for every style, each with no heals and with 1 and 2 gold recoveries
- * (plus whatever `heals` were passed in).
+ * Estimates for every style, and the range they span (G, 2026-12-18: show one range,
+ * e.g. 800~850, not a table).
  */
 export function estimateStamina(course, options = {}) {
   const settings = staminaSettings(options);
   const length = toMeters(course?.length ?? course?.distance_meters);
   if (!length) return null;
-  const styles = STAMINA_STYLES.map((style) => {
-    const row = estimateStyle(course, style.key, settings);
-    const gold1 = estimateStyle(course, style.key, { ...settings, heals: [...settings.heals, 'gold'] });
-    const gold2 = estimateStyle(course, style.key, { ...settings, heals: [...settings.heals, 'gold', 'gold'] });
-    return { ...row, short: style.short, withGold: [gold1.stamina, gold2.stamina] };
-  });
-  return { length, settings, styles };
+  const styles = STAMINA_STYLES.map((style) => ({ ...estimateStyle(course, style.key, settings), short: style.short }));
+  const values = styles.map((row) => row.stamina);
+  const rush = styles.map((row) => row.rushExtra);
+  return {
+    length,
+    settings,
+    styles,
+    range: { min: Math.min(...values), max: Math.max(...values) },
+    rush: { min: Math.min(...rush), max: Math.max(...rush) },
+  };
 }
 
 /** "1050", "Any" when Stamina doesn't matter, or "2000+" past the stat cap. */
@@ -291,6 +303,17 @@ export function formatStamina(value) {
   if (value <= 0) return 'Any';
   if (value > STAT_CAP) return `${STAT_CAP}+`;
   return String(Math.ceil(value / 10) * 10);
+}
+
+/** "800~850" (rounded up to 10), one number when they match, "Any" when none is needed. */
+export function formatStaminaRange(min, max) {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return '—';
+  if (max <= 0) return 'Any';
+  const lo = min <= 0 ? '0' : formatStamina(min);
+  const hi = formatStamina(max);
+  if (lo === hi) return hi;
+  if (lo === `${STAT_CAP}+`) return lo;
+  return `${lo}~${hi}`;
 }
 
 /** A maps.json row (plus an optional race's own distance) as the course shape estimateStamina takes. */
@@ -323,29 +346,19 @@ export function staminaAssumptions(settings) {
     `${capitalize(settings.mood)} mood`,
     `${settings.distanceAptitude} distance`,
     capitalize(settings.ground),
+    settings.heal ? `${settings.heal}% heals` : 'no heals',
   ].join(' · ');
 }
 
-/** Discord embed field for /map: stamina per style, with no heals and with 1 and 2 golds. */
+/** Discord embed field for /map: one range across the running styles (G, 2026-12-18). */
 export function buildStaminaField(course, options = {}) {
   const result = course ? estimateStamina(course, options) : null;
   if (!result) return null;
-  const pad = (text, width) => String(text).padStart(width);
-  const rows = [
-    `${'Style'.padEnd(6)}${pad('None', 6)}${pad('1 gold', 8)}${pad('2 gold', 8)}`,
-    ...result.styles.map((row) =>
-      `${row.short.padEnd(6)}${pad(formatStamina(row.stamina), 6)}${pad(formatStamina(row.withGold[0]), 8)}${pad(formatStamina(row.withGold[1]), 8)}`),
-  ];
-  const rush = result.styles.map((row) => Math.round(row.rushExtra / 10) * 10).filter((n) => n > 0);
-  const rushText = rush.length
-    ? `Getting rushed adds about ${Math.min(...rush) === Math.max(...rush) ? rush[0] : `${Math.min(...rush)}-${Math.max(...rush)}`}.`
-    : '';
+  const rush = Math.round(result.rush.max / 10) * 10;
   const value = [
-    '```',
-    ...rows,
-    '```',
+    `**${formatStaminaRange(result.range.min, result.range.max)}**`,
     `-# ${staminaAssumptions(result.settings)}`,
-    `-# Rough minimum for a full last spurt in a clean race. Leaves out pace changes, debuffs and luck, so add some margin. ${rushText}`.trim(),
+    `-# Rough minimum for a full last spurt in a clean race${rush > 0 ? `; getting rushed adds up to ${rush}` : ''}.`,
   ].join('\n');
   return { name: 'Stamina estimate', value: value.slice(0, 1024), inline: false };
 }

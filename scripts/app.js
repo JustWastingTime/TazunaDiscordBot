@@ -743,22 +743,22 @@ async function buildMapLookupPayload(resolved, req, staminaOptions = {}) {
 // /map's optional stamina estimate stats. Only what was given, so a race's own ground still wins.
 function mapStaminaOptions(options = []) {
   const out = {};
-  for (const key of ['speed', 'guts', 'wit', 'ground']) {
+  for (const key of ['speed', 'guts', 'wit', 'ground', 'heal']) {
     const value = options.find((opt) => opt.name === key)?.value;
     if (value != null && value !== '') out[key] = value;
   }
   return out;
 }
 
-// The picked stats ride along in the map dropdown's id: map_select:speed:guts:wit:ground.
+// The picked stats ride along in the map dropdown's id: map_select:speed:guts:wit:ground:heal.
 function mapSelectCustomId(staminaOptions) {
-  const parts = ['speed', 'guts', 'wit', 'ground'].map((key) => staminaOptions[key] ?? '');
+  const parts = ['speed', 'guts', 'wit', 'ground', 'heal'].map((key) => staminaOptions[key] ?? '');
   return parts.some(Boolean) ? `map_select:${parts.join(':')}` : 'map_select';
 }
 
 function staminaOptionsFromCustomId(customId) {
-  const [, speed, guts, wit, ground] = String(customId).split(':');
-  return mapStaminaOptions(Object.entries({ speed, guts, wit, ground }).map(([name, value]) => ({ name, value })));
+  const [, speed, guts, wit, ground, heal] = String(customId).split(':');
+  return mapStaminaOptions(Object.entries({ speed, guts, wit, ground, heal }).map(([name, value]) => ({ name, value })));
 }
 
 // customraces.json plus every tourney race, so /map and /skill map_override find tourney tracks.

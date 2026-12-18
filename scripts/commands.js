@@ -264,7 +264,7 @@ const MAP_COMMAND = {
     {
       type: 4,
       name: 'speed',
-      description: 'Speed for the stamina estimate (default 1600)',
+      description: 'Speed for the stamina estimate (default 1500)',
       required: false,
       min_value: 1,
       max_value: 2000,
@@ -291,6 +291,14 @@ const MAP_COMMAND = {
       description: 'Ground condition for the stamina estimate (default Firm)',
       required: false,
       choices: ['Firm', 'Good', 'Soft', 'Heavy'].map((g) => ({ name: g, value: g.toLowerCase() })),
+    },
+    {
+      type: 10,
+      name: 'heal',
+      description: 'Total heal % from your recovery skills (gold 5.5, white 1.5)',
+      required: false,
+      min_value: 0,
+      max_value: 100,
     },
   ],
   type: 1,
