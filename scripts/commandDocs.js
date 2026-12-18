@@ -138,8 +138,8 @@ export const COMMAND_DOCS = {
     audience: 'member',
     category: 'lookups',
     details:
-      'Posts a picture guide on one topic, such as Trackblazer race bonus and hammer values, or Grandmasters goddess effect levels. Start typing and pick a guide from the list.',
-    examples: ['/guide name:race bonus', '/guide name:grandmasters'],
+      'Posts a picture guide on one topic, such as Trackblazer race bonus and hammer values, or Grandmasters goddess effect levels and race rewards. Start typing and pick a guide from the list.',
+    examples: ['/guide name:race bonus', '/guide name:race rewards'],
   },
   resource: {
     audience: 'member',

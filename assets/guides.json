@@ -34,5 +34,11 @@
     "title": "Grandmasters - Effect Levels",
     "filename": "grandmasters_effect_levels.png",
     "aliases": ["grandmasters", "gm", "effect levels", "insight", "goddess", "darley arabian", "godolphin barb", "byerley turk"]
+  },
+  {
+    "id": "grandmasters_race_rewards",
+    "title": "Grandmasters - Race Rewards",
+    "filename": "grandmasters_race_rewards.png",
+    "aliases": ["grandmasters", "gm", "race rewards", "rewards", "special race", "gr", "wbc", "swbc", "insight", "goddess"]
   }
 ]
