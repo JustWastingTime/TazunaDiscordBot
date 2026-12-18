@@ -28,5 +28,11 @@
     "title": "Trackblazer - Unique Levels",
     "filename": "unique_levels.png",
     "aliases": ["unique", "unique level", "levels", "mant", "trackblazer"]
+  },
+  {
+    "id": "grandmasters_effect_levels",
+    "title": "Grandmasters - Effect Levels",
+    "filename": "grandmasters_effect_levels.png",
+    "aliases": ["grandmasters", "gm", "effect levels", "insight", "goddess", "darley arabian", "godolphin barb", "byerley turk"]
   }
 ]
