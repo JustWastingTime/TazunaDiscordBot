@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-18-skill-loh-tourney-maps",
+    "date": "2026-12-18",
+    "lines": [
+      "/skill can now show its chart on the upcoming League of Heroes, and a second menu shows the maps of any tourney that is running or coming up."
+    ]
+  },
+  {
     "id": "2026-12-18-stamina-cm-loh-tourney",
     "date": "2026-12-18",
     "lines": [
