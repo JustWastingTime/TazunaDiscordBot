@@ -40,5 +40,11 @@
     "title": "Grandmasters - Race Rewards",
     "filename": "grandmasters_race_rewards.png",
     "aliases": ["grandmasters", "gm", "race rewards", "rewards", "special race", "gr", "wbc", "swbc", "insight", "goddess"]
+  },
+  {
+    "id": "unique_skill_level_up",
+    "title": "URA & Grandmasters - Unique Skill Level Up",
+    "filename": "unique_skill_level_up.png",
+    "aliases": ["unique", "unique level", "unique skill", "level up", "fans", "ura", "grandmasters", "gm", "akikawa"]
   }
 ]
