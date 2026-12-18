@@ -59,7 +59,7 @@ import {
   WEATHERS,
 } from './tourneys.js';
 import { findEventRace, visualizerLohs, visualizerTourneys } from './visualizerCourses.js';
-import { GLOBAL_STAT_CAP, estimateStamina, healShare } from './staminaEstimate.js';
+import { STAT_CAP, estimateStamina, healShare } from './staminaEstimate.js';
 
 const previewHits = new Map();
 
@@ -335,7 +335,7 @@ export function mountAdmin(app) {
         },
       );
       if (!result) throw httpError(404, 'That course has no distance.');
-      res.json({ label, ...result, heal: healShare(heals), cap: GLOBAL_STAT_CAP });
+      res.json({ label, ...result, heal: healShare(heals), cap: STAT_CAP });
     } catch (error) {
       jsonError(res, error);
     }

@@ -76,7 +76,8 @@ describe('helpers', () => {
   test('formatting', () => {
     assert.equal(formatStamina(0), 'Any');
     assert.equal(formatStamina(713), '720');
-    assert.equal(formatStamina(1201), '1200+');
+    assert.equal(formatStamina(1201), '1210');
+    assert.equal(formatStamina(2001), '2000+');
   });
 
   test('estimateStamina gives every style with 1 and 2 golds', () => {
@@ -85,7 +86,7 @@ describe('helpers', () => {
     for (const row of result.styles) {
       assert.ok(row.withGold[0] < row.stamina && row.withGold[1] < row.withGold[0]);
     }
-    assert.equal(result.settings.speed, 1200);
+    assert.equal(result.settings.speed, 1600);
     assert.equal(result.settings.ground, 'firm');
   });
 
@@ -113,7 +114,7 @@ describe('/map and the visualizer endpoint', () => {
       { name: 'guts', value: 800, type: 4 },
     ]))).json();
     assert.match(stamina(one).value, /Guts 800/);
-    assert.match(stamina(one).value, /Speed 1200/);
+    assert.match(stamina(one).value, /Speed 1600/);
 
     // Several matches: the dropdown keeps the stats for the pick.
     const many = await (await t.interact(slashCommand('map', [
@@ -141,7 +142,7 @@ describe('/map and the visualizer endpoint', () => {
     assert.equal(body.settings.guts, 500);
     assert.ok(Math.abs(body.heal - 0.07) < 1e-9);
     assert.equal(body.styles.length, 4);
-    assert.equal(body.cap, 1200);
+    assert.equal(body.cap, 2000);
     assert.equal((await t.request('/api/admin/public/tools/stamina-estimate?map=nowhere-9999')).status, 404);
   });
 });

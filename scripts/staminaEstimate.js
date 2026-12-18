@@ -28,19 +28,20 @@ export const STAMINA_STYLES = Object.freeze([
   { key: 'end', name: 'End Closer', short: 'End', hp: 0.995, speed: [0.931, 1.0, 1.0], accel: [0.945, 1.0, 0.997] },
 ]);
 
-/** Stats and race settings the estimate assumes unless told otherwise. */
+/** Stats and race settings the estimate assumes unless told otherwise (G's defaults, 2026-12-18). */
 export const STAMINA_DEFAULTS = Object.freeze({
-  speed: 1200,
-  power: 1000,
-  guts: 600,
-  wit: 1000,
+  speed: 1600,
+  power: 1300,
+  guts: 800,
+  wit: 1200,
   mood: 'great',
   ground: 'firm',
   distanceAptitude: 'A',
   heals: [],
 });
 
-export const GLOBAL_STAT_CAP = 1200;
+/** Highest stat a trainee can have. Stats over 1200 count half in races, so needs past it climb fast. */
+export const STAT_CAP = 2000;
 
 /** Recovery skill sizes, as a share of max HP. */
 export const HEAL_SIZES = Object.freeze({ white: 0.015, unique: 0.035, gold: 0.055 });
@@ -284,11 +285,11 @@ export function estimateStamina(course, options = {}) {
   return { length, settings, styles };
 }
 
-/** "1050", "Any" when Stamina doesn't matter, or "1200+" when it can't be reached under the Global stat cap. */
+/** "1050", "Any" when Stamina doesn't matter, or "2000+" past the stat cap. */
 export function formatStamina(value) {
   if (!Number.isFinite(value)) return '—';
   if (value <= 0) return 'Any';
-  if (value > GLOBAL_STAT_CAP) return `${GLOBAL_STAT_CAP}+`;
+  if (value > STAT_CAP) return `${STAT_CAP}+`;
   return String(Math.ceil(value / 10) * 10);
 }
 
@@ -312,7 +313,7 @@ function capitalize(text) {
   return text ? text[0].toUpperCase() + text.slice(1) : text;
 }
 
-/** One line naming what the estimate assumed, e.g. "Speed 1200 · Power 1000 · ... · Firm". */
+/** One line naming what the estimate assumed, e.g. "Speed 1600 · Power 1300 · ... · Firm". */
 export function staminaAssumptions(settings) {
   return [
     `Speed ${settings.speed}`,

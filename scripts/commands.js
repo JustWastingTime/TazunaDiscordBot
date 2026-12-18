@@ -264,7 +264,7 @@ const MAP_COMMAND = {
     {
       type: 4,
       name: 'speed',
-      description: 'Speed for the stamina estimate (default 1200)',
+      description: 'Speed for the stamina estimate (default 1600)',
       required: false,
       min_value: 1,
       max_value: 2000,
@@ -272,7 +272,7 @@ const MAP_COMMAND = {
     {
       type: 4,
       name: 'guts',
-      description: 'Guts for the stamina estimate (default 600)',
+      description: 'Guts for the stamina estimate (default 800)',
       required: false,
       min_value: 1,
       max_value: 2000,
@@ -280,7 +280,7 @@ const MAP_COMMAND = {
     {
       type: 4,
       name: 'wit',
-      description: 'Wit for the stamina estimate (default 1000)',
+      description: 'Wit for the stamina estimate (default 1200)',
       required: false,
       min_value: 1,
       max_value: 2000,
