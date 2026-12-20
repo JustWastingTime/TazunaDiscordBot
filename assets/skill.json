@@ -6835,6 +6835,7 @@
                     "type": "box",
                     "target": "layout",
                     "corner_numbers": [3],
+                    "select": "last",
                     "trigger_behavior": "random",
                     "distance_types": ["medium", "long"]
                 }
@@ -18405,6 +18406,7 @@
                     "corner_numbers": [
                         3
                     ],
+                    "select": "last",
                     "trigger_behavior": "random",
                     "distance_types": [
                         "medium",
@@ -21191,6 +21193,7 @@
                     "corner_numbers": [
                         3
                     ],
+                    "select": "last",
                     "trigger_behavior": "random",
                     "distance_types": [
                         "medium",
