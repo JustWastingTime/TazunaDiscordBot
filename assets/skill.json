@@ -15944,7 +15944,7 @@
     {   "skill_name": "All Set", "description": "If the skill user began the race without a late start, moderately recover endurance in the early part of mid-race. (Pace, Long)",
         "effect": [
             {
-                "description": "Recover HP by 7.5%.",
+                "description": "Recover HP by 3.5%.",
                 "conditions": [
                     "Pace Chaser",
                     "Long",

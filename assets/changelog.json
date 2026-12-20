@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-20-all-set-heal",
+    "date": "2026-12-20",
+    "lines": [
+      "Fixed All Set showing 7.5% HP recovery. It heals 3.5%, Heart All Set is the 7.5% one."
+    ]
+  },
+  {
     "id": "2026-12-20-corner-3-last",
     "date": "2026-12-20",
     "lines": [
