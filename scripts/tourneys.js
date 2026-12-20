@@ -482,9 +482,9 @@ function raceSummary(race, maps) {
 /**
  * The /tourney reply, kept short: the schedule, counts and (once there is one) the podium. Every
  * map with its conditions is in the dropdown, which opens that map's course map. Link buttons go
- * to the server invite and the rules/info page when the tourney has them.
+ * to the server invite, the rules/info page and the Paddock bracket when the tourney has them.
  */
-export function buildTourneyMessage(tourney, maps, { nowSec = Math.floor(Date.now() / 1000) } = {}) {
+export function buildTourneyMessage(tourney, maps, { nowSec = Math.floor(Date.now() / 1000), bracketUrl = null } = {}) {
   const hostName = tourney.hostedBy || null;
   const phase = tourneyPhase(tourney, nowSec);
   const fields = [];
@@ -539,6 +539,7 @@ export function buildTourneyMessage(tourney, maps, { nowSec = Math.floor(Date.no
   const links = [];
   if (tourney.invite) links.push({ type: 2, style: 5, label: 'Join the server', url: tourney.invite });
   if (tourney.link) links.push({ type: 2, style: 5, label: 'Rules and info', url: tourney.link });
+  if (bracketUrl) links.push({ type: 2, style: 5, label: 'Bracket', url: bracketUrl });
   if (links.length) components.push({ type: 1, components: links });
   return { embeds: [embed], components };
 }

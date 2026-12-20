@@ -7,6 +7,22 @@ import path from 'path';
 import { DATA_DIR } from './dataDir.js';
 import { httpError } from './adminAuth.js';
 import { BET_HISTORY_LIMIT } from './eventGambling.js';
+import {
+  ULC_PLAYERS,
+  buildUlcLayout,
+  cleanLobbyResults,
+  layoutProblem,
+  lobbyBracketStatus,
+  lobbyChampion,
+  lobbyHits,
+  lobbyPlayers,
+  lobbyStates,
+  mergeLobbyPicks,
+  parseSlot,
+  placesNeeded,
+  scoreLobbyPicks,
+  tidyLobbyPicks,
+} from './lobbyBrackets.js';
 
 const BRACKETS_PATH = path.join(DATA_DIR, 'gamba-brackets.json');
 export const BRACKET_SIZES = [4, 8, 16];
@@ -14,6 +30,11 @@ const MAX_POINTS = 100;
 const MAX_CARROTS = 10000;
 const MAX_NAME = 60;
 const MAX_TEAM_NAME = 40;
+const MAX_NOTE = 80;
+
+export function isLobbyBracket(bracket) {
+  return bracket?.format === 'lobby';
+}
 
 // ---------------------------------------------------------------------------
 // Storage
@@ -212,6 +233,7 @@ function canReach(bracket, results, slot, teamId, byId) {
  * status per match: correct, wrong, dead (that team can no longer play it), open, none.
  */
 export function scorePicks(bracket, picks) {
+  if (isLobbyBracket(bracket)) return scoreLobbyPicks(bracket, picks);
   const byId = matchById(bracket);
   const results = bracket.results || {};
   let points = 0;
@@ -249,18 +271,22 @@ export function scorePicks(bracket, picks) {
 
 export function isLocked(bracket, now = Date.now()) {
   if (bracket.locked) return true;
+  // Lobby brackets lock lobby by lobby; as a whole they lock once nothing is open.
+  if (isLobbyBracket(bracket)) return lobbyBracketStatus(bracket, now) !== 'open';
   if (Object.keys(bracket.results || {}).length) return true;
   const at = Date.parse(bracket.locksAt || '');
   return Number.isFinite(at) && now >= at;
 }
 
 export function bracketStatus(bracket, now = Date.now()) {
+  if (isLobbyBracket(bracket)) return lobbyBracketStatus(bracket, now);
   const final = (bracket.matches || []).find((match) => match.side === 'final');
   if (final && bracket.results?.[final.id]) return 'finished';
   return isLocked(bracket, now) ? 'locked' : 'open';
 }
 
 export function champion(bracket) {
+  if (isLobbyBracket(bracket)) return lobbyChampion(bracket);
   const final = (bracket.matches || []).find((match) => match.side === 'final');
   return final ? bracket.results?.[final.id] || null : null;
 }
@@ -302,6 +328,9 @@ export function saveBracket(input) {
 
   const previous = source.id ? store.brackets.find((bracket) => bracket.id === String(source.id)) : null;
   if (source.id && !previous) throw httpError(404, 'That bracket is gone.');
+  if (previous ? isLobbyBracket(previous) : source.format === 'lobby') {
+    return saveLobbyBracket(source, { store, previous, name });
+  }
 
   const teamsIn = Array.isArray(source.teams) ? source.teams : [];
   if (!BRACKET_SIZES.includes(teamsIn.length)) {
@@ -360,6 +389,7 @@ export function saveBracket(input) {
     id,
     name,
     format: 'double',
+    tourneyId: cleanTourneyId(source.tourneyId, previous),
     teams,
     matches,
     locksAt: source.locksAt !== undefined ? cleanLockTime(source.locksAt) : previous?.locksAt ?? null,
@@ -373,6 +403,169 @@ export function saveBracket(input) {
   else store.brackets.push(bracket);
   writeStore(store);
   return bracket;
+}
+
+function cleanTourneyId(value, previous) {
+  if (value === undefined) return previous?.tourneyId ?? null;
+  const id = String(value || '').trim().slice(0, 60);
+  return id || null;
+}
+
+function newBracketId(store, name) {
+  const taken = new Set(store.brackets.map((bracket) => bracket.id));
+  const root = slugify(name, 'bracket').slice(0, 36);
+  let id = root;
+  for (let n = 2; taken.has(id); n += 1) id = `${root}-${n}`;
+  return id;
+}
+
+function cleanWhole(value, max, message) {
+  const number = Math.trunc(Number(value));
+  if (!Number.isFinite(number) || number < 0 || number > max) throw httpError(400, message);
+  return number;
+}
+
+/**
+ * Create or edit a lobby bracket (4-player lobbies, ULC2 layout). Player
+ * names, round lock times, notes, points, carrots and which seed or place
+ * feeds each lobby slot can all change; results and picks that no longer fit
+ * the new layout are dropped.
+ */
+function saveLobbyBracket(source, { store, previous, name }) {
+  const teamsIn = Array.isArray(source.teams) ? source.teams : previous?.teams || [];
+  if (teamsIn.length !== ULC_PLAYERS) throw httpError(400, `A lobby bracket needs ${ULC_PLAYERS} players.`);
+  const teamNames = teamsIn.map((team) => cleanText(typeof team === 'string' ? team : team?.name, MAX_TEAM_NAME));
+  if (teamNames.some((teamName) => !teamName)) throw httpError(400, 'Every player needs a name.');
+  const lowered = teamNames.map((teamName) => teamName.toLowerCase());
+  if (new Set(lowered).size !== lowered.length) throw httpError(400, 'Player names need to be different.');
+
+  let teams;
+  let rounds;
+  let matches;
+  if (previous) {
+    teams = previous.teams.map((team, index) => ({ ...team, name: teamNames[index] }));
+    rounds = previous.rounds.map((round) => ({ ...round }));
+    matches = previous.matches.map((match) => ({ ...match, slots: match.slots.map((slot) => ({ ...slot })) }));
+  } else {
+    teams = teamNames.map((teamName, index) => ({ id: `t${index + 1}`, name: teamName, seed: index + 1 }));
+    ({ rounds, matches } = buildUlcLayout(teams.map((team) => team.id)));
+  }
+
+  const roundsIn = Array.isArray(source.rounds) ? source.rounds : [];
+  for (const input of roundsIn) {
+    const round = rounds.find((item) => item.id === String(input?.id || ''));
+    if (!round) continue;
+    if (input.locksAt !== undefined) round.locksAt = cleanLockTime(input.locksAt);
+    if (input.note !== undefined) round.note = cleanText(input.note, MAX_NOTE);
+  }
+
+  const pointsIn = source.points && typeof source.points === 'object' ? source.points : {};
+  const carrotsIn = source.carrots && typeof source.carrots === 'object' ? source.carrots : {};
+  const slotsIn = source.slots && typeof source.slots === 'object' ? source.slots : {};
+  let layoutChanged = false;
+  for (const match of matches) {
+    if (pointsIn[match.id] !== undefined) {
+      match.points = cleanWhole(pointsIn[match.id], MAX_POINTS, `Points per player go from 0 to ${MAX_POINTS}.`);
+    }
+    if (carrotsIn[match.id] !== undefined) {
+      match.carrots = cleanWhole(carrotsIn[match.id], MAX_CARROTS, `Carrots per player go from 0 to ${MAX_CARROTS.toLocaleString('en-US')}.`);
+    }
+    match.carrots = Number(match.carrots) || 0;
+    if (Array.isArray(slotsIn[match.id])) {
+      const slots = slotsIn[match.id].map(parseSlot);
+      if (slots.length !== match.slots.length || slots.some((slot) => !slot)) {
+        throw httpError(400, `${match.label} needs ${match.slots.length} players.`);
+      }
+      if (JSON.stringify(slots) !== JSON.stringify(match.slots)) layoutChanged = true;
+      match.slots = slots;
+    }
+  }
+
+  const draft = { teams, rounds, matches };
+  const problem = layoutProblem(draft);
+  if (problem) throw httpError(400, problem);
+
+  let results = previous?.results || {};
+  let entries = previous?.entries || {};
+  if (layoutChanged) {
+    results = cleanLobbyResults(draft, results);
+    entries = tidyEntries({ ...draft, results }, entries);
+  }
+
+  const bracket = {
+    id: previous?.id || newBracketId(store, name),
+    name,
+    format: 'lobby',
+    tourneyId: cleanTourneyId(source.tourneyId, previous),
+    teams,
+    rounds,
+    matches,
+    locksAt: null,
+    locked: previous?.locked ?? false,
+    results,
+    entries,
+    createdAt: previous?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  if (previous) store.brackets[store.brackets.indexOf(previous)] = bracket;
+  else store.brackets.push(bracket);
+  writeStore(store);
+  return bracket;
+}
+
+function tidyEntries(bracket, entries) {
+  return Object.fromEntries(Object.entries(entries || {}).map(([discordId, entry]) => (
+    [discordId, { ...entry, picks: tidyLobbyPicks(bracket, entry.picks || {}) }]
+  )));
+}
+
+/** Lock or reopen one round of a lobby bracket. */
+export function setRoundLock(id, roundId, locked) {
+  return updateBracket(id, (bracket) => {
+    if (!isLobbyBracket(bracket)) throw httpError(400, 'Only lobby brackets lock by round.');
+    const round = (bracket.rounds || []).find((item) => item.id === String(roundId || ''));
+    if (!round) throw httpError(404, 'That round is not in this bracket.');
+    round.locked = Boolean(locked);
+    if (!locked && round.locksAt && Date.parse(round.locksAt) <= Date.now()) round.locksAt = null;
+    bracket.updatedAt = new Date().toISOString();
+    return bracket;
+  });
+}
+
+/**
+ * Set or clear the finishing order of one lobby. Later results that no longer
+ * fit are cleared, and so are picks for lobbies whose players changed.
+ */
+export function setLobbyResult(id, lobbyId, order) {
+  let changed = [];
+  const bracket = updateBracket(id, (current) => {
+    if (!isLobbyBracket(current)) throw httpError(400, 'That bracket has 1v1 matches.');
+    const lobby = (current.matches || []).find((item) => item.id === String(lobbyId || ''));
+    if (!lobby) throw httpError(404, 'That lobby is not in this bracket.');
+    const before = { ...(current.results || {}) };
+    const next = { ...before };
+    if (order == null || (Array.isArray(order) && !order.length)) {
+      delete next[lobby.id];
+    } else {
+      if (!Array.isArray(order)) throw httpError(400, 'Send the finishing order as a list.');
+      const players = lobbyPlayers(current, before, lobby.id);
+      if (players.some((player) => !player)) throw httpError(400, 'Enter the earlier results first. Not every player in that lobby is known yet.');
+      const list = order.map(String);
+      if (list.some((player) => !players.includes(player))) throw httpError(400, 'That player is not in this lobby.');
+      if (new Set(list).size !== list.length) throw httpError(400, 'A player can only finish in one place.');
+      const needed = placesNeeded(current, lobby.id);
+      if (list.length < needed) throw httpError(400, `Enter at least the top ${needed} for this lobby.`);
+      next[lobby.id] = list;
+    }
+    const results = cleanLobbyResults(current, next);
+    const ids = new Set([...Object.keys(before), ...Object.keys(results)]);
+    changed = [...ids].filter((key) => JSON.stringify(before[key] || null) !== JSON.stringify(results[key] || null));
+    current.results = results;
+    current.entries = tidyEntries(current, current.entries);
+    current.updatedAt = new Date().toISOString();
+    return current;
+  });
+  return { bracket, changed };
 }
 
 export function setBracketLock(id, locked) {
@@ -424,15 +617,23 @@ export function setMatchResult(id, matchId, teamId) {
 
 export function savePicks(id, session, picksIn) {
   return updateBracket(id, (bracket) => {
-    if (isLocked(bracket)) throw httpError(400, 'Picks are locked for this bracket.');
     const raw = picksIn && typeof picksIn === 'object' ? picksIn : {};
-    const known = new Set((bracket.matches || []).map((match) => match.id));
-    const asked = {};
-    for (const [matchId, teamId] of Object.entries(raw)) {
-      if (known.has(matchId) && teamId) asked[matchId] = String(teamId);
-    }
-    const picks = cleanWinners(bracket, asked);
     const key = String(session.discordId);
+    let picks;
+    if (isLobbyBracket(bracket)) {
+      const states = lobbyStates(bracket);
+      if (!Object.values(states).includes('open')) throw httpError(400, 'No lobby is open for picks right now.');
+      const saved = bracket.entries?.[key]?.picks || {};
+      picks = mergeLobbyPicks(bracket, saved, raw);
+    } else {
+      if (isLocked(bracket)) throw httpError(400, 'Picks are locked for this bracket.');
+      const known = new Set((bracket.matches || []).map((match) => match.id));
+      const asked = {};
+      for (const [matchId, teamId] of Object.entries(raw)) {
+        if (known.has(matchId) && teamId) asked[matchId] = String(teamId);
+      }
+      picks = cleanWinners(bracket, asked);
+    }
     bracket.entries = { ...(bracket.entries || {}) };
     if (!Object.keys(picks).length) {
       delete bracket.entries[key];
@@ -446,6 +647,12 @@ export function savePicks(id, session, picksIn) {
     }
     return bracket;
   });
+}
+
+function pickedChampion(bracket, picks) {
+  const finalId = (bracket.matches || []).find((match) => match.side === 'final')?.id;
+  const pick = picks?.[finalId];
+  return (Array.isArray(pick) ? pick[0] : pick) || null;
 }
 
 export function standings(bracket) {
@@ -462,7 +669,7 @@ export function standings(bracket) {
       carrots: carrotsWon(entry),
       picked: Object.keys(entry.picks || {}).length,
       complete: Object.keys(entry.picks || {}).length === total,
-      champion: entry.picks?.[(bracket.matches || []).find((match) => match.side === 'final')?.id] || null,
+      champion: pickedChampion(bracket, entry.picks),
       updatedAt: entry.updatedAt || null,
     };
   });
@@ -495,8 +702,10 @@ export function reconcileCarrots(bracket, usersById) {
     const paid = { ...(entry.paid || {}) };
     const user = usersById[discordId];
     for (const match of bracket.matches || []) {
-      const hit = results[match.id] && entry.picks?.[match.id] === results[match.id];
-      const owed = hit ? Math.max(0, Number(match.carrots) || 0) : 0;
+      const hits = isLobbyBracket(bracket)
+        ? lobbyHits(bracket, match.id, entry.picks?.[match.id])
+        : results[match.id] && entry.picks?.[match.id] === results[match.id] ? 1 : 0;
+      const owed = hits * Math.max(0, Number(match.carrots) || 0);
       const had = Number(paid[match.id]) || 0;
       if (owed === had || !user) continue;
       const delta = owed - had;

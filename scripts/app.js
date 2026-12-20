@@ -138,6 +138,7 @@ import {
   isSignupCommand,
 } from './signupHandlers.js';
 import { startSignupCron } from './signupCron.js';
+import { listBrackets } from './gambaBrackets.js';
 import { birthdayAutocomplete, dispatchBirthdayCommand, isBirthdayCommand } from './birthdayHandlers.js';
 import {
   buildPostedMessage,
@@ -177,6 +178,14 @@ import path from 'path';
 import { DATA_DIR } from './dataDir.js';
 import { MEDIA_DIR as QUIZ_MEDIA_DIR, MEDIA_ROUTE as QUIZ_MEDIA_ROUTE } from './quizMedia.js';
 import { fileURLToPath } from "url";
+
+/** The Paddock bracket page linked to a tourney, when there is one and the site URL is set. */
+function tourneyBracketUrl(tourney) {
+  const base = String(process.env.DASHBOARD_PUBLIC_URL || process.env.SITE_URL || '').trim().replace(/\/$/, '');
+  if (!/^https:\/\//.test(base)) return null;
+  const bracket = listBrackets().find((item) => item.tourneyId && item.tourneyId === tourney.id);
+  return bracket ? `${base}/gamba/brackets/${encodeURIComponent(bracket.id)}/live` : null;
+}
 
 // ESM-friendly __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -1495,7 +1504,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
       }
       return res.send({
         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: buildTourneyMessage(tourney, cache.maps),
+        data: buildTourneyMessage(tourney, cache.maps, { bracketUrl: tourneyBracketUrl(tourney) }),
       });
     }
 
