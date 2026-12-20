@@ -3,7 +3,8 @@
     "id": "2026-12-20-corner-3-last",
     "date": "2026-12-20",
     "lines": [
-      "Break the Mold, Beautiful Form and Soaring Steps now show only the last corner 3 on their /skill charts, since they can't trigger on an earlier one."
+      "Break the Mold, Beautiful Form and Soaring Steps now show only the last corner 3 on their /skill charts, since they can't trigger on an earlier one.",
+      "Swinging Maestro and Corner Recovery now show only the last pass of each corner, so on courses that loop they skip the first lap's corners."
     ]
   },
   {
