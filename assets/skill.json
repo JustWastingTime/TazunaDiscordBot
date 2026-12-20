@@ -13867,7 +13867,9 @@
                 {
                     "type": "box",
                     "target": "layout",
-                    "match": "corner"
+                    "corner_numbers": [1, 2, 3, 4],
+                    "select": "last_each",
+                    "trigger_behavior": "random"
                 }
             ]
         }
@@ -13896,7 +13898,9 @@
                 {
                     "type": "box",
                     "target": "layout",
-                    "match": "corner"
+                    "corner_numbers": [1, 2, 3, 4],
+                    "select": "last_each",
+                    "trigger_behavior": "random"
                 }
             ]
         }
@@ -13924,7 +13928,9 @@
                 {
                     "type": "box",
                     "target": "layout",
-                    "match": "corner"
+                    "corner_numbers": [1, 2, 3, 4],
+                    "select": "last_each",
+                    "trigger_behavior": "random"
                 }
             ]
         }

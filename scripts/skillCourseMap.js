@@ -1286,8 +1286,18 @@ function markersFromActivationMap(skill, mapData, options = {}) {
         if (ok) matchingSegments.push(segment);
       }
 
+      // last_each keeps the last pass of each distinct segment label, e.g. the
+      // last Corner 1, 2, 3 and 4 for corner_random==1@...@corner_random==4.
+      const lastOfEachLabel = () => {
+        const lastByLabel = new Map();
+        for (const segment of matchingSegments) lastByLabel.set(lower(segment.label), segment);
+        const keep = new Set(lastByLabel.values());
+        return matchingSegments.filter((segment) => keep.has(segment));
+      };
       const selectedSegments =
-        selectMode === "last"
+        selectMode === "last_each"
+          ? lastOfEachLabel()
+          : selectMode === "last"
           ? (matchingSegments.length ? [matchingSegments[matchingSegments.length - 1]] : [])
           : selectMode === "first"
             ? (matchingSegments.length ? [matchingSegments[0]] : [])
