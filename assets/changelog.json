@@ -1,5 +1,13 @@
 [
   {
+    "id": "2026-12-20-lobby-brackets",
+    "date": "2026-12-20",
+    "lines": [
+      "Paddock brackets now support 4-player lobby tourneys like Uma Legends Cup 2: pick who finishes top 2 in each lobby, round by round.",
+      "/tourney shows a Bracket button when the tourney has a Paddock bracket."
+    ]
+  },
+  {
     "id": "2026-12-18-skill-loh-tourney-maps",
     "date": "2026-12-18",
     "lines": [

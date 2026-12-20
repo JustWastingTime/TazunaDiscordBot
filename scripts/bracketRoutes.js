@@ -16,6 +16,7 @@ import {
   champion,
   deleteBracket,
   getBracket,
+  isLobbyBracket,
   isLocked,
   listBrackets,
   reconcileCarrots,
@@ -24,10 +25,14 @@ import {
   savePicks,
   scorePicks,
   setBracketLock,
+  setLobbyResult,
   setMatchResult,
+  setRoundLock,
   standings,
   syncBracketHistory,
 } from './gambaBrackets.js';
+import { lobbyPickPublic, lobbyStates, slotLabel } from './lobbyBrackets.js';
+import { getTourney, listTourneys } from './tourneys.js';
 
 const writes = new Map();
 const WRITE_LIMIT = 30;
@@ -57,27 +62,46 @@ function teamName(bracket, teamId) {
   return (bracket.teams || []).find((team) => team.id === teamId)?.name || null;
 }
 
+/** Lobby brackets: the soonest lock time of a round that still has open lobbies. */
+function nextLobbyLock(bracket, states) {
+  const openRounds = new Set((bracket.matches || []).filter((match) => states[match.id] === 'open').map((match) => match.roundId));
+  const times = (bracket.rounds || [])
+    .filter((round) => openRounds.has(round.id) && round.locksAt)
+    .map((round) => round.locksAt)
+    .sort();
+  return times[0] || null;
+}
+
 function publicSummary(bracket) {
   const winner = champion(bracket);
+  const lobby = isLobbyBracket(bracket);
+  const states = lobby ? lobbyStates(bracket) : null;
   return {
     id: bracket.id,
     name: bracket.name,
+    format: lobby ? 'lobby' : 'double',
+    tourneyId: bracket.tourneyId || null,
     status: bracketStatus(bracket),
-    locksAt: bracket.locksAt || null,
+    locksAt: lobby ? nextLobbyLock(bracket, states) : bracket.locksAt || null,
+    openLobbies: lobby ? Object.values(states).filter((state) => state === 'open').length : 0,
     teamCount: (bracket.teams || []).length,
     matchCount: (bracket.matches || []).length,
     entryCount: Object.keys(bracket.entries || {}).length,
     resultCount: Object.keys(bracket.results || {}).length,
-    carrotsPerfect: (bracket.matches || []).reduce((sum, match) => sum + (Number(match.carrots) || 0), 0),
-    pointsPerfect: (bracket.matches || []).reduce((sum, match) => sum + (Number(match.points) || 0), 0),
+    carrotsPerfect: (bracket.matches || []).reduce((sum, match) => sum + (Number(match.carrots) || 0) * (lobby ? match.advance || 1 : 1), 0),
+    pointsPerfect: (bracket.matches || []).reduce((sum, match) => sum + (Number(match.points) || 0) * (lobby ? match.advance || 1 : 1), 0),
     champion: winner ? { id: winner, name: teamName(bracket, winner) } : null,
     createdAt: bracket.createdAt || null,
   };
 }
 
 function publicDetail(bracket) {
+  const lobby = isLobbyBracket(bracket);
+  const states = lobby ? lobbyStates(bracket) : null;
+  const tourney = bracket.tourneyId ? getTourney(bracket.tourneyId) : null;
   return {
     ...publicSummary(bracket),
+    tourney: tourney ? { id: tourney.id, name: tourney.name } : null,
     teams: bracket.teams || [],
     matches: (bracket.matches || []).map((match) => ({
       id: match.id,
@@ -88,19 +112,39 @@ function publicDetail(bracket) {
       slots: match.slots,
       points: Number(match.points) || 0,
       carrots: Number(match.carrots) || 0,
+      ...(lobby ? {
+        roundId: match.roundId,
+        index: match.index,
+        advance: match.advance || 1,
+        state: states[match.id],
+        slotLabels: match.slots.map((slot) => slotLabel(bracket, slot)),
+      } : {}),
     })),
+    rounds: lobby ? (bracket.rounds || []).map((round) => ({ ...round })) : undefined,
     results: bracket.results || {},
   };
 }
 
-function entryView(bracket, discordId) {
+/** Someone else's lobby picks: only lobbies that can no longer change. */
+function publicLobbyPicks(bracket, picks) {
+  const states = lobbyStates(bracket);
+  return Object.fromEntries(Object.entries(picks || {}).filter(([lobbyId]) => lobbyPickPublic(states[lobbyId])));
+}
+
+function entryView(bracket, discordId, { hideOpen = false } = {}) {
   const entry = bracket.entries?.[discordId];
   if (!entry) return null;
   const score = scorePicks(bracket, entry.picks || {});
+  const picks = hideOpen && isLobbyBracket(bracket) ? publicLobbyPicks(bracket, entry.picks) : entry.picks || {};
+  if (hideOpen) {
+    for (const lobbyId of Object.keys(score.status)) {
+      if (!picks[lobbyId] && score.status[lobbyId] === 'open') score.status[lobbyId] = 'none';
+    }
+  }
   return {
     discordId,
     name: entry.name || 'Trainer',
-    picks: entry.picks || {},
+    picks,
     updatedAt: entry.updatedAt || null,
     carrots: carrotsWon(entry),
     ...score,
@@ -118,8 +162,23 @@ function detailFor(bracket, session) {
       owner: Boolean(discordId && isBotOwner(discordId)),
     },
     mine: discordId ? entryView(bracket, discordId) : null,
-    standings: standings(bracket),
+    standings: publicStandings(bracket, discordId),
   };
+}
+
+/** Lobby brackets: nobody sees someone else's champion pick until the grand final locks. */
+function publicStandings(bracket, viewerId) {
+  const rows = standings(bracket);
+  if (!isLobbyBracket(bracket)) return rows;
+  const final = (bracket.matches || []).find((match) => match.side === 'final');
+  const states = lobbyStates(bracket);
+  if (!final || lobbyPickPublic(states[final.id]) || isBotOwner(viewerId)) return rows;
+  return rows.map((row) => (row.discordId === viewerId ? row : { ...row, champion: null }));
+}
+
+function checkTourney(input) {
+  const id = input?.tourneyId;
+  if (id && !getTourney(id)) throw httpError(400, 'That tourney is gone.');
 }
 
 /**
@@ -173,6 +232,24 @@ export function mountBrackets(app) {
     }
   });
 
+  // Owner's bracket editor: tourneys to link, with their players and stage dates.
+  router.get('/_tourneys', (req, res) => {
+    try {
+      requireOwner(req);
+      const tourneys = listTourneys().map((tourney) => ({
+        id: tourney.id,
+        name: tourney.name,
+        finished: Boolean(tourney.finished),
+        stages: (tourney.stages || []).map((stage) => ({ label: stage.label, start: stage.start })),
+        players: (tourney.teams || []).flatMap((team) => (team.players || []).map((player) => player.name).filter(Boolean)),
+        teams: (tourney.teams || []).map((team) => team.name),
+      }));
+      res.json({ tourneys });
+    } catch (error) {
+      jsonError(res, error);
+    }
+  });
+
   router.get('/:id', (req, res) => {
     try {
       const bracket = getBracket(req.params.id);
@@ -191,10 +268,12 @@ export function mountBrackets(app) {
       const session = readSession(req);
       const target = String(req.params.discordId);
       const self = session?.discordId && String(session.discordId) === target;
-      if (!self && !isLocked(bracket) && !isBotOwner(session?.discordId)) {
+      const lobby = isLobbyBracket(bracket);
+      if (!lobby && !self && !isLocked(bracket) && !isBotOwner(session?.discordId)) {
         return res.status(403).json({ error: 'Picks stay hidden until the bracket locks.' });
       }
-      const entry = entryView(bracket, target);
+      // Lobby brackets: each lobby's picks show once that lobby locks.
+      const entry = entryView(bracket, target, { hideOpen: lobby && !self && !isBotOwner(session?.discordId) });
       if (!entry) return res.status(404).json({ error: 'That trainer has no picks here.' });
       res.json({ entry });
     } catch (error) {
@@ -221,6 +300,7 @@ export function mountBrackets(app) {
       assertWriteOrigin(req);
       const session = requireOwner(req);
       const { id: _ignored, ...input } = req.body || {};
+      checkTourney(input);
       const bracket = saveBracket(input);
       res.json(detailFor(bracket, session));
     } catch (error) {
@@ -232,6 +312,7 @@ export function mountBrackets(app) {
     try {
       assertWriteOrigin(req);
       const session = requireOwner(req);
+      checkTourney(req.body);
       const saved = saveBracket({ ...(req.body || {}), id: req.params.id });
       const bracket = await settle(saved);
       res.json(detailFor(bracket, session));
@@ -254,7 +335,10 @@ export function mountBrackets(app) {
     try {
       assertWriteOrigin(req);
       const session = requireOwner(req);
-      const bracket = setBracketLock(req.params.id, req.body?.locked !== false);
+      const locked = req.body?.locked !== false;
+      const bracket = req.body?.roundId
+        ? setRoundLock(req.params.id, req.body.roundId, locked)
+        : setBracketLock(req.params.id, locked);
       res.json(detailFor(bracket, session));
     } catch (error) {
       jsonError(res, error);
@@ -265,7 +349,10 @@ export function mountBrackets(app) {
     try {
       assertWriteOrigin(req);
       const session = requireOwner(req);
-      const { bracket: saved, changed } = setMatchResult(req.params.id, req.body?.matchId, req.body?.teamId ?? null);
+      const current = getBracket(req.params.id);
+      const { bracket: saved, changed } = isLobbyBracket(current)
+        ? setLobbyResult(req.params.id, req.body?.matchId, req.body?.order ?? null)
+        : setMatchResult(req.params.id, req.body?.matchId, req.body?.teamId ?? null);
       const bracket = await settle(saved);
       res.json({ ...detailFor(bracket, session), changed });
     } catch (error) {
