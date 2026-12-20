@@ -1,0 +1,31 @@
+{
+  "id": "asahi-hai-futurity-stakes-2026",
+  "name": "Asahi Hai Futurity Stakes 2026",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-20T02:43:00.000Z",
+  "endsAt": "2026-12-20T06:40:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "Nishino Franken", "ageSex": "2C", "jockey": "H.Miyuki", "odds": 80.6 },
+    { "number": 2, "name": "Blue Jay", "ageSex": "2C", "jockey": "C.Lemaire", "odds": 6 },
+    { "number": 3, "name": "Resolutio", "ageSex": "2C", "jockey": "A.Nishimura", "odds": 145.6 },
+    { "number": 4, "name": "Satono Hakumai", "ageSex": "2C", "jockey": "K.Tosaki", "odds": 5.9 },
+    { "number": 5, "name": "Break Solo", "ageSex": "2C", "jockey": "T.Yokoyama", "odds": 33 },
+    { "number": 6, "name": "London Guards", "ageSex": "2C", "jockey": "Y.Kawada", "odds": 47.3 },
+    { "number": 7, "name": "Tifosi", "ageSex": "2C", "jockey": "M.Demuro", "odds": 90.8 },
+    { "number": 8, "name": "Ippei", "ageSex": "2C", "jockey": "S.Hamanaka", "odds": 19.4 },
+    { "number": 9, "name": "Curren Hau", "ageSex": "2C", "jockey": "F.Matsuwaka", "odds": 26.8 },
+    { "number": 10, "name": "Toshin Magic", "ageSex": "2C", "jockey": "Y.Take", "odds": 12.3 },
+    { "number": 11, "name": "Brad Barows", "ageSex": "2C", "jockey": "K.Matsuyama", "odds": 4.4 },
+    { "number": 12, "name": "Rasgueado", "ageSex": "2C", "jockey": "Y.Kitamura", "odds": 11.3 },
+    { "number": 13, "name": "Sehzade", "ageSex": "2C", "jockey": "M.Iwata", "odds": 6.4 },
+    { "number": 14, "name": "Beau Decor", "ageSex": "2C", "jockey": "A.Tsumura", "odds": 15.3 },
+    { "number": 15, "name": "Hoki Fuji", "ageSex": "2C", "jockey": "Y.Hara", "odds": 141.5 },
+    { "number": 16, "name": "Red Reverie", "ageSex": "2C", "jockey": "S.Yoshimura", "odds": 185 },
+    { "number": 17, "name": "Lotschberg", "ageSex": "2C", "jockey": "R.Sakai", "odds": 9.9 },
+    { "number": 18, "name": "Deep Remember", "ageSex": "2C", "jockey": "Y.Furukawa", "odds": 51 }
+  ]
+}
