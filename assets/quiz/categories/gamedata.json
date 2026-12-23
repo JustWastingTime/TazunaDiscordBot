@@ -675,6 +675,13 @@
         ["Collaborative Graded Races ○",["Tokyo","Funabashi","Morioka","Kawasaki"]],
         ["Sharp Turns ○",["Hanshin","Kokura","Sapporo","Hakodate"],"medium"]
       ]
+    },
+    { "promptTemplate": "What skill does the goddess {0} give?", "difficulty": "medium",
+      "entries": [
+        ["Byerley Turk",["Earth's Blessing","Sun's Blessing","Sea's Blessing"]],
+        ["Darley Arabian",["Sun's Blessing","Earth's Blessing","Sea's Blessing"]],
+        ["Godolphin Barb",["Sea's Blessing","Sun's Blessing","Earth's Blessing"]]
+      ]
     }
   ]
 }

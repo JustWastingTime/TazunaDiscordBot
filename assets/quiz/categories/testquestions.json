@@ -26,13 +26,6 @@
         ["https://i.ibb.co.com/xSvqpkX7/ezgif-com-optimize-2.gif",["Oguri Cap","Yaeno Muteki","Bamboo Memory","$uma"]]
       ]
     },
-    { "promptTemplate": "What skill does the goddess {0} give?", "difficulty": "medium", "submission": {"target":"gamedata","by":"dnhckch","byId":"666696450469527563","at":"2026-12-13T17:21:14.139Z"},
-      "entries": [
-        ["Byerley Turk",["Earth's Blessing","Sun's Blessing","Sea's Blessing"]],
-        ["Darley Arabian",["Sun's Blessing","Earth's Blessing","Sea's Blessing"]],
-        ["Godolphin Barb",["Sea's Blessing","Sun's Blessing","Earth's Blessing"]]
-      ]
-    },
     { "promptTemplate": "Which stats does the {0} scenario white spark give?", "difficulty": "hard", "submission": {"target":"gamedata","by":"dnhckch","byId":"666696450469527563","at":"2026-12-13T17:33:08.128Z"},
       "entries": [
         ["URA Finale",["Speed/ Stamina","Speed/Power","Stamina/Guts","Speed/Guts"]],
