@@ -25,15 +25,6 @@
         ["https://i.ibb.co.com/NnLxf81Z/ezgif-com-optimize-1.gif",["Oguri Cap","Silence Suzuka","Grass Wonder","Admire Vega","$uma"]],
         ["https://i.ibb.co.com/xSvqpkX7/ezgif-com-optimize-2.gif",["Oguri Cap","Yaeno Muteki","Bamboo Memory","$uma"]]
       ]
-    },
-    { "promptTemplate": "Which stats does the {0} scenario white spark give?", "difficulty": "hard", "submission": {"target":"gamedata","by":"dnhckch","byId":"666696450469527563","at":"2026-12-13T17:33:08.128Z"},
-      "entries": [
-        ["URA Finale",["Speed/ Stamina","Speed/Power","Stamina/Guts","Speed/Guts"]],
-        ["Unity Cup",["Power/Wit","Speed/Power","Stamina/Wit","Speed/Stamina"]],
-        ["Trackblazer",["Stamina/Guts","Speed/Guts","Power/Guts","Speed/Stamina"]],
-        ["Grand Concert",["Speed/Guts","Speed/Stamina","Stamina/Guts","Wit/Guts"]],
-        ["Grandmasters",["Speed/ Power","Speed/Guts","Power/Wit","Power/Guts"]]
-      ]
     }
   ]
 }
