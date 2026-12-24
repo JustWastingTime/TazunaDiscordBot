@@ -1,0 +1,29 @@
+{
+  "id": "arima-kinen-2026",
+  "name": "Arima Kinen 2026",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-24T10:47:00.000Z",
+  "endsAt": "2026-12-27T06:45:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "Croix du Nord", "ageSex": "4H", "jockey": "C.Demuro", "odds": 3.3 },
+    { "number": 2, "name": "Danon Decile", "ageSex": "5H", "jockey": "K.Tosaki", "odds": 3.3 },
+    { "number": 3, "name": "Ecoro Dinos", "ageSex": "4H", "jockey": "K.Taguchi", "odds": 133.3 },
+    { "number": 4, "name": "Admire Terra", "ageSex": "5H", "jockey": "Y.Iwata", "odds": 87.6 },
+    { "number": 5, "name": "Family Time", "ageSex": "5H", "jockey": "A.Sugawara", "odds": 68 },
+    { "number": 6, "name": "Wurttemberg", "ageSex": "6H", "jockey": "N.Yokoyama", "odds": 190.3 },
+    { "number": 7, "name": "Cosmo Kuranda", "ageSex": "5H", "jockey": "Y.Tannai", "odds": 84.2 },
+    { "number": 8, "name": "Meisho Tabaru", "ageSex": "5H", "jockey": "Y.Take", "odds": 23.3 },
+    { "number": 9, "name": "Stinger Glass", "ageSex": "5H", "jockey": "T.Marquand", "odds": 96.9 },
+    { "number": 10, "name": "Masquerade Ball", "ageSex": "4H", "jockey": "C.Lemaire", "odds": 11.7 },
+    { "number": 11, "name": "Regaleira", "ageSex": "5M", "jockey": "M.Iwata", "odds": 6.3 },
+    { "number": 12, "name": "Redentor", "ageSex": "5H", "jockey": "A.Pouchin", "odds": 102.6 },
+    { "number": 13, "name": "Lovcen", "ageSex": "3C", "jockey": "K.Matsuyama", "odds": 6.9 },
+    { "number": 14, "name": "Juryoku Pierrot", "ageSex": "3F", "jockey": "S.Imamura", "odds": 18.7 },
+    { "number": 15, "name": "Basse Terre", "ageSex": "3C", "jockey": "Y.Kawada", "odds": 12.2 },
+    { "number": 16, "name": "Goliath", "ageSex": "6G", "jockey": "C.Soumillon", "odds": 8.7 }
+  ]
+}
