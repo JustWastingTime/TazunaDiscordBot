@@ -1,0 +1,30 @@
+{
+  "id": "hopeful-stakes-2026",
+  "name": "Hopeful Stakes 2026",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-24T10:45:00.000Z",
+  "endsAt": "2026-12-26T06:45:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "Nova Veloce", "ageSex": "2C", "jockey": "Y.Kitamura", "odds": 8.3 },
+    { "number": 2, "name": "On Your Marks", "ageSex": "2C", "jockey": "Y.Take", "odds": 2.1 },
+    { "number": 3, "name": "Der Glanz", "ageSex": "2C", "jockey": "S.Hamanaka", "odds": 28.1 },
+    { "number": 4, "name": "Shonan Galleon", "ageSex": "2C", "jockey": "K.Sameshima", "odds": 2.6 },
+    { "number": 5, "name": "Troca Animada", "ageSex": "2C", "jockey": "T.Yokoyama", "odds": 288.7 },
+    { "number": 6, "name": "Satono Seventh", "ageSex": "2C", "jockey": "R.Sakai", "odds": 127.4 },
+    { "number": 7, "name": "Bell Wood Deep", "ageSex": "2C", "jockey": "Y.Tannai", "odds": 226.6 },
+    { "number": 8, "name": "Porte Bleue", "ageSex": "2C", "jockey": "A.Nishimura", "odds": 256.3 },
+    { "number": 9, "name": "On the Ball", "ageSex": "2C", "jockey": "A.Pouchin", "odds": 186.4 },
+    { "number": 10, "name": "Capital Stone", "ageSex": "2C", "jockey": "T.Ono", "odds": 51.2 },
+    { "number": 11, "name": "Star Spot", "ageSex": "2C", "jockey": "C.Lemaire", "odds": 16.2 },
+    { "number": 12, "name": "Shonan Vatreni", "ageSex": "2C", "jockey": "K.Matsuyama", "odds": 52.1 },
+    { "number": 13, "name": "Agordino", "ageSex": "2C", "jockey": "K.Yokoyama", "odds": 35.9 },
+    { "number": 14, "name": "Danon Cantabile", "ageSex": "2C", "jockey": "M.Iwata", "odds": 42.1 },
+    { "number": 15, "name": "Sobrio", "ageSex": "2C", "jockey": "C.Demuro", "odds": 6.2 },
+    { "number": 16, "name": "Alatus", "ageSex": "2C", "jockey": "K.Maruta", "odds": 315.4 },
+    { "number": 17, "name": "Idomu", "ageSex": "2C", "jockey": "H.Matsumoto", "odds": 330.6 }
+  ]
+}
