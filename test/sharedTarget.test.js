@@ -3,6 +3,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OWNER_ID, sessionCookie, startTestServer } from './helpers.js';
+import { getPeriodElapsedDays } from '../scripts/dashboardPerformance.js';
 
 const GUILD = '870000000000000001';
 const FOLLOWING = '555000001';
@@ -24,14 +25,17 @@ before(async () => {
   globalThis.fetch = async (input, init = {}) => {
     const url = typeof input === 'string' ? input : input.url ?? String(input);
     if (url.includes('uma.moe/api/v4/circles/rank-thresholds')) {
+      // Minimum fans grow with the days elapsed, so the steady target is the same on any day of
+      // the month (a fixed minimum made the S target drop under 8.47M late in the month).
+      const elapsed = Math.max(1, getPeriodElapsedDays(new Date()) ?? 1);
       return new Response(JSON.stringify({
         thresholds: ['SS', 'S+', 'S', 'A+'].map((name, i) => ({
           name,
           ranking_from: i * 10 + 1,
           ranking_to: i * 10 + 10,
-          current_min_fans: 9_000_000_000 - i * 1_500_000_000,
-          current_fans_per_day: 300_000_000 - i * 50_000_000,
-          last_month_fans_per_day: 300_000_000 - i * 50_000_000,
+          current_min_fans: Math.round((600_000_000 - i * 100_000_000) * elapsed),
+          current_fans_per_day: 600_000_000 - i * 100_000_000,
+          last_month_fans_per_day: 600_000_000 - i * 100_000_000,
         })),
       }), { status: 200, headers: { 'content-type': 'application/json' } });
     }
