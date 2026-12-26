@@ -321,6 +321,8 @@ export function upsertEventPost(record) {
     channelId: String(record.channelId),
     horseMessages: record.horseMessages || [],
     betsMessageId: record.betsMessageId || null,
+    // Discord refused an edit, so what's posted is out of date; the event cron retries it.
+    ...(record.stale ? { stale: true } : {}),
     updatedAt: new Date().toISOString(),
   });
   saveEventPosts(posts);

@@ -1,4 +1,4 @@
-import { closeDueEvents } from './eventService.js';
+import { closeDueEvents, refreshStaleEventPosts } from './eventService.js';
 
 const TICK_MS = 60 * 1000;
 let tickInFlight = false;
@@ -13,6 +13,7 @@ async function tick() {
         `Auto-closed event(s): ${closed.map((event) => `${event.id} ${event.name}`).join(', ')}`,
       );
     }
+    await refreshStaleEventPosts();
   } catch (err) {
     console.error('Event auto-close tick failed:', err.message);
   } finally {

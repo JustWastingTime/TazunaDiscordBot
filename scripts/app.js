@@ -958,7 +958,7 @@ mountDashboard(app);
  * Interactions endpoint URL where Discord will send HTTP requests
  * Parse request body and verifies incoming requests using discord-interactions package
  */
-app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, res) {
+app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), catchInteractionErrors(async function (req, res) {
   // Interaction id, type and data
   const { id, type, data, message, token } = req.body;
 
@@ -1946,25 +1946,7 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
     if (isQuizCommand(name)) {
       const quizResult = await dispatchQuizCommand(req);
       if (quizResult?.deferred) {
-        res.send({
-          type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
-          data: quizResult.ephemeral ? { flags: InteractionResponseFlags.EPHEMERAL } : undefined,
-        });
-        (async () => {
-          try {
-            await quizResult.run((payload) => sendFollowup(token, payload));
-          } catch (err) {
-            console.error('quiz deferred handler failed:', err);
-            try {
-              await sendFollowup(token, {
-                flags: InteractionResponseFlags.EPHEMERAL,
-                content: '❌ Something went wrong. Please try again later.',
-              });
-            } catch (followupErr) {
-              console.error('quiz follow-up failed:', followupErr);
-            }
-          }
-        })();
+        await runDeferredResult(res, token, quizResult, 'quiz');
         return;
       }
       if (quizResult) {
@@ -1974,6 +1956,10 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
 
     if (isGambacoinCommand(name)) {
       const gambacoinResult = await dispatchGambacoinCommand(req);
+      if (gambacoinResult?.deferred) {
+        await runDeferredResult(res, token, gambacoinResult, 'gambacoin');
+        return;
+      }
       if (gambacoinResult) {
         return res.send(gambacoinResult);
       }
@@ -3220,7 +3206,60 @@ app.post('/interactions', verifyKeyMiddleware(PUBLIC_KEY), async function (req, 
 
 console.error('unknown interaction type', type);
 return res.status(400).json({ error: 'unknown interaction type' });
-});
+}));
+
+/**
+ * One failed command must not take the bot down: an unhandled rejection exits the process.
+ * Report the error to the ops channel and tell the member instead.
+ */
+function catchInteractionErrors(handler) {
+  return async (req, res) => {
+    try {
+      await handler(req, res);
+    } catch (err) {
+      const { type, data } = req.body || {};
+      const label = data?.name ? `/${data.name}` : data?.custom_id || 'interaction';
+      console.error(`${label} failed:`, err);
+      postOpsNotice(`⚠️ Tazuna command failed (${label})`.slice(0, 256), formatErrorForEmbed(err));
+      if (res.headersSent) return;
+      if (type === InteractionType.APPLICATION_COMMAND_AUTOCOMPLETE) {
+        res.send({
+          type: InteractionResponseType.APPLICATION_COMMAND_AUTOCOMPLETE_RESULT,
+          data: { choices: [] },
+        });
+        return;
+      }
+      res.send({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+          flags: InteractionResponseFlags.EPHEMERAL,
+          content: '❌ Something went wrong. Please try again later.',
+        },
+      });
+    }
+  };
+}
+
+/** Send "thinking..." now, then run a `{ deferred, ephemeral, run }` result that posts the answer. */
+async function runDeferredResult(res, token, result, label) {
+  res.send({
+    type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+    data: result.ephemeral ? { flags: InteractionResponseFlags.EPHEMERAL } : undefined,
+  });
+  try {
+    await result.run((payload) => sendFollowup(token, payload));
+  } catch (err) {
+    console.error(`${label} deferred handler failed:`, err);
+    try {
+      await sendFollowup(token, {
+        flags: InteractionResponseFlags.EPHEMERAL,
+        content: '❌ Something went wrong. Please try again later.',
+      });
+    } catch (followupErr) {
+      console.error(`${label} follow-up failed:`, followupErr);
+    }
+  }
+}
 
 /**
  * Replace the deferred reply ("thinking..." or a waiting note) with `payload`. Fields the payload

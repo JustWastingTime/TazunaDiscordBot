@@ -92,7 +92,8 @@ describe('one shared club target', () => {
     assert.equal(club.dynamicRequirement, true);
     assert.equal(club.targetTier, 'S');
     assert.equal(club.dailyTarget, Math.round(await botTarget(FOLLOWING)));
-    assert.ok(club.dailyTarget > 8_476_324);
+    // The tier's number depends on the day of the month, so only check it isn't the old fixed one.
+    assert.notEqual(club.dailyTarget, 8_476_324);
   });
 
   test('ticking the threshold on the dashboard sets the bot to that tier, and it stays ticked', async () => {

@@ -1,5 +1,12 @@
 [
   {
+    "id": "2026-12-26-event-channel-edit-limit",
+    "date": "2026-12-26",
+    "lines": [
+      "Fixed /gambacoin seteventchannel failing when a channel has older race posts."
+    ]
+  },
+  {
     "id": "2026-12-20-all-set-heal",
     "date": "2026-12-20",
     "lines": [

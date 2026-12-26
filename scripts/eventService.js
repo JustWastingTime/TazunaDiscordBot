@@ -4,6 +4,7 @@ import { collectAllUsersForBets, settleEvent, settleParlaysForEvent, settlePicke
 import {
   deleteChannelMessage,
   editChannelMessage,
+  isOldMessageEditLimitError,
   sendChannelMessage,
 } from './quizDiscord.js';
 import {
@@ -11,6 +12,7 @@ import {
   getEligibleEventChannels,
   getEvent,
   getEventPost,
+  getEventPosts,
   listCatchUpEvents,
   listEvents,
   listSettleableEvents,
@@ -39,15 +41,21 @@ function isUnknownMessageError(err) {
   return message.includes('"code":10008') || message.includes('10008') || /unknown message/i.test(message);
 }
 
-async function upsertBetsBoardMessage(event, guildId, channelId, existingPost = null) {
+/**
+ * Edit the bets board, or post it when there is none. When Discord's old-message edit limit
+ * blocks the edit, the board stays as it is and `editLimited` is true.
+ */
+async function upsertBetsBoardMessage(event, guildId, channelId, existingPost = null, { skipEdit = false } = {}) {
   const betsEmbed = buildEventBetsEmbed(event, collectAllUsersForBets());
   let betsMessageId = existingPost?.betsMessageId || null;
 
   if (betsMessageId) {
+    if (skipEdit) return { betsMessageId, editLimited: true };
     try {
       await editChannelMessage(channelId, betsMessageId, { embeds: [betsEmbed] });
-      return betsMessageId;
+      return { betsMessageId, editLimited: false };
     } catch (err) {
+      if (isOldMessageEditLimitError(err)) return { betsMessageId, editLimited: true };
       if (!isUnknownMessageError(err)) throw err;
       console.warn(
         `upsertBetsBoardMessage: bets board ${betsMessageId} missing in guild ${guildId}; recreating.`,
@@ -57,7 +65,7 @@ async function upsertBetsBoardMessage(event, guildId, channelId, existingPost = 
   }
 
   const betsMessage = await sendChannelMessage(channelId, { embeds: [betsEmbed] });
-  return betsMessage.id;
+  return { betsMessageId: betsMessage.id, editLimited: false };
 }
 
 export function reloadEventsFromDisk() {
@@ -69,6 +77,9 @@ export function reloadEventsFromDisk() {
  * - If this channel already has the event → edit those messages in place
  * - If not → post new messages
  * Never leaves duplicate event posts in the same channel.
+ *
+ * If Discord's old-message edit limit blocks an edit, the posted messages stay as they are, the
+ * post is marked stale for the event cron to retry, and the result has `editLimited: true`.
  */
 export async function postEventToChannel(event, guildId, channelId) {
   try {
@@ -79,17 +90,27 @@ export async function postEventToChannel(event, guildId, channelId) {
       !existing?.channelId || String(existing.channelId) === String(channelId);
     const hadExistingOnChannel = Boolean(sameChannel && existing);
     const horseMessages = [];
+    let editLimited = false;
 
     for (const { chunk, payload } of payloads) {
       const prior = sameChannel
         ? existing?.horseMessages?.find((item) => item.chunk === chunk)
         : null;
       if (prior?.messageId) {
+        if (editLimited) {
+          horseMessages.push({ messageId: prior.messageId, chunk });
+          continue;
+        }
         try {
           await editChannelMessage(channelId, prior.messageId, payload);
           horseMessages.push({ messageId: prior.messageId, chunk });
           continue;
         } catch (err) {
+          if (isOldMessageEditLimitError(err)) {
+            editLimited = true;
+            horseMessages.push({ messageId: prior.messageId, chunk });
+            continue;
+          }
           if (!isUnknownMessageError(err)) throw err;
           console.warn(
             `postEventToChannel: horse message ${prior.messageId} missing in guild ${guildId}; recreating.`,
@@ -122,7 +143,10 @@ export async function postEventToChannel(event, guildId, channelId) {
       : existing
         ? { ...existing, betsMessageId: null }
         : null;
-    const betsMessageId = await upsertBetsBoardMessage(event, guildId, channelId, betsExisting);
+    const board = await upsertBetsBoardMessage(event, guildId, channelId, betsExisting, {
+      skipEdit: editLimited,
+    });
+    editLimited = editLimited || board.editLimited;
 
     // Keep ownership on the guild that already owned this channel's post when updating.
     const ownerGuildId = sameChannel && existing?.guildId ? existing.guildId : guildId;
@@ -131,9 +155,20 @@ export async function postEventToChannel(event, guildId, channelId) {
       eventId: event.id,
       channelId,
       horseMessages,
-      betsMessageId,
+      betsMessageId: board.betsMessageId,
+      stale: editLimited,
     });
-    return { ok: true, created: !hadExistingOnChannel, updated: hadExistingOnChannel };
+    if (editLimited) {
+      console.warn(
+        `postEventToChannel: Discord's old-message edit limit hit for event ${event.id} in channel ${channelId}; will retry.`,
+      );
+    }
+    return {
+      ok: true,
+      created: !hadExistingOnChannel,
+      updated: hadExistingOnChannel,
+      editLimited,
+    };
   } catch (err) {
     if (isChannelUnavailableError(err)) {
       console.warn(
@@ -217,16 +252,41 @@ export async function catchUpGuildEvents(guildId, channelId) {
   );
 
   let posted = 0;
+  let editLimited = 0;
   for (const event of events) {
     const targetChannelId = resolveEventPostChannelId(event, guildId, channelId);
     const result = await postEventToChannel(event, guildId, targetChannelId);
     if (!result.ok) {
-      return { posted, channelUnavailable: Boolean(result.channelUnavailable) };
+      return { posted, editLimited, channelUnavailable: Boolean(result.channelUnavailable) };
     }
-    posted += 1;
+    if (result.editLimited) editLimited += 1;
+    else posted += 1;
   }
 
-  return { posted, channelUnavailable: false };
+  return { posted, editLimited, channelUnavailable: false };
+}
+
+/** Retry event posts whose last edit hit Discord's old-message edit limit. */
+export async function refreshStaleEventPosts() {
+  const limitedChannels = new Set();
+  let refreshed = 0;
+  for (const post of getEventPosts().filter((entry) => entry.stale)) {
+    // One refusal per channel is enough; the rest wait for the next tick. A retried post moves to
+    // the end of the list, so every post in the channel gets its turn.
+    if (limitedChannels.has(post.channelId)) continue;
+    const event = getEvent(post.eventId);
+    if (!event) continue;
+    try {
+      const result = await postEventToChannel(event, post.guildId, post.channelId);
+      if (result.editLimited) limitedChannels.add(post.channelId);
+      else if (result.ok) refreshed += 1;
+      // The channel is gone or closed to us, so there is nothing left to retry.
+      else if (result.channelUnavailable) upsertEventPost({ ...post, stale: false });
+    } catch (err) {
+      console.error(`refreshStaleEventPosts: event ${post.eventId} failed:`, err.message);
+    }
+  }
+  return refreshed;
 }
 
 export async function refreshBetsBoardForEvent(eventId) {
@@ -237,13 +297,14 @@ export async function refreshBetsBoardForEvent(eventId) {
     const post = getEventPost(target.guildId, event.id);
     const channelId = post?.channelId || target.channelId;
     try {
-      const betsMessageId = await upsertBetsBoardMessage(event, target.guildId, channelId, post);
+      const board = await upsertBetsBoardMessage(event, target.guildId, channelId, post);
       upsertEventPost({
         guildId: target.guildId,
         eventId: event.id,
         channelId,
         horseMessages: post?.horseMessages || [],
-        betsMessageId,
+        betsMessageId: board.betsMessageId,
+        stale: board.editLimited || Boolean(post?.stale),
       });
     } catch (err) {
       if (isChannelUnavailableError(err)) {
