@@ -22,9 +22,17 @@ export function isTransientDiscordError(err) {
 
   const message = String(err?.message || err || '');
   if (/gateway time-out/i.test(message)) return true;
-  if (/"code":\s*(429|500|502|503|504)/.test(message)) return true;
+  if (/"code":\s*(429|500|502|503|504)\b/.test(message)) return true;
   if (err?.name === 'TimeoutError' || err?.name === 'AbortError') return true;
   return false;
+}
+
+/**
+ * 30046: Discord caps how often messages older than an hour can be edited. The message is still
+ * there and fine, so callers should leave it and try the edit again later.
+ */
+export function isOldMessageEditLimitError(err) {
+  return /"code":\s*30046\b/.test(String(err?.message || err || ''));
 }
 
 export function summarizeDiscordError(err) {

@@ -116,6 +116,18 @@ export async function handleGambacoinSetEventChannel(req) {
     return ephemeral(tazunaAdminDenied('use `/gambacoin seteventchannel`'));
   }
 
+  // Posting or updating every ongoing event can take longer than Discord's 3 second reply window.
+  return {
+    deferred: true,
+    ephemeral: true,
+    run: async (reply) => {
+      const { data } = await setEventChannelAndCatchUp(guildId, channelId);
+      await reply(data);
+    },
+  };
+}
+
+async function setEventChannelAndCatchUp(guildId, channelId) {
   setEventChannel(guildId, channelId);
   const catchUp = await catchUpGuildEvents(guildId, channelId);
   if (catchUp.channelUnavailable) {
@@ -129,7 +141,10 @@ export async function handleGambacoinSetEventChannel(req) {
   const catchUpLine = catchUp.posted
     ? `\nPosted **${catchUp.posted}** ongoing event${catchUp.posted === 1 ? '' : 's'} to this channel.`
     : '';
-  return ephemeral(`✅ Event channel set to <#${channelId}>.${catchUpLine}`);
+  const limitedLine = catchUp.editLimited
+    ? `\n**${catchUp.editLimited}** event post${catchUp.editLimited === 1 ? '' : 's'} couldn't be updated yet because Discord limits edits to older messages. I'll keep retrying.`
+    : '';
+  return ephemeral(`✅ Event channel set to <#${channelId}>.${catchUpLine}${limitedLine}`);
 }
 
 export async function handleEventPost(req) {
