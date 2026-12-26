@@ -722,7 +722,21 @@
   },
   "Mejiro Ryan": {
     "done": "Training got my muscles all pumped up! Do you have a sec to check out my progress?",
-    "lines": []
+    "lines": [
+      "Vitamins, minerals, protein... I make sure I'm fully charged each morning. That way I can stay pumped and work hard till night!",
+      "Oh, wanna share a protein shake? The flavors have been getting much better recently, so it's easy to get hooked!",
+      "What should I do tomorrow? I want to work on my abs, but my erector spinae could use some work too.",
+      "Cold days are the perfect time to warm your body and soul with some exercise! All together now... Let's get swole!",
+      "Um, please tell me if something looks off, okay? I'm not used to wearing clothes like these.",
+      "On hot summer days, the gym is the only place to be. I can train at a hundred percent without worrying about temperature or humidity!",
+      "Good morning, Trainer! I wanna start the day off with a powerful punch, so here—have a chocolate protein bar!",
+      "Might I interest you in a healthy chicken salad for lunch? Ah, sorry, I was trying to imitate the cafe owner from a manga I read.",
+      "If I wanna be more grown-up like my trainer... maybe I should try going to the gym at night?",
+      "When I was jogging with Bright, our pace slowed down to the point we were practically walking... But we still got to the finish line!",
+      "I was working out with Akebono the other day, and she accidentally started using a barbell as a dumbbell! I gotta up my game!",
+      "Whether it's training or lifting weights, leave it to me!",
+      "Hey! What should we start with today? Weights? Cardio?"
+    ]
   },
   "Mihono Bourbon": {
     "done": "Operation Solo Training complete. Please confirm if the results match the prediction data.",
