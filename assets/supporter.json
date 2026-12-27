@@ -20677,6 +20677,266 @@
             }
         ]
     },
+    {   "id": "30138 Nice Nature", "_event": "done",
+        "card_name": "Don't Close Your Eyes Now",
+        "character_name": "Nice Nature",
+        "unique": "Gain Power Bonus (3) when the bond gauge is full",
+        "effects": [
+            "Friendship Bonus - 25/26/27/28/30%",
+            "Mood Effect - 0/0/0/15/30%",
+            "Stamina Bonus - 0/1/1/1/1",
+            "Initial Power - 15/16/18/20/20",
+            "Initial Friendship Gauge - 25/26/27/28/30",
+            "Race Bonus - 5%",
+            "Fan Bonus - 10/11/13/15/15%",
+            "Hint Levels - 2/2/2/2/3",
+            "Hint Frequency - 40/42/45/47/50%",
+            "Specialty Priority - 35/40/45/50/50",
+            "Skill Point Bonus - 1"
+        ],
+        "support_skills": [
+            "Kokura Racecourse",
+            "Corner Adept",
+            "Straightaway Adept",
+            "Lay Low",
+            "Homestretch Haste",
+            "Slick Surge",
+            "Uma Stan",
+            "Slipstream"
+        ],
+        "event_skills": [
+            "Perfect Spot!",
+            "Tail Held High",
+            "Nimble Navigator",
+            "Ramp Up"
+        ],
+        "url": "https://gametora.com/umamusume/supports/30138-nice-nature",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_30138.png",
+        "rarity": "ssr",
+        "category": "power",
+        "aliases": [
+            "nice nature",
+            "nn",
+            "don't close your eyes now",
+            "dont close your eyes now"
+        ],
+        "events": [
+            {
+                "name": "Nosey Nature",
+                "type": "chain",
+                "results": 
+                [
+                    "Energy +10, Mood +1, Bond +5",
+                    "Stamina +7, Power +7, Bond +5, Tail Held High hint +1"
+                ]
+            },
+            {
+                "name": "Cuteness Overdose",
+                "type": "chain",
+                "results": 
+                [
+                    "__Chose the 1st option in the 1st event__\nEnergy +30, Bond +5\n\n__Chose the 2nd option in the 1st event__\nStamina +10, Power +10, Bond +5, Nimble Navigator hint +1"
+                ]
+            },
+            {
+                "name": "My Way of Life",
+                "type": "chain",
+                "results": 
+                [
+                    "Stamina +10, Power +10, Bond +5, Perfect Spot! hint +3 OR Stamina +5, Power +5, Bond +5, Perfect Spot! hint +1"
+                ]
+            },
+            {
+                "name": "Not like Meow",
+                "type": "event",
+                "results": 
+                [
+                    "Energy +20, Bond +5",
+                    "Energy +10, Wit +5, Bond +5"
+                ]
+            },
+            {
+                "name": "(Delicious) Burden",
+                "type": "event",
+                "results": 
+                [
+                    "Bond +5, Ramp Up hint +1",
+                    "Maximum Energy +4, Mood +1, Bond +5"
+                ]
+            }
+        ]
+    },
+    {   "id": "30139 Mejiro McQueen", "_event": "done",
+        "card_name": "Heart Aflutter in the Evening Breeze",
+        "character_name": "Mejiro McQueen",
+        "unique": "Gain Stamina Bonus (3) when the bond gauge is full",
+        "effects": [
+            "Friendship Bonus - 25/27/30/32/35%",
+            "Guts Bonus - 0/0/0/1/2",
+            "Initial Friendship Gauge - 15/16/18/20/20",
+            "Race Bonus - 5%",
+            "Fan Bonus - 10/11/13/15/15%",
+            "Hint Levels - 1",
+            "Hint Frequency - 20%",
+            "Specialty Priority - 50/57/65/72/80",
+            "Skill Point Bonus - 0/1/1/1/1"
+        ],
+        "support_skills": [
+            "Kyoto Racecourse",
+            "Wet Conditions",
+            "Corner Recovery",
+            "Straightaway Recovery",
+            "Extra Tank",
+            "Long Straightaways",
+            "Long Corners",
+            "Feature Act",
+            "Undistracted"
+        ],
+        "event_skills": [
+            "Light-Footed as a Hare",
+            "All Set",
+            "My True Strength",
+            "Early Lead"
+        ],
+        "url": "https://gametora.com/umamusume/supports/30139-mejiro-mcqueen",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_30139.png",
+        "rarity": "ssr",
+        "category": "stamina",
+        "aliases": [
+            "mejiro mcqueen",
+            "mcqueen",
+            "heart aflutter in the evening breeze"
+        ],
+        "events": [
+            {
+                "name": "Admiring the Graceful Flowers",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +7, Stamina +7, Bond +5, All Set hint +1",
+                    "Stamina +7, Guts +7, Skill points +15, Bond +5"
+                ]
+            },
+            {
+                "name": "Budding Memories",
+                "type": "chain",
+                "results": 
+                [
+                    "__Chose the 1st option in the 1st event__\nSpeed +10, Stamina +10, Bond +5, My True Strength hint +1\n\n__Chose the 2nd option in the 1st event__\nStamina +10, Guts +10, Skill points +20, Bond +5"
+                ]
+            },
+            {
+                "name": "Blossoming Proudly",
+                "type": "chain",
+                "results": 
+                [
+                    "Energy +10, Stamina +20, Bond +5, Light-Footed as a Hare hint +3 OR Energy +5, Stamina +10, Bond +5, Light-Footed as a Hare hint +1"
+                ]
+            },
+            {
+                "name": "To Maintain My Weight",
+                "type": "event",
+                "results": 
+                [
+                    "Energy -10, Stamina +15, Bond +5",
+                    "Maximum Energy +4, Stamina +5, Bond +5"
+                ]
+            },
+            {
+                "name": "To Reach the Greatest Heights",
+                "type": "event",
+                "results": 
+                [
+                    "Stamina +5, Guts +5, Bond +5",
+                    "Bond +5, Early Lead hint +1"
+                ]
+            }
+        ]
+    },
+    {   "id": "30140 Tokai Teio", "_event": "done",
+        "card_name": "Soaring Waltz",
+        "character_name": "Tokai Teio",
+        "unique": "Gain Training Effectiveness (10) when the bond gauge is at least 80",
+        "effects": [
+            "Friendship Bonus - 15/16/18/20/20%",
+            "Speed Bonus - 0/1/1/1/1",
+            "Power Bonus - 0/0/0/1/2",
+            "Initial Speed - 15/16/18/20/20",
+            "Initial Friendship Gauge - 15/16/18/20/20",
+            "Hint Levels - 2/2/3/3/4",
+            "Hint Frequency - 40/45/50/55/60%",
+            "Specialty Priority - 20/25/30/35/35"
+        ],
+        "support_skills": [
+            "Prudent Positioning",
+            "Nimble Navigator",
+            "Go with the Flow",
+            "Thunderbolt Step",
+            "Soft Step",
+            "Shrewd Step",
+            "Steady Gait"
+        ],
+        "event_skills": [
+            "Lightning Step",
+            "Pace Chaser Corners",
+            "Pace Chaser Straightaways"
+        ],
+        "url": "https://gametora.com/umamusume/supports/30140-tokai-teio",
+        "thumbnail": "https://gametora.com/images/umamusume/supports/support_card_s_30140.png",
+        "rarity": "ssr",
+        "category": "speed",
+        "aliases": [
+            "tokai teio",
+            "teio",
+            "soaring waltz",
+            "tokai teio story event welfare poverty"
+        ],
+        "events": [
+            {
+                "name": "Lesson 1: Setting the Table",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +10, Power +5, Bond +5"
+                ]
+            },
+            {
+                "name": "Lesson 2: Understanding Etiquette",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +5, Bond +5, Pace Chaser Corners hint +1",
+                    "Energy +10, Power +5, Bond +5"
+                ]
+            },
+            {
+                "name": "Lesson 3: Mastering Hospitality",
+                "type": "chain",
+                "results": 
+                [
+                    "Speed +10, Power +5, Bond +5, Lightning Step hint +1"
+                ]
+            },
+            {
+                "name": "My Way, Or...",
+                "type": "event",
+                "results": 
+                [
+                    "Mood +1, Skill points +15, Bond +5",
+                    "Guts +15, Bond +5"
+                ]
+            },
+            {
+                "name": "My Weapon",
+                "type": "event",
+                "results": 
+                [
+                    "Mood +1, Guts +10, Bond +5",
+                    "Bond +5, Pace Chaser Straightaways hint +1"
+                ]
+            }
+        ]
+    },
 
 
 
