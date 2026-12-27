@@ -1,0 +1,28 @@
+{
+  "id": "tokyo-daishoten-2026",
+  "name": "Tokyo Daishoten 2026",
+  "type": "horse_race",
+  "status": "open",
+  "startsAt": "2026-12-27T10:55:00.000Z",
+  "endsAt": "2026-12-29T06:45:00.000Z",
+  "availability": "all",
+  "listing": "board",
+  "guildIds": [],
+  "entries": [
+    { "number": 1, "name": "Rebake Full City", "ageSex": "6C", "jockey": "Joji Wada", "odds": 55.4 },
+    { "number": 2, "name": "Jun Gold", "ageSex": "5M", "jockey": "Akio Mikoshi", "odds": 999.9 },
+    { "number": 3, "name": "Ho O Roulette", "ageSex": "7M", "jockey": "Yasunari Iwata", "odds": 97.9 },
+    { "number": 4, "name": "Kenshi Rainbow", "ageSex": "4M", "jockey": "Yuki Yamanaka", "odds": 999.9 },
+    { "number": 5, "name": "Forever Young", "ageSex": "5M", "jockey": "Ryusei Sakai", "odds": 1.7 },
+    { "number": 6, "name": "Finger", "ageSex": "3M", "jockey": "Keita Tozaki", "odds": 8.8 },
+    { "number": 7, "name": "Seraphic Call", "ageSex": "6M", "jockey": "Yoshihara Hiroto", "odds": 13 },
+    { "number": 8, "name": "Outrange", "ageSex": "6M", "jockey": "Kohei Matsuyama", "odds": 4 },
+    { "number": 9, "name": "Nansei White", "ageSex": "6M", "jockey": "Tsubasa Sasagawa", "odds": 35.8 },
+    { "number": 10, "name": "Not Regret", "ageSex": "8M", "jockey": "Shoya Hozono", "odds": 999.9 },
+    { "number": 11, "name": "Diktaean", "ageSex": "8G", "jockey": "Takayuki Yano", "odds": 18.1 },
+    { "number": 12, "name": "Itterasshai", "ageSex": "3M", "jockey": "Shin Saito", "odds": 10 },
+    { "number": 13, "name": "June Aoniyoshi", "ageSex": "6M", "jockey": "Genki Fujimoto", "odds": 230.9 },
+    { "number": 14, "name": "Mercantour", "ageSex": "3M", "jockey": "Masaya Kawada", "odds": 185.8 },
+    { "number": 15, "name": "Ayasan Jotaro", "ageSex": "3M", "jockey": "Masashige Honda", "odds": 542.5 }
+  ]
+}
