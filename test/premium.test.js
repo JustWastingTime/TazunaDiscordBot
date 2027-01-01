@@ -1,5 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { GUILD_ID, USER_ID, slashCommand, startTestServer } from './helpers.js';
 
 const CHANNEL_MESSAGE = 4;
@@ -132,7 +134,8 @@ describe('trial eligibility', () => {
     const state = premium.getPremiumState(guild);
     assert.equal(state.kind, 'trial');
     const days = (Date.parse(endsAt) - Date.now()) / DAY_MS;
-    assert.ok(days > 13.9 && days <= 14, `trial length was ${days} days`);
+    // Up to a day longer when it would end earlier on the 1st (see premiumEndsAt).
+    assert.ok(days > 13.9 && days < 15, `trial length was ${days} days`);
 
     assert.match((await premium.checkTrialEligibility(guild, user, deps)).reason, /already has premium/);
 
@@ -152,5 +155,36 @@ describe('trial eligibility', () => {
     assert.equal(premium.getPremiumState(guild2).kind, 'trial');
     db.updatePremiumGuild(guild2, { extendMonth: true });
     assert.equal(premium.getPremiumState(guild2).kind, 'paid');
+  });
+});
+
+describe('premium end date on the 1st', () => {
+  const guild = guildIdAged(120 * DAY_MS);
+  // The 1st, at least a month away, so the store doesn't expire it.
+  const now = new Date();
+  const first = (hourUtc7, minute = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 1, hourUtc7 - 7, minute)).toISOString();
+
+  test('an end earlier on the 1st runs until 22:00 UTC+7, other dates are kept', () => {
+    assert.equal(db.premiumEndsAt('2026-12-31T17:00:00.000Z'), '2027-01-01T15:00:00.000Z'); // 1st, 00:00
+    assert.equal(db.premiumEndsAt('2027-01-01T14:59:00.000Z'), '2027-01-01T15:00:00.000Z'); // 1st, 21:59
+    for (const kept of ['2026-12-31T16:59:00.000Z', '2027-01-01T15:00:00.000Z', '2027-01-01T16:30:00.000Z', '2027-01-15T05:00:00.000Z']) {
+      assert.equal(db.premiumEndsAt(kept), kept);
+    }
+    assert.equal(db.premiumEndsAt(null), null);
+    assert.equal(db.premiumEndsAt(''), null);
+  });
+
+  test('saving an end date applies it, and clearing the date still works', () => {
+    assert.equal(db.updatePremiumGuild(guild, { enabled: true, endsAt: first(0) }).endsAt, first(22));
+    assert.equal(db.updatePremiumGuild(guild, { endsAt: null }).endsAt, null);
+    assert.equal(db.isPremiumGuild(guild), true);
+  });
+
+  test('covers end dates saved before this rule, and a trial still shows as a trial', () => {
+    const raw = first(9, 30);
+    const dataFile = (name) => path.join(process.env.TAZUNA_DATA_DIR, name);
+    fs.writeFileSync(dataFile('premium-guilds.json'), JSON.stringify({ guildIds: [guild], records: { [guild]: { note: '', endsAt: raw } } }));
+    fs.writeFileSync(dataFile('premium-trials.json'), JSON.stringify({ guilds: { [guild]: { endsAt: raw, clubIds: [] } }, clubs: {} }));
+    assert.deepEqual(premium.getPremiumState(guild), { kind: 'trial', endsAt: first(22) });
   });
 });
