@@ -425,6 +425,28 @@ function saveLeaderboardChannels(channels) {
   writeJson(LEADERBOARD_CHANNELS_PATH, channels);
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * When premium really ends for a chosen end date. The monthly report and GambaCoin payout go out
+ * on the 1st until 22:00 UTC+7, so an end date earlier that day runs until 22:00. Every other
+ * date is kept as it is.
+ */
+export function premiumEndsAt(endsAt) {
+  if (!endsAt) return null;
+  const end = new Date(endsAt);
+  const local = new Date(end.getTime() + 7 * HOUR_MS); // UTC+7 clock, read with the UTC getters
+  if (local.getUTCDate() === 1 && local.getUTCHours() < 22) {
+    end.setTime(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1, 22) - 7 * HOUR_MS);
+  }
+  return end.toISOString();
+}
+
+/** Same for a date already in the file; an unreadable one is left alone instead of throwing. */
+function storedEndsAt(value) {
+  return Number.isNaN(Date.parse(value)) ? String(value) : premiumEndsAt(value);
+}
+
 function loadPremiumGuildStore() {
   const data = readJson(PREMIUM_GUILDS_PATH, { guildIds: [], records: {} });
   const guildIds = Array.isArray(data?.guildIds) ? data.guildIds.map(String) : [];
@@ -435,7 +457,7 @@ function loadPremiumGuildStore() {
     const current = records[id];
     records[id] = {
       note: current && typeof current === 'object' ? String(current.note || '') : '',
-      endsAt: current && typeof current === 'object' && current.endsAt ? String(current.endsAt) : null,
+      endsAt: current && typeof current === 'object' && current.endsAt ? storedEndsAt(current.endsAt) : null,
     };
   }
   const store = { guildIds, records };
@@ -592,12 +614,12 @@ export function updatePremiumGuild(guildId, patch = {}) {
   const id = String(guildId);
   const current = store.records[id] || { note: '', endsAt: null };
   if (patch.note != null) current.note = String(patch.note);
-  if (patch.endsAt !== undefined) current.endsAt = patch.endsAt ? new Date(patch.endsAt).toISOString() : null;
+  if (patch.endsAt !== undefined) current.endsAt = premiumEndsAt(patch.endsAt);
   if (patch.extendMonth) {
     const now = new Date();
     const base = current.endsAt && Date.parse(current.endsAt) > now.getTime() ? new Date(current.endsAt) : now;
     base.setMonth(base.getMonth() + 1);
-    current.endsAt = base.toISOString();
+    current.endsAt = premiumEndsAt(base);
     patch.enabled = true;
   }
   store.records[id] = current;

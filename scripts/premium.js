@@ -15,6 +15,7 @@ import {
   getGuildClubs,
   getUserLink,
   isPremiumGuild,
+  premiumEndsAt,
   premiumGuildStatus,
   updatePremiumGuild,
 } from './clubDatabase.js';
@@ -129,7 +130,7 @@ export function getPremiumState(guildId) {
   if (status.envIds.includes(id)) return { kind: 'paid', endsAt: null };
   const endsAt = status.records[id]?.endsAt ?? null;
   const trial = getGuildTrial(id);
-  if (trial && endsAt && trial.endsAt === endsAt) return { kind: 'trial', endsAt };
+  if (trial && endsAt && premiumEndsAt(trial.endsAt) === endsAt) return { kind: 'trial', endsAt };
   return { kind: 'paid', endsAt };
 }
 
