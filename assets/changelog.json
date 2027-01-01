@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-01-target-after-month-reset",
+    "date": "2027-01-01",
+    "lines": [
+      "Fixed the daily target jumping to a whole month of fans right after the month resets, for clubs that follow a rank."
+    ]
+  },
+  {
     "id": "2027-01-01-premium-end-on-1st",
     "date": "2027-01-01",
     "lines": [
