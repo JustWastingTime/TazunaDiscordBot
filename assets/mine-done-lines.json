@@ -706,11 +706,37 @@
   },
   "Mejiro Palmer": {
     "done": "Done with training! I could go for a frappé right about now. What do you say?",
-    "lines": []
+    "lines": [
+      "Meeting you has made me realize something—that it's okay to run my own way. And for me, that means blasting straight to the front!",
+      "You know, it's not like I would've been okay with just any trainer... Aagh, forget it! Can't believe I blabbed like that.",
+      "Whew, another scorcher. How about we go to the Mejiro holiday house and take a dip in the sea?",
+      "You see the cleat design on my boots? It's so cute, isn't it? Wonder if I can find matching accessories.",
+      "Are you *still* working? Don't overdo it, okay? I'd be sad if you burned yourself out.",
+      "Ryan's early morning training is the best! It speeds up your metabolism and gets you in a good mood! That's our Mejiro fitness fanatic for you!",
+      "Oh, you mean business. Anything I can do to help?",
+      "My neimu is Palmer. Hm... My pronunciation's off... Wait, Trainer?! You heard that? Nooo!",
+      "I set a record time in a freestyle race the other day. And naturally, I'll set a new one in the next one too!",
+      "Good morning! Whoa, that felt weird. I'm used to saying \"wahey!\" all the time with my friends.",
+      "*Yaaawn...* Even I can't outrun the afternoon slump."
+    ]
   },
   "Mejiro Ryan": {
     "done": "Training got my muscles all pumped up! Do you have a sec to check out my progress?",
-    "lines": []
+    "lines": [
+      "Vitamins, minerals, protein... I make sure I'm fully charged each morning. That way I can stay pumped and work hard till night!",
+      "Oh, wanna share a protein shake? The flavors have been getting much better recently, so it's easy to get hooked!",
+      "What should I do tomorrow? I want to work on my abs, but my erector spinae could use some work too.",
+      "Cold days are the perfect time to warm your body and soul with some exercise! All together now... Let's get swole!",
+      "Um, please tell me if something looks off, okay? I'm not used to wearing clothes like these.",
+      "On hot summer days, the gym is the only place to be. I can train at a hundred percent without worrying about temperature or humidity!",
+      "Good morning, Trainer! I wanna start the day off with a powerful punch, so here—have a chocolate protein bar!",
+      "Might I interest you in a healthy chicken salad for lunch? Ah, sorry, I was trying to imitate the cafe owner from a manga I read.",
+      "If I wanna be more grown-up like my trainer... maybe I should try going to the gym at night?",
+      "When I was jogging with Bright, our pace slowed down to the point we were practically walking... But we still got to the finish line!",
+      "I was working out with Akebono the other day, and she accidentally started using a barbell as a dumbbell! I gotta up my game!",
+      "Whether it's training or lifting weights, leave it to me!",
+      "Hey! What should we start with today? Weights? Cardio?"
+    ]
   },
   "Mihono Bourbon": {
     "done": "Operation Solo Training complete. Please confirm if the results match the prediction data.",
