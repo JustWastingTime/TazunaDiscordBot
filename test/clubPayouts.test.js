@@ -135,10 +135,8 @@ describe('monthly payout run', () => {
     assert.equal(coins('u-b') - start.b, 3375);
 
     const line = payouts.payoutLineFor('c1', '2026-11');
-    assert.match(line, /9,000 GambaCoins to 3 members/);
-    assert.match(line, /SS rank: 1,500 each/);
-    assert.match(line, /Top: B \+3,375, A \+3,375, Hopper \+2,250/);
-    assert.match(line, /1 member isn't linked yet/);
+    assert.equal(line, '🪙 **Club Payout** 9,000 GambaCoins (+bonuses)\n'
+      + "-# 1 member isn't linked yet. Use `/register` to get next month's payout.");
     assert.equal(payouts.payoutLineFor('c2', '2026-11'), '');
   });
 
@@ -192,6 +190,6 @@ describe('monthly payout run', () => {
     });
     assert.equal(sent.length, 1);
     assert.match(sent[0].content, /January 2027 report/);
-    assert.match(sent[0].content, /Club payout:\*\* 2,250 GambaCoins to 1 member\. SS rank/);
+    assert.match(sent[0].content, /Club Payout\*\* 2,250 GambaCoins \(\+bonuses\)$/);
   });
 });

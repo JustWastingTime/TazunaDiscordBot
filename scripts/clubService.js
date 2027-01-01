@@ -1663,9 +1663,10 @@ export async function loadClubReportInput(guildId, circleId) {
     members: members.filter((m) => isMemberActive(m, cutoff)),
     stats: (m) => {
       const fanStats = getMemberFanStats(m.daily_fans);
-      return { monthlyGain: fanStats.contributionFans, dailyFans: fanStats.dailyFans || [] };
+      return { monthlyGain: fanStats.contributionFans, averageDays: fanStats.averageDays, dailyFans: fanStats.dailyFans || [] };
     },
     dailyTarget: targetInfo?.dailyTarget ?? null,
+    ...clubNameTagStyle(guildId, circleId),
   };
 }
 
