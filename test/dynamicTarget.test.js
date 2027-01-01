@@ -73,6 +73,40 @@ describe('dynamic tier target', () => {
     assert.equal(later, 10_000_000);
   });
 
+  // S tier as uma.moe served it on 2027-01-01T16:32Z, an hour and a half into the January club month.
+  const afterReset = (over = {}) => service.normalizeRankThresholds({
+    thresholds: [{
+      name: 'S',
+      ranking_from: 31,
+      ranking_to: 100,
+      current_min_fans: 10_493_199_109,
+      current_fans_per_day: 338_490_294,
+      last_month_min_fans: 10_493_199_109,
+      last_month_fans_per_day: 338_490_294,
+      ...over,
+    }],
+  })[0];
+  const JAN_START = Date.parse('2027-01-01T15:00:00Z');
+  const january = (days) => new Date(JAN_START + days * DAY);
+
+  test("last month's total still served after the month reset keeps last month's pace", () => {
+    for (const days of [0, 0.0124, 0.5, 1, 3, 15]) {
+      assert.equal(Math.round(service.computeMemberDailyTarget(afterReset(), january(days))), 11_283_010, `${days} days in`);
+    }
+  });
+
+  test('an old total is caught even when it no longer matches last month exactly', () => {
+    const nearly = afterReset({ current_min_fans: 10_400_000_000 });
+    assert.equal(Math.round(service.computeMemberDailyTarget(nearly, january(0.02))), 11_283_010);
+    assert.equal(Math.round(service.computeMemberDailyTarget(nearly, january(3))), 11_283_010);
+  });
+
+  test('a month running at twice the pace still raises the target', () => {
+    const busy = afterReset({ current_min_fans: 2 * 338_490_294 * 5 });
+    const target = service.computeMemberDailyTarget(busy, january(5));
+    assert.ok(target > 20_000_000, `target ${target} should follow the faster month`);
+  });
+
   test('a raw number still works', () => {
     assert.equal(service.computeMemberDailyTarget(300_000_000), 10_000_000);
     assert.equal(service.computeMemberDailyTarget(null), null);

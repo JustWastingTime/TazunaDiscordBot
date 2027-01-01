@@ -676,6 +676,10 @@ function normalizeRankThresholdEntry(item) {
     item.last_month_fans_per_day != null && Number.isFinite(Number(item.last_month_fans_per_day))
       ? Number(item.last_month_fans_per_day)
       : null;
+  const lastMonthMinFans =
+    item.last_month_min_fans != null && Number.isFinite(Number(item.last_month_min_fans))
+      ? Number(item.last_month_min_fans)
+      : null;
 
   return {
     tier: String(tier).trim(),
@@ -685,6 +689,7 @@ function normalizeRankThresholdEntry(item) {
     minFans,
     clubFansPerDay,
     lastMonthFansPerDay,
+    lastMonthMinFans,
   };
 }
 
@@ -785,6 +790,20 @@ export function findRankThreshold(tiers, tierQuery) {
 
 // How much of a day's pace last month's final number is worth while this month has little data.
 const LAST_MONTH_PRIOR_DAYS = 1;
+// No tier earns more than this many times last month's pace. A bigger live minimum is not this
+// month's fans.
+const MAX_PACE_VS_LAST_MONTH = 3;
+
+/**
+ * True when a tier's "current" minimum is still last month's final total. uma.moe keeps serving
+ * the old totals for a while after the month resets; divided by the minutes elapsed in the new
+ * month, they made the target a whole month of fans per day (356M instead of 11M).
+ */
+function isLastMonthTotal(threshold, elapsed) {
+  const { minFans, lastMonthMinFans, lastMonthFansPerDay } = threshold;
+  if (lastMonthMinFans != null && minFans === lastMonthMinFans) return true;
+  return minFans > lastMonthFansPerDay * (LAST_MONTH_PRIOR_DAYS + MAX_PACE_VS_LAST_MONTH * elapsed);
+}
 
 /**
  * Club fans per day needed to hold a tier, steady through the day.
@@ -802,6 +821,7 @@ export function steadyClubFansPerDay(threshold, now = new Date()) {
   const elapsed = getPeriodElapsedDays(threshold.asOf ?? now) ?? 0;
   const lastMonth = threshold.lastMonthFansPerDay;
   if (lastMonth != null && Number.isFinite(lastMonth) && lastMonth > 0) {
+    if (isLastMonthTotal(threshold, elapsed)) return lastMonth;
     return (lastMonth * LAST_MONTH_PRIOR_DAYS + minFans) / (LAST_MONTH_PRIOR_DAYS + elapsed);
   }
   return minFans / Math.max(1, elapsed);
