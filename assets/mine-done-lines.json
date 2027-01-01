@@ -740,7 +740,21 @@
   },
   "Mihono Bourbon": {
     "done": "Operation Solo Training complete. Please confirm if the results match the prediction data.",
-    "lines": []
+    "lines": [
+      "A breakfast mixture of strawberries and grains is sufficient to replenish energy levels. Recharge complete. Let us begin our training.",
+      "Browsing data logs.",
+      "Did you call me, Trainer? Rest assured. Even at night, I am continuously on standby mode.",
+      "Good morning, Trainer. What should we start with today? Awaiting your orders.",
+      "Unauthorized training at night is prohibited. ...Attempting to maintain level emotions. I will wait until the morning.",
+      "Trainer, are you still working? Please let me know if I can be of assistance.",
+      "The clock indicates it is afternoon. I have also finished replenishing my operational energy. *Burp.*",
+      "Searching database for ways to assist Trainer... I propose that I prepare you a cup of hot chocolate.",
+      "*Yaaawn...* Trainer, shall we transition to sleep mode after finishing lunch?",
+      "Input of dance data complete. Simply give the order, and I'll put on a perfect performance.",
+      "I have been waiting for you. Beginning preparations for training.",
+      "Don't count your chickens before they hatch? Is it necessary to procure chickens when thinking about the future?",
+      "Current condition of my room: adequate. Now assigning mission to my bunny: oversee this area during my absence today."
+    ]
   },
   "Mr. C.B.": {
     "done": "I'm done with training, so I think I'll nap in my hammock. Stop by whenever you feel like it.",
