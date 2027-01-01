@@ -211,7 +211,7 @@ describe('monthly report', () => {
       [[1, 'A', 40e6, 1333333, 10e6], [2, 'C', 30e6, 1e6, 0], [3, 'B', 20e6, 666667, -10e6]],
     );
     const svg = report.buildMonthlyReportSvg(r, 'November 2026');
-    for (const label of ['#', 'Trainer', 'Fans', 'Average', 'Delta', '+10.0M', '+0', '-10.0M']) {
+    for (const label of ['Leaderboard at tally', '#', 'Trainer', 'Fans', 'Average', 'Delta', '+10.0M', '+0', '-10.0M']) {
       assert.ok(svg.includes(`>${label}</text>`), label);
     }
     assert.doesNotMatch(svg, /Roster changes|Missed the target/);

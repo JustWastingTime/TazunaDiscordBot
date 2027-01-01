@@ -152,11 +152,12 @@ const W = 1600;
 const PAD = 36;
 const GAP = 24;
 const MEDALS = [C.gold, C.silver, C.bronze];
-const TABLE_HEAD_H = 46;
+const TABLE_TITLE_H = 64;
+const TABLE_HEAD_H = 42;
 const ROW_H = 50;
 const COL_W = (W - PAD * 2 - GAP) / 2;
 // Offsets inside one table column. Numbers are right-aligned, so theirs are right edges.
-const COL = { rank: 20, name: 72, fans: 454, average: 588, delta: COL_W - 20 };
+const COL = { rank: 24, name: 76, fans: 454, average: 586, delta: COL_W - 24 };
 
 function text(x, y, value, { fill = C.text, size = 26, bold = false, anchor = 'start' } = {}) {
   return `<text x="${x}" y="${y}" fill="${fill}" font-size="${size}"${bold ? ' font-weight="700"' : ''} text-anchor="${anchor}">${value}</text>`;
@@ -170,21 +171,40 @@ function nameSvg(row, x, y, room, { size = 26, bold = false, fill = C.text, tag,
   return text(x, y, label, { size, bold, fill });
 }
 
+/** Height of the leaderboard card for a club of `count` members. */
+function leaderboardCardHeight(count) {
+  return TABLE_TITLE_H + TABLE_HEAD_H + Math.ceil(count / 2) * ROW_H + 12;
+}
+
+/** The whole club in one card: a title, then two halves that share the header band and stripes. */
+function leaderboardCardSvg(rows, top, options) {
+  const perColumn = Math.ceil(rows.length / 2);
+  const width = W - PAD * 2;
+  const headTop = top + TABLE_TITLE_H;
+  const rowsTop = headTop + TABLE_HEAD_H;
+  const parts = [
+    `<rect x="${PAD}" y="${top}" width="${width}" height="${leaderboardCardHeight(rows.length)}" rx="12" fill="${C.card}"/>`,
+    text(PAD + 24, top + 42, 'Leaderboard at tally', { size: 25, bold: true }),
+    `<rect x="${PAD}" y="${headTop}" width="${width}" height="${TABLE_HEAD_H}" fill="${C.headRow}"/>`,
+  ];
+  for (let i = 1; i < perColumn; i += 2) {
+    parts.push(`<rect x="${PAD}" y="${rowsTop + i * ROW_H}" width="${width}" height="${ROW_H}" fill="${C.rowAlt}"/>`);
+  }
+  parts.push(tableColumnSvg(rows.slice(0, perColumn), PAD, headTop, options));
+  if (rows.length > perColumn) parts.push(tableColumnSvg(rows.slice(perColumn), PAD + COL_W + GAP, headTop, options));
+  return parts.join('');
+}
+
 function tableColumnSvg(rows, left, top, { showDelta, tag, tagFill }) {
   const parts = [];
-  const height = TABLE_HEAD_H + rows.length * ROW_H;
   const right = { ...COL, ...(showDelta ? {} : { fans: COL.average, average: COL.delta }) };
-  parts.push(`<rect x="${left}" y="${top}" width="${COL_W}" height="${height}" rx="12" fill="${C.card}"/>`);
-  parts.push(`<path d="M${left} ${top + 12} a12 12 0 0 1 12 -12 h${COL_W - 24} a12 12 0 0 1 12 12 v${TABLE_HEAD_H - 12} h${-COL_W} z" fill="${C.headRow}"/>`);
-  const head = (x, label, anchor) => text(left + x, top + 31, label, { fill: C.muted, size: 20, bold: true, anchor });
+  const head = (x, label, anchor) => text(left + x, top + 28, label, { fill: C.muted, size: 20, bold: true, anchor });
   parts.push(head(right.rank, '#'), head(right.name, 'Trainer'), head(right.fans, 'Fans', 'end'), head(right.average, 'Average', 'end'));
   if (showDelta) parts.push(head(right.delta, 'Delta', 'end'));
 
   rows.forEach((row, i) => {
     const rowTop = top + TABLE_HEAD_H + i * ROW_H;
     const y = rowTop + ROW_H / 2 + 9;
-    // The last row keeps the card's rounded corners, so it isn't striped.
-    if (i % 2 === 1 && i < rows.length - 1) parts.push(`<rect x="${left}" y="${rowTop}" width="${COL_W}" height="${ROW_H}" fill="${C.rowAlt}"/>`);
     const podium = row.rank <= 3;
     const color = MEDALS[row.rank - 1] || C.text;
     parts.push(text(left + right.rank, y, row.rank, { fill: color, size: 27, bold: true }));
@@ -259,13 +279,10 @@ export function buildMonthlyReportSvg(report, periodLabel) {
   });
   y += cardH + GAP;
 
-  // Full club leaderboard, in two columns
-  const perColumn = Math.ceil(report.rows.length / 2);
-  if (perColumn) {
-    const options = { showDelta: report.quota != null, tag, tagFill };
-    parts.push(tableColumnSvg(report.rows.slice(0, perColumn), PAD, y, options));
-    if (report.rows.length > perColumn) parts.push(tableColumnSvg(report.rows.slice(perColumn), PAD + COL_W + GAP, y, options));
-    y += TABLE_HEAD_H + perColumn * ROW_H;
+  // Full club leaderboard
+  if (report.rows.length) {
+    parts.push(leaderboardCardSvg(report.rows, y, { showDelta: report.quota != null, tag, tagFill }));
+    y += leaderboardCardHeight(report.rows.length);
   }
 
   parts.push(text(PAD, y + 36, 'Final numbers from uma.moe after the monthly tally', { fill: C.muted, size: 20 }));
