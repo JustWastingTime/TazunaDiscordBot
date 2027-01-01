@@ -192,26 +192,41 @@ describe('monthly report', () => {
     circle: { name: 'Liberation', live_rank: 1243, last_month_rank: 1310 },
     members,
     // dailyFans are running totals; the last 8 slots cover the final 7 days.
-    stats: (m) => ({ monthlyGain: m.fans, dailyFans: [...Array(8).fill(1e8 + m.fans - m.week), 1e8 + m.fans] }),
+    stats: (m) => ({ monthlyGain: m.fans, averageDays: 30, dailyFans: [...Array(8).fill(1e8 + m.fans - m.week), 1e8 + m.fans] }),
     dailyTarget: 1_000_000, // 30 days in November -> 30M target
   });
   const m = (id, name, fans, week = 0) => ({ viewer_id: id, trainer_name: name, fans, week });
 
-  test('summarises top, missed target and roster changes', () => {
+  test('summarises the club and lists everyone against the target', () => {
     const r = report.buildMonthlyReport({
-      ...club([m('1', 'A', 40e6, 1e6), m('2', 'B', 20e6, 5e6), m('3', 'C', 31e6)]),
-      previousRoster: { 1: 'A', 9: 'Gone' },
+      ...club([m('1', 'A', 40e6, 1e6), m('2', 'B', 20e6, 5e6), m('3', 'C', 30e6)]),
       now: DEC_1,
     });
     assert.equal(r.quota, 30e6);
     assert.deepEqual(r.top.map((x) => x.name), ['A', 'C', 'B']);
     assert.equal(r.hitQuota, 2);
-    assert.deepEqual(r.missed.map((x) => [x.name, x.short]), [['B', 10e6]]);
     assert.deepEqual(r.strongestWeek.map((x) => x.name), ['B', 'A']);
-    assert.deepEqual(r.joined, ['A', 'C', 'B'].filter((n) => n !== 'A'));
-    assert.deepEqual(r.left, ['Gone']);
+    assert.deepEqual(
+      r.rows.map((x) => [x.rank, x.name, x.fans, x.average, x.delta]),
+      [[1, 'A', 40e6, 1333333, 10e6], [2, 'C', 30e6, 1e6, 0], [3, 'B', 20e6, 666667, -10e6]],
+    );
+    const svg = report.buildMonthlyReportSvg(r, 'November 2026');
+    for (const label of ['#', 'Trainer', 'Fans', 'Average', 'Delta', '+10.0M', '+0', '-10.0M']) {
+      assert.ok(svg.includes(`>${label}</text>`), label);
+    }
+    assert.doesNotMatch(svg, /Roster changes|Missed the target/);
     const png = report.renderMonthlyReportPng(r, 'November 2026', { scale: 1 });
     assert.ok(png.subarray(0, 4).equals(PNG_MAGIC));
+  });
+
+  test('a club with no target has no Delta column, and a full club stays wide', () => {
+    const members = Array.from({ length: 30 }, (_, i) => m(String(i), `T${i}`, (30 - i) * 1e6));
+    const r = report.buildMonthlyReport({ ...club(members), dailyTarget: null, now: DEC_1 });
+    const svg = report.buildMonthlyReportSvg(r, 'November 2026');
+    assert.ok(svg.includes('>Average</text>'));
+    assert.ok(!svg.includes('>Delta</text>'));
+    const [, w, h] = svg.match(/width="(\d+)" height="(\d+)"/).map(Number);
+    assert.ok(w / h > 1.1, `${w}x${h}`);
   });
 
   test('premium boards get the image once, free boards a teaser, and failures retry', async () => {

@@ -270,16 +270,7 @@ const formatCoins = (n) => Math.trunc(n).toLocaleString('en-US');
 export function payoutSummaryLine(payout) {
   if (!payout) return '';
   const lines = [];
-  if (payout.paid.length) {
-    const tier = payout.tier ? `${payout.tier} rank` : 'Unranked';
-    const top = payout.paid.slice(0, 3).map((p) => `${p.name} +${formatCoins(p.coins)}`).join(', ');
-    const yardstick = payout.basis === 'target' ? 'target' : 'club median';
-    lines.push(
-      `🪙 **Club payout:** ${formatCoins(payout.total)} GambaCoins to ${payout.paid.length} member${payout.paid.length === 1 ? '' : 's'}. `
-      + `${tier}: ${formatCoins(payout.base)} each for hitting the ${yardstick}, up to ${MAX_PERFORMANCE_MULTIPLIER}× for beating it, `
-      + `+${Math.round(TOP_10_BONUS * 100)}% for the top 10 and +${Math.round(TOP_3_BONUS * 100)}% for the top 3. Top: ${top}.`,
-    );
-  }
+  if (payout.paid.length) lines.push(`🪙 **Club Payout** ${formatCoins(payout.total)} GambaCoins (+bonuses)`);
   if (payout.unlinked > 0) {
     lines.push(`-# ${payout.unlinked} member${payout.unlinked === 1 ? ' isn\'t' : 's aren\'t'} linked yet. Use \`/register\` to get next month's payout.`);
   }
