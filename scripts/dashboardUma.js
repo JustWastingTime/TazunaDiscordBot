@@ -4,10 +4,12 @@ import {
   applicantCircleCandidates,
   applicantClubName,
   classifyPerformance,
+  currentClubRank,
   getActiveCutoffMs,
   getFullPeriodFanStats,
   getMemberFanStats,
   getTodayFanGain,
+  isLastMonthCircle,
   isMemberActive,
   pickCurrentMonthRecord,
   withMonthSummary,
@@ -267,6 +269,8 @@ const finite = (value) => (typeof value === 'number' && Number.isFinite(value) ?
  * too (a top-20 club showed rank 1047 yesterday), so the rank change is left out.
  */
 export function clubDailyFigures(circle = {}) {
+  // Right after the month reset these are still last month's finals: nothing to show yet.
+  if (isLastMonthCircle(circle)) return { monthlyFans: null, fansSinceYesterday: null, yesterdayRank: null };
   const live = finite(circle.live_points);
   const tallied = finite(circle.monthly_point);
   const yesterdayPoints = finite(circle.yesterday_points);
@@ -328,7 +332,7 @@ export async function buildPublicClub(guildId, club) {
   }
   syncGuildClubName(club.circleId, circle.name);
 
-  const liveRank = circle.live_rank ?? circle.monthly_rank ?? null;
+  const liveRank = currentClubRank(circle);
   const { fansSinceYesterday, monthlyFans, yesterdayRank } = clubDailyFigures(circle);
   const rankDelta = liveRank != null && yesterdayRank != null ? yesterdayRank - liveRank : null;
 
