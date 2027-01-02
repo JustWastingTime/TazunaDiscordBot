@@ -7,7 +7,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { Resvg } from '@resvg/resvg-js';
 import { DATA_DIR } from './dataDir.js';
-import { getCurrentJstDayIndex, getEffectiveJstPeriod, getPeriodElapsedDays } from './dashboardPerformance.js';
+import { currentClubRank, getCurrentJstDayIndex, getEffectiveJstPeriod, getPeriodElapsedDays, isLastMonthCircle } from './dashboardPerformance.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FONT_REGULAR_PATH = path.resolve(__dirname, '../assets/font/Rubik-Regular.ttf');
@@ -406,7 +406,7 @@ function finiteRank(value) {
  * snapshot, so no change is shown then (same rule as the public site's club cards).
  */
 export function clubRankChange(circle = {}) {
-  const now = finiteRank(circle.live_rank) ?? finiteRank(circle.monthly_rank);
+  const now = currentClubRank(circle);
   const before = finiteRank(circle.yesterday_rank);
   const yesterdayPoints = Number(circle.yesterday_points);
   if (now == null || before == null || !(yesterdayPoints > 0)) return null;
@@ -488,7 +488,8 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
 
   // Right: the club's rank, big, with its change since uma.moe's last daily tally, and last
   // month's rank under it.
-  const rank = finiteRank(circle.live_rank) ?? finiteRank(circle.monthly_rank);
+  const rank = currentClubRank(circle);
+  const lastMonth = finiteRank(circle.last_month_rank);
   let rankBlockW = 0;
   if (rank != null) {
     const rankText = `#${commas(rank)}`;
@@ -503,10 +504,14 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
       parts.push(clubRankChangeSvg(change, x, 74));
       rankBlockW += 22 + changeW;
     }
-    const lastMonth = finiteRank(circle.last_month_rank);
-    if (lastMonth != null) {
-      parts.push(`<text x="${W - PAD}" y="148" fill="${C.muted}" font-size="26" text-anchor="end">Last month <tspan fill="${C.text}" font-weight="700">#${commas(lastMonth)}</tspan></text>`);
-    }
+  } else if (isLastMonthCircle(circle)) {
+    // The month just reset: uma.moe only has last month's rank, which is not this month's.
+    const label = 'Not ranked yet';
+    parts.push(`<text x="${W - PAD}" y="100" fill="${C.muted}" font-size="44" font-weight="700" text-anchor="end">${label}</text>`);
+    rankBlockW = textWidth(label, 44, true);
+  }
+  if (rankBlockW && lastMonth != null) {
+    parts.push(`<text x="${W - PAD}" y="148" fill="${C.muted}" font-size="26" text-anchor="end">Last month <tspan fill="${C.text}" font-weight="700">#${commas(lastMonth)}</tspan></text>`);
   }
 
   // Left: club name (with how many wear the club tag), then the target line.

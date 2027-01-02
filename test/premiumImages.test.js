@@ -111,6 +111,36 @@ describe('image leaderboard layout', () => {
     assert.ok(!svg.includes('Last month'));
   });
 
+  // Dirt Bunny as uma.moe served it on 2027-01-01T16:32Z, an hour and a half into the new month.
+  const AFTER_RESET = {
+    name: 'Dirt Bunny',
+    live_rank: null,
+    live_points: null,
+    monthly_rank: 82,
+    monthly_point: 10_525_272_732,
+    yesterday_rank: 82,
+    yesterday_points: 10_525_272_732,
+    last_month_rank: 82,
+    last_month_point: 10_525_272_732,
+  };
+
+  test("last month's rank is not shown as this month's right after the reset", () => {
+    const svg = img.buildLeaderboardSvg({ circle: AFTER_RESET, rows: [], now: new Date('2027-01-01T16:32:00Z') });
+    const text = svg.replace(/<[^>]+>/g, ' ');
+    assert.match(text, /Not ranked yet/);
+    assert.match(text, /Last month\s+#82/);
+    assert.ok(!svg.includes('font-size="92"'), 'no big current rank');
+    assert.equal(img.clubRankChange(AFTER_RESET), null);
+  });
+
+  test('the rank comes back as soon as uma.moe has one for the new month', () => {
+    const live = { ...AFTER_RESET, live_rank: 95, live_points: 40_000_000 };
+    assert.match(img.buildLeaderboardSvg({ circle: live, rows: [] }), /font-size="92"[^>]*>#95</);
+    // Only the daily tally, no live numbers: this month's points differ from last month's final.
+    const tallied = { ...AFTER_RESET, monthly_rank: 90, monthly_point: 300_000_000 };
+    assert.match(img.buildLeaderboardSvg({ circle: tallied, rows: [] }), /font-size="92"[^>]*>#90</);
+  });
+
   test('a long name keeps its tag and shortens the rest', () => {
     const segs = img.nameSegments('Matikanefukukitaru@BUNS', '@BUNS', 250);
     assert.ok(segs.reduce((w, seg) => w + img.textWidth(seg.text, 28, seg.tag), 0) <= 250);

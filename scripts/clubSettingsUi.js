@@ -19,6 +19,7 @@ import {
   formatTierRankRange,
   getRankThresholds,
 } from './clubService.js';
+import { currentClubRank, isLastMonthCircle } from './dashboardPerformance.js';
 import { findLeaderboardBoard, refreshAutoLeaderboard } from './leaderboardPosting.js';
 import { isTazunaAdmin, tazunaAdminDenied } from './adminRole.js';
 
@@ -238,7 +239,8 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
   const settings = getGuildClubSettings(guildId, circleId);
   const data = await fetchCircleData(circleId);
   const circle = data?.circle;
-  const rank = circle?.live_rank ?? circle?.monthly_rank ?? '—';
+  const rank = currentClubRank(circle);
+  const rankText = rank != null ? `#${rank}` : isLastMonthCircle(circle) ? 'Not ranked yet' : '#—';
   const name = circle?.name || club.circleName || circleId;
   const url = `https://uma.moe/circles/${circleId}`;
   const board = findLeaderboardBoard(guildId, circleId);
@@ -262,7 +264,7 @@ export async function buildClubSettingsPanel(guildId, ownerUserId, circleId) {
     fields: [
       {
         name: 'Current Rank',
-        value: `#${rank}`,
+        value: rankText,
         inline: true,
       },
       {

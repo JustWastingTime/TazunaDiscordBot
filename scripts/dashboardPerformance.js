@@ -37,6 +37,25 @@ export function getPeriodElapsedDays(at = new Date()) {
   return Math.max(0, (ms - start) / DAY_MS);
 }
 
+const positive = (value) => (value != null && Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null);
+
+/**
+ * True while uma.moe has no numbers for a club's new month yet. After the month resets its live
+ * rank and points are empty, and `monthly_rank` / `monthly_point` still hold last month's finals.
+ */
+export function isLastMonthCircle(circle) {
+  if (positive(circle?.live_rank) != null || positive(circle?.live_points) != null) return false;
+  const points = positive(circle?.monthly_point);
+  return points != null && points === positive(circle?.last_month_point);
+}
+
+/** A club's rank this month, or null when uma.moe has none (see isLastMonthCircle). */
+export function currentClubRank(circle) {
+  const live = positive(circle?.live_rank);
+  if (live != null) return live;
+  return isLastMonthCircle(circle) ? null : positive(circle?.monthly_rank);
+}
+
 export function pickCurrentMonthRecord(monthly, now = new Date()) {
   if (!Array.isArray(monthly) || monthly.length === 0) return null;
   const { year, month } = getEffectiveJstPeriod(now);

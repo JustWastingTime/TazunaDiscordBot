@@ -1,5 +1,5 @@
 import { buildGambleProfileFields } from './eventGambling.js';
-import { getCurrentJstDayIndex, getPeriodElapsedDays, hasTodayAndYesterdayZeroDailyFans } from './dashboardPerformance.js';
+import { currentClubRank, getCurrentJstDayIndex, getPeriodElapsedDays, hasTodayAndYesterdayZeroDailyFans, isLastMonthCircle } from './dashboardPerformance.js';
 import { buildFestProfileData, syncGuildClubName, getCircleTargetSettings, getGuildClubSettings, getUserLinkByViewerId, isPremiumGuild, setUmaTrainerName } from './clubDatabase.js';
 import { LEADERBOARD_IMAGE_NAME, buildLeaderboardRows, clubDayKey, renderLeaderboardPng, trackRankMovement } from './leaderboardImage.js';
 import { getClubSettingsMap, getSite } from './dashboardStore.js';
@@ -1075,12 +1075,7 @@ export function buildTrainerRanks(circle, members, targetViewerId) {
 }
 
 function getCircleDisplayRank(circle) {
-  if (!circle) return null;
-  const live = circle.live_rank;
-  if (live != null && live !== 0) return live;
-  const monthly = circle.monthly_rank;
-  if (monthly != null && monthly !== 0) return monthly;
-  return null;
+  return currentClubRank(circle);
 }
 
 function buildClubDescription(circle) {
@@ -1297,8 +1292,8 @@ export function buildLeaderboardEmbed(data, targetInfo = null, columnVisibility 
   });
 
   const lines = [];
-  const currentRank = circle.live_rank ?? circle.monthly_rank ?? '—';
-  lines.push(`**Current Rank:** # ${currentRank}`);
+  const currentRank = currentClubRank(circle);
+  lines.push(`**Current Rank:** ${currentRank != null ? `# ${currentRank}` : isLastMonthCircle(circle) ? 'Not ranked yet' : '# —'}`);
   lines.push(`**Last Month's Rank:** # ${circle.last_month_rank ?? '—'}`);
 
   if (targetInfo?.kind === 'manual') {
@@ -1570,7 +1565,7 @@ export function buildLeaderboardSelectRow(clubs, circleDataById, ownerUserId) {
         placeholder: 'Multiple clubs found — choose one',
         options: limited.map((club) => {
           const circle = circleDataById.get(String(club.circleId))?.circle;
-          const rank = circle?.live_rank ?? circle?.monthly_rank;
+          const rank = currentClubRank(circle);
           const rankLabel = rank != null ? `Rank #${rank}` : 'Rank unknown';
           return {
             label: (club.circleName || circle?.name || club.circleId).slice(0, 100),

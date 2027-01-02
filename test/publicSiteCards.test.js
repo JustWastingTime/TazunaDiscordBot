@@ -121,6 +121,13 @@ describe('public club page', () => {
 });
 
 describe('clubDailyFigures', () => {
+  test("shows no fan total while uma.moe still serves last month's", () => {
+    assert.deepEqual(
+      uma.clubDailyFigures({ live_points: null, monthly_point: 900, last_month_point: 900, yesterday_points: 900, yesterday_rank: 82 }),
+      { monthlyFans: null, fansSinceYesterday: null, yesterdayRank: null },
+    );
+  });
+
   test('uses yesterday_points only when there is no tally total', () => {
     assert.deepEqual(
       uma.clubDailyFigures({ live_points: 500, yesterday_points: 300, yesterday_rank: 12 }),

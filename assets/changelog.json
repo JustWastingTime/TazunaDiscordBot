@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-02-rank-after-month-reset",
+    "date": "2027-01-02",
+    "lines": [
+      "Right after the month resets, leaderboards now say \"Not ranked yet\" until uma.moe has the new month's ranks, instead of showing last month's rank as the current one."
+    ]
+  },
+  {
     "id": "2027-01-02-expected-by-today-steady",
     "date": "2027-01-02",
     "lines": [
