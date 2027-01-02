@@ -307,15 +307,21 @@ export function trackRankMovement(circleId, rows, dayKey) {
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
+// uma.moe's daily tally lands a couple of minutes after the reset. Data this fresh after it still
+// describes the day that just ended.
+const RESET_GRACE_DAYS = 1 / 24;
+
 /**
- * Days of the club month to judge pace by. Measured to when uma.moe captured the members' fans
- * (`dataAsOf`, ms), not to now: fans are snapshots, so counting today as a full day made everyone
- * look a day behind until the next update, then on pace again right after it.
+ * Days of the club month to judge pace by, today counted whole: "expected by today" is what a
+ * member should have by the end of the club day, so it holds still until the next reset instead of
+ * creeping up with every update. The day is the one uma.moe captured the members' fans on
+ * (`dataAsOf`, ms), not the clock's: right after a reset the fans are still yesterday's, and asking
+ * for another day at that point would put everyone a day behind.
  */
-export function paceElapsedDays(now = new Date(), dataAsOf = null) {
+export function paceDays(now = new Date(), dataAsOf = null) {
   const nowMs = now.getTime();
   const at = Number.isFinite(dataAsOf) ? Math.min(dataAsOf, nowMs) : nowMs;
-  return getPeriodElapsedDays(at) ?? 0;
+  return Math.max(1, Math.ceil((getPeriodElapsedDays(at) ?? 0) - RESET_GRACE_DAYS));
 }
 
 /**
@@ -323,8 +329,8 @@ export function paceElapsedDays(now = new Date(), dataAsOf = null) {
  * today's gain so this module does not duplicate clubService's fan maths.
  */
 export function buildLeaderboardRows(members, { stats, dailyTarget = null, now = new Date(), dataAsOf = null }) {
-  const elapsedDays = paceElapsedDays(now, dataAsOf);
-  const expected = dailyTarget != null ? dailyTarget * elapsedDays : null;
+  const days = paceDays(now, dataAsOf);
+  const expected = dailyTarget != null ? dailyTarget * days : null;
 
   return members
     .map((member) => {
@@ -474,7 +480,7 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
   const perColumn = Math.ceil(slots / 2);
   const tableTop = HEADER_H;
   const height = tableTop + TABLE_HEAD_H + perColumn * ROW_H + FOOTER_H;
-  const elapsedDays = paceElapsedDays(now, dataAsOf);
+  const days = paceDays(now, dataAsOf);
 
   const parts = [];
   parts.push(`<rect width="${W}" height="${height}" fill="${C.bg}"/>`);
@@ -519,7 +525,7 @@ export function buildLeaderboardSvg({ circle = {}, rows = [], movement = new Map
     // Labels quiet, numbers loud: the two figures are what people check.
     const num = (value) => `<tspan fill="${C.accent}" font-size="40" font-weight="700">${esc(compact(value))}</tspan>`;
     parts.push(`<text x="${PAD}" y="144" fill="${C.muted}" font-size="28">`
-      + `Target ${num(dailyTarget)}/day.<tspan dx="18">Expected by today</tspan> ${num(dailyTarget * elapsedDays)}</text>`);
+      + `Target ${num(dailyTarget)}/day.<tspan dx="18">Expected by today</tspan> ${num(dailyTarget * days)}</text>`);
   } else {
     parts.push(`<text x="${PAD}" y="140" fill="${C.faint}" font-size="24">No fan target set. Admins can set one with /club settings.</text>`);
   }
