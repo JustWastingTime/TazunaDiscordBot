@@ -1,5 +1,12 @@
 [
   {
+    "id": "2027-01-02-expected-by-today-steady",
+    "date": "2027-01-02",
+    "lines": [
+      "\"Expected by today\" on the image leaderboard now shows the full amount due by the end of the day and only changes at the daily reset. It used to creep up every hour."
+    ]
+  },
+  {
     "id": "2027-01-01-target-after-month-reset",
     "date": "2027-01-01",
     "lines": [

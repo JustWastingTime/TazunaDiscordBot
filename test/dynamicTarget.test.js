@@ -128,10 +128,23 @@ describe('pace against the target', () => {
     }
   });
 
-  test('without a data time it judges as of now, pro-rated', () => {
+  test('expected by today holds still from one reset to the next', () => {
+    const expectedAt = (days) => 10_000_000 * img.paceDays(new Date(at(days + 0.01)), at(days).getTime());
+    // The reported board: 632K, then 1.00M a few hours later on day 1.
+    for (const days of [0, 0.112, 0.251, 0.99]) assert.equal(expectedAt(days), 10_000_000, `${days} days in`);
+    for (const days of [1.1, 1.5, 1.99]) assert.equal(expectedAt(days), 20_000_000, `${days} days in`);
+  });
+
+  test("uma.moe's tally just after a reset still counts as the day that ended", () => {
+    const tally = at(1).getTime() + 2 * 60 * 1000;
+    assert.equal(img.paceDays(at(1.5), tally), 1);
+  });
+
+  test('a member behind today\'s full target is short by the rest of it', () => {
     const [row] = img.buildLeaderboardRows([{ viewer_id: 1, trainer_name: 'A', fans: 15_000_000 }], {
       stats, dailyTarget: 10_000_000, now: at(1.5),
     });
-    assert.equal(row.onPace, true);
+    assert.equal(row.onPace, false);
+    assert.equal(row.behindBy, 5_000_000);
   });
 });
